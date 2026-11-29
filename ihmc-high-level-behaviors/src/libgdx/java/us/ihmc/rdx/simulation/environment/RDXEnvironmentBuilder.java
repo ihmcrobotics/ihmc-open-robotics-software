@@ -403,37 +403,6 @@ public class RDXEnvironmentBuilder extends RDXPanel
          isaacSimExportStatus = "Isaac Sim export failed: " + exception.getMessage();
          LogTools.error(isaacSimExportStatus, exception);
       }
-
-      ImGui.separator();
-      if (ImGui.button(labels.get("Export to Isaac Sim")))
-         exportToIsaacSim();
-      ImGuiTools.previousWidgetTooltip("Writes this environment as a USD stage Isaac Sim opens, under " + isaacSimExportRoot());
-      if (isaacSimExportStatus != null)
-         ImGui.textWrapped(isaacSimExportStatus);
-   }
-
-   /** {@code ~/.ihmc/isaacSimExports}, one folder per environment. */
-   private static java.nio.file.Path isaacSimExportRoot()
-   {
-      return java.nio.file.Paths.get(System.getProperty("user.home"), ".ihmc", "isaacSimExports");
-   }
-
-   private void exportToIsaacSim()
-   {
-      String environmentName = selectedEnvironmentFile == null ? "Untitled" : selectedEnvironmentFile.replaceFirst("\\.json$", "");
-      try
-      {
-         java.nio.file.Path stage = new RDXIsaacSimEnvironmentExporter().export(environmentName,
-                                                                                allObjects,
-                                                                                ambientLightAmount.get(),
-                                                                                isaacSimExportRoot().resolve(environmentName));
-         isaacSimExportStatus = "Exported " + stage;
-      }
-      catch (java.io.IOException | RuntimeException exception)
-      {
-         isaacSimExportStatus = "Isaac Sim export failed: " + exception.getMessage();
-         LogTools.error(isaacSimExportStatus, exception);
-      }
    }
 
    private static boolean isProceduralTerrain(RDXEnvironmentObjectFactory objectFactory)
