@@ -247,6 +247,48 @@ public class InvariantMainStateEstimatorTest
    }
 
    /**
+    * Hanging far from the world origin while the leveling corrects the attitude (Alex002 11/24, DIAGNOSTICS: 12.8 m of
+    * position drift in 263 s with the velocity held at zero). A right-invariant correction rotates the world position
+    * about the origin (p+ = dR p + J xi_p), so every roll/pitch fix moved the held base by |p| times the angle. The hold
+    * must keep the position, since nothing observes it while hanging.
+    */
+   @Test
+   public void testHangingFarFromTheOriginKeepsThePositionWhileLevelingCorrects()
+   {
+      Rig rig = buildRig(4007L, new RotationMatrix(), 0.0, false); // no contact -> hold mode
+      InvariantEKFStateEstimator estimator = rig.main.getInvariantEKFStateEstimator();
+      estimator.setStartupTiltAlignment(false); // leave the 8 deg to the leveling update, tick by tick
+      RigidBodyTransform start = new RigidBodyTransform();
+      start.getTranslation().set(10.0, -6.0, 1.0);
+      rig.main.initializeEstimator(start, new TObjectDoubleHashMap<>());
+      RotationMatrix truePose = new RotationMatrix();
+      truePose.setToPitchOrientation(Math.toRadians(8.0));
+      Vector3D specificForceInPelvis = new Vector3D(0.0, 0.0, 9.81);
+      truePose.inverseTransform(specificForceInPelvis);
+      for (SettableTestIMU imu : rig.imus)
+      {
+         FrameVector3D specificForce = new FrameVector3D(rig.model.getRootJoint().getFrameAfterJoint(), specificForceInPelvis);
+         specificForce.changeFrame(imu.getMeasurementFrame());
+         imu.setLinearAcceleration(specificForce);
+         imu.setAngularVelocity(0.0, 0.0, 0.0);
+      }
+      Vector3D startPosition = new Vector3D();
+      rig.ekf.getBasePosition(startPosition);
+
+      for (int k = 0; k < 5000; k++)
+         rig.doControl();
+
+      RotationMatrix rotation = new RotationMatrix();
+      rig.ekf.getRotation(rotation);
+      assertTrue(Math.abs(rotation.getPitch() - Math.toRadians(8.0)) < Math.toRadians(1.0), "the leveling did correct the pitch: " + rotation.getPitch());
+      Vector3D drift = new Vector3D();
+      rig.ekf.getBasePosition(drift);
+      drift.sub(startPosition);
+      assertTrue(drift.norm() < 1.0e-3, "the held base stays where it was (drift " + drift.norm() + " m)");
+      assertPipelineFinite(rig, "hanging far from the origin");
+   }
+
+   /**
     * Initialized level while actually hanging pitched 11 deg (Alex on the hoist, 2026-10-13): with the gyro bias as a
     * state, the start-up tilt alignment must put the 11 deg into the attitude, not into the bias. Without it the
     * leveling correction leaks into the bias.

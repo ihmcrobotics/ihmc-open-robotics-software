@@ -161,6 +161,7 @@ public class InvariantEKFStateEstimator implements StateEstimatorController
    private final YoBoolean yoShortFlight = new YoBoolean("invariantShortFlight", registry);
    private static final double CONTACT_HOLD_THRESHOLD = 0.5; // both feet below -> base translation will be unobservable
    private final Vector3D zeroVelocity = new Vector3D(); // final, stays zero
+   private final Vector3D heldBasePosition = new Vector3D();
 
    // Gravity-leveling (tilt) update: the accelerometer-as-gravity-reference measurement that gives roll/pitch a
    // DIRECT observation (the contact update's Jacobian has a zero rotation block, so without this pitch/roll only
@@ -1327,11 +1328,15 @@ public class InvariantEKFStateEstimator implements StateEstimatorController
          // Base translation is unobservable (frozen/hanging). Integrate
          // gyro as usual, but hold translation: zero the base velocity so the accel/gravity residual can't ramp
          // it (the -2 m/s drift in Z while hanging). Contact updates skipped by returning
+         ekf.getState().getBasePosition(heldBasePosition);
          ekf.predict(angularVelocity, linearAcceleration, dt);
-         // Gravity leveling is orientation-only (H has no translation columns), so it is safe while base
-         // translation is held — and it is the ONLY roll/pitch observation available while hanging/no-contact.
+         // Gravity leveling is the ONLY roll/pitch observation available while hanging/no-contact. Its H has no
+         // translation columns, but the right-invariant correction still moves the position: p+ = dR p + J xi_p
+         // rotates it about the WORLD ORIGIN, by |p| times the correction angle (Alex002 11/24: 12.8 m in 263 s of
+         // DIAGNOSTICS, 10 m from the origin). Nothing observes translation here, so put the held position back.
          updateGravityLeveling();
          ekf.getState().setBaseVelocity(zeroVelocity);
+         ekf.getState().setBasePosition(heldBasePosition);
          if (startupHold && !noContact && operatingMode != StateEstimatorMode.FROZEN && yoStartupHoldTracksKinematics.getValue())
             trackBaseWithStanceFeet();
          heldLastTick = true;
