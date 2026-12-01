@@ -27,6 +27,7 @@ import us.ihmc.humanoidRobotics.communication.packets.HumanoidMessageTools;
 import us.ihmc.robotModels.FullHumanoidRobotModel;
 import us.ihmc.robotics.robotSide.RobotSide;
 import us.ihmc.robotics.robotSide.SideDependentList;
+import us.ihmc.robotics.trajectories.TrajectoryType;
 import us.ihmc.scs2.simulation.parameters.ContactParameters;
 import us.ihmc.scs2.simulation.physicsEngine.impulseBased.ImpulseBasedPhysicsEngine;
 import us.ihmc.simulationConstructionSetTools.tools.CITools;
@@ -262,6 +263,7 @@ public abstract class EndToEndCinderBlockFieldTest implements MultiRobotTestInte
       DRCRobotModel robotModel = getRobotModel();
       useImpulseBasedPhysicsEngine = true;
       setupSimulation(cinderBlockFieldEnvironment);
+
       ImpulseBasedPhysicsEngine physicsEngine = (ImpulseBasedPhysicsEngine) simulationTestHelper.getSimulationConstructionSet().getPhysicsEngine();
       ContactParameters contactParameters = ContactParameters.defaultIneslasticContactParameters(true);
       contactParameters.setCoefficientOfFriction(1.2);
@@ -574,7 +576,7 @@ public abstract class EndToEndCinderBlockFieldTest implements MultiRobotTestInte
       Pose3D footstepPose = new Pose3D(cinderBlockPose);
       footstepPose.appendYawRotation(yawOffset);
       footstepPose.appendTranslation(xOffset, yOffset, zOffset);
-      footsteps.getFootstepDataList().add().set(HumanoidMessageTools.createFootstepDataMessage(stepSide, footstepPose));
+      footsteps.getFootstepDataList().add().set(HumanoidMessageTools.createFootstepDataMessage(stepSide, footstepPose, TrajectoryType.OBSTACLE_CLEARANCE, 0.15));
    }
 
    private static SideDependentList<List<Pose3DReadOnly>> extractColumns(List<? extends List<? extends Pose3DReadOnly>> cinderBlockPoses,
