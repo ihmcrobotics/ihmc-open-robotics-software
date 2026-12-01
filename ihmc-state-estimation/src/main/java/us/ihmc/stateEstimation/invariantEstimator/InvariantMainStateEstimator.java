@@ -115,6 +115,27 @@ public class InvariantMainStateEstimator implements StateEstimatorController
    private final List<RigidBodyBasics> trustedFeetForBiasUpdate = new ArrayList<>(2); // reused, no per-tick allocation
    private final SideDependentList<RigidBodyBasics> feet = new SideDependentList<>();
 
+   /**
+    * Divergence detection (see {@link InvariantHealthMonitor}). On its own this estimator recovers from the two
+    * unambiguous failures, a non-finite state and an impossible speed, by re-initializing at the last good pose
+    * ({@code invariantHealthAutoRecover}); the other criteria only warn and latch, since there is nothing better to hand
+    * the robot to. A fallback wrapper turns the auto-recovery off and switches to its backup estimator instead.
+    */
+   private final InvariantHealthMonitor healthMonitor;
+   private final YoBoolean yoHealthAutoRecover = new YoBoolean("invariantHealthAutoRecover", registry);
+   private final YoBoolean yoHealthReset = new YoBoolean("invariantHealthReset", registry);
+   private final us.ihmc.yoVariables.variable.YoInteger yoHealthRecoveries = new us.ihmc.yoVariables.variable.YoInteger("invariantHealthRecoveries", registry);
+   private final us.ihmc.euclid.transform.RigidBodyTransform lastGoodRootTransform = new us.ihmc.euclid.transform.RigidBodyTransform();
+   private boolean hasLastGoodRootTransform = false;
+   private RotationMatrix healthReferenceRotation = null;
+   private Vector3D healthReferenceVelocity = null;
+   private final RotationMatrix healthRotation = new RotationMatrix();
+   private final Vector3D healthVelocity = new Vector3D();
+   private final Vector3D imuGravityInBody = new Vector3D();
+   private final RotationMatrix imuToPelvis = new RotationMatrix();
+   private final us.ihmc.euclid.transform.RigidBodyTransform imuToPelvisTransform = new us.ihmc.euclid.transform.RigidBodyTransform();
+   private final double estimatorDT;
+
    // Root-joint write temporaries.
    private final RotationMatrix rootOrientation = new RotationMatrix();
    private final Vector3D rootPosition = new Vector3D();
@@ -227,6 +248,10 @@ public class InvariantMainStateEstimator implements StateEstimatorController
 
       centerOfMassUpdater = new InvariantCenterOfMassUpdater(rootJoint, centerOfMassDataHolder);
       registry.addChild(centerOfMassUpdater.getRegistry());
+
+      healthMonitor = new InvariantHealthMonitor(registry);
+      yoHealthAutoRecover.set(true);
+      this.estimatorDT = dt;
    }
 
    @Override
@@ -247,10 +272,13 @@ public class InvariantMainStateEstimator implements StateEstimatorController
       if (yawSeeding)
          yawCorrector.correct();
 
+      checkHealth();
+
       // The invariant filter has run on the estimator's joint states; from here on the model carries what the
       // controller reads.
       applyControllerFacingJointStates();
       writeRootJoint();
+      rememberGoodRootTransform();
 
       // CoM position/velocity for the controller, derived from the InEKF base just written to the root joint.
       centerOfMassUpdater.update();
@@ -330,6 +358,92 @@ public class InvariantMainStateEstimator implements StateEstimatorController
          joint.setQd(controllerFacingJointVelocities[i]);
       }
       fullRobotModel.getElevator().updateFramesRecursively();
+   }
+
+   private void checkHealth()
+   {
+      if (yoHealthReset.getValue())
+      {
+         healthMonitor.reset();
+         yoHealthReset.set(false);
+      }
+      InvariantEKF ekf = invariantEstimator.getInvariantEKF();
+      ekf.getRotation(healthRotation);
+      ekf.getBaseVelocity(healthVelocity);
+      boolean covarianceFinite = !org.ejml.dense.row.MatrixFeatures_DDRM.hasUncountable(ekf.getState().getCovariance());
+
+      us.ihmc.sensorProcessing.stateEstimation.IMUSensorReadOnly imu = invariantEstimator.getImuSensor();
+      imuGravityInBody.setToNaN();
+      if (imu != null)
+      {
+         us.ihmc.euclid.tuple4D.interfaces.QuaternionReadOnly imuOrientation = imu.getOrientationMeasurement();
+         if (imuOrientation != null && !imuOrientation.containsNaN() && Math.abs(imuOrientation.norm() - 1.0) < 1.0e-3)
+         {
+            imu.getMeasurementFrame().getTransformToDesiredFrame(imuToPelvisTransform, rootJoint.getFrameAfterJoint());
+            imuToPelvis.set(imuToPelvisTransform.getRotation());
+            imuGravityInBody.set(0.0, 0.0, 1.0);
+            imuOrientation.inverseTransform(imuGravityInBody);                  // gravity in the IMU frame
+            imuToPelvis.transform(imuGravityInBody);                            // ... in the pelvis frame
+         }
+      }
+
+      healthMonitor.update(healthRotation, healthVelocity, covarianceFinite, imuGravityInBody, healthReferenceRotation, healthReferenceVelocity,
+                           invariantEstimator.getKinematicVelocityAnisPerDof(), estimatorDT);
+      healthReferenceRotation = null; // a reference holds for one tick
+      healthReferenceVelocity = null;
+
+      InvariantHealthMonitor.Reason reason = healthMonitor.getReason();
+      if (healthMonitor.hasTripped() && yoHealthAutoRecover.getValue() && hasLastGoodRootTransform
+          && (reason == InvariantHealthMonitor.Reason.NON_FINITE || reason == InvariantHealthMonitor.Reason.SPEED))
+      {
+         reinitializeAt(lastGoodRootTransform);
+         yoHealthRecoveries.increment();
+         us.ihmc.log.LogTools.warn("Invariant estimator re-initialized at the last good pose after " + reason);
+      }
+   }
+
+   /**
+    * Re-initializes the filter at the given pose with zero velocity, mid-run: the joints of this tick are already in
+    * the model, so (unlike {@link #initializeEstimator}) the pre-filter is not stepped again. Clears the health latch.
+    */
+   public void reinitializeAt(RigidBodyTransformReadOnly rootJointTransform)
+   {
+      rootJoint.setJointOrientation(rootJointTransform.getRotation());
+      rootJoint.setJointPosition(rootJointTransform.getTranslation());
+      rootJoint.updateFramesRecursively();
+      referenceFrames.updateFrames();
+      invariantEstimator.initializeEstimator(rootJointTransform, EMPTY_JOINT_POSITION_MAP);
+      yawCorrector.reset();
+      healthMonitor.reset();
+   }
+
+   private void rememberGoodRootTransform()
+   {
+      if (healthMonitor.hasTripped() || rootOrientation.containsNaN() || rootPosition.containsNaN())
+         return;
+      lastGoodRootTransform.set(rootOrientation, rootPosition);
+      hasLastGoodRootTransform = true;
+   }
+
+   /**
+    * A reference estimate for this tick's health check (e.g. the DRC estimator run alongside by a fallback wrapper):
+    * orientation and base velocity in the reference's own world. Used once, then cleared.
+    */
+   public void setHealthReference(RotationMatrix referenceRotation, Vector3D referenceVelocityWorld)
+   {
+      healthReferenceRotation = referenceRotation;
+      healthReferenceVelocity = referenceVelocityWorld;
+   }
+
+   public InvariantHealthMonitor getHealthMonitor()
+   {
+      return healthMonitor;
+   }
+
+   /** Off when a fallback wrapper handles failures by switching estimators. */
+   public void setHealthAutoRecover(boolean autoRecover)
+   {
+      yoHealthAutoRecover.set(autoRecover);
    }
 
    /** Publishes the InEKF base estimate to the root joint (mirrors the DRC pelvis updaters). */

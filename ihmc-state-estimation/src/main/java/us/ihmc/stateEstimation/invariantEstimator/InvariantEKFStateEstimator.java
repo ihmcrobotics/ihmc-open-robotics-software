@@ -969,6 +969,18 @@ public class InvariantEKFStateEstimator implements StateEstimatorController
       contactProbabilityProvider = new KinematicContactDetector(soleFrames, null, dt);
    }
 
+   /** The base IMU this filter propagates with (its own attitude estimate feeds the health monitor). */
+   public IMUSensorReadOnly getImuSensor()
+   {
+      return imuSensor;
+   }
+
+   /** Rolling kinematic-velocity ANIS per DoF (the consistency monitor's value; NaN before any update). */
+   public double getKinematicVelocityAnisPerDof()
+   {
+      return anisKinematicVelocity.getValue();
+   }
+
    @Override
    public void initializeEstimator(RigidBodyTransformReadOnly rootJointTransform, TObjectDoubleMap<String> jointPositions)
    {

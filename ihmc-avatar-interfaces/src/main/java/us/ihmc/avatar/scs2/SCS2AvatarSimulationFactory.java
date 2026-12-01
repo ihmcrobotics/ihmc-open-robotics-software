@@ -198,6 +198,7 @@ public class SCS2AvatarSimulationFactory
          "SecondaryStateEstimatorFactory");
    /** When true, the invariant InEKF replaces the DRC estimator as the main floating-base estimator. */
    private boolean useInvariantMainStateEstimator = false;
+   private boolean invariantFallbackToDRC = false;
    private boolean invariantMainEstimatorYawSeeding = true;
    /** Contact source for the invariant main estimator; forwarded to the estimator thread factory (shared by sim and hardware). */
    private InvariantContactSource invariantMainEstimatorContactSource = InvariantContactSource.FOOT_SWITCHES;
@@ -558,6 +559,7 @@ public class SCS2AvatarSimulationFactory
          avatarEstimatorThreadFactory.setInvariantStaticAccelerometerBiasWindow(invariantStaticAccelerometerBiasWindow);
          avatarEstimatorThreadFactory.setInvariantGyroBiasSource(invariantGyroBiasSource);
          avatarEstimatorThreadFactory.setJointLevelKFConfigurator(jointLevelKFConfigurator);
+         avatarEstimatorThreadFactory.setInvariantFallbackToDRC(invariantFallbackToDRC);
       }
       estimatorThread = avatarEstimatorThreadFactory.createAvatarEstimatorThread();
       // The hardware process does this in setupHighLevelControllerCallback; the simulation does not call that.
@@ -1280,6 +1282,12 @@ public class SCS2AvatarSimulationFactory
     * Replaces the DRC main state estimator with the contact-aided right-invariant InEKF. Joints are still
     * read from the processed sensor output (good-enough FK); the InEKF drives the floating base.
     */
+   /** With the invariant main estimator: run the DRC estimator alongside and fall back to it when the InEKF's health check trips. */
+   public void setInvariantFallbackToDRC(boolean invariantFallbackToDRC)
+   {
+      this.invariantFallbackToDRC = invariantFallbackToDRC;
+   }
+
    public void setUseInvariantMainStateEstimator(boolean useInvariantMainStateEstimator)
    {
       this.useInvariantMainStateEstimator = useInvariantMainStateEstimator;

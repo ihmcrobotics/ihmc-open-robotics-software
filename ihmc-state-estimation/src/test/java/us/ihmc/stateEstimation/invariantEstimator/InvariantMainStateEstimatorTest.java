@@ -2,6 +2,7 @@ package us.ihmc.stateEstimation.invariantEstimator;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -247,6 +248,41 @@ public class InvariantMainStateEstimatorTest
    }
 
    /**
+    * A corrupted state (an impossible 20 m/s forced into the filter) must be caught by the health monitor and the
+    * filter re-initialized at the last good pose, with zero velocity, instead of publishing the runaway estimate.
+    */
+   @Test
+   public void testImpossibleVelocityIsRecoveredAtTheLastGoodPose()
+   {
+      Rig rig = buildRig(4008L, new RotationMatrix(), 1.0, false);
+      setGravityConsistentAccel(rig);
+      for (SettableTestIMU imu : rig.imus)
+         imu.setAngularVelocity(0.0, 0.0, 0.0);
+      for (int k = 0; k < 500; k++)
+         rig.doControl();
+      Vector3D goodPosition = new Vector3D();
+      rig.ekf.getBasePosition(goodPosition);
+
+      rig.ekf.getState().setBaseVelocity(new Vector3D(20.0, 0.0, 0.0));
+      rig.doControl();
+
+      YoRegistry registry = rig.main.getYoRegistry();
+      assertEquals(1, ((us.ihmc.yoVariables.variable.YoInteger) registry.findVariable("invariantHealthRecoveries")).getValue(), "recovered once");
+      Vector3D velocity = new Vector3D();
+      rig.ekf.getBaseVelocity(velocity);
+      assertTrue(velocity.norm() < 0.1, "velocity reset: " + velocity.norm());
+      Vector3D position = new Vector3D();
+      rig.ekf.getBasePosition(position);
+      assertTrue(position.differenceNorm(goodPosition) < 0.05, "back at the last good pose (" + position.differenceNorm(goodPosition) + " m)");
+      assertFalse(rig.main.getHealthMonitor().hasTripped(), "latch cleared by the re-initialization");
+
+      for (int k = 0; k < 500; k++)
+         rig.doControl();
+      assertPipelineFinite(rig, "after recovery");
+      assertEquals(1, ((us.ihmc.yoVariables.variable.YoInteger) registry.findVariable("invariantHealthRecoveries")).getValue(), "and stays healthy");
+   }
+
+   /**
     * Hanging far from the world origin while the leveling corrects the attitude (Alex002 11/24, DIAGNOSTICS: 12.8 m of
     * position drift in 263 s with the velocity held at zero). A right-invariant correction rotates the world position
     * about the origin (p+ = dR p + J xi_p), so every roll/pitch fix moved the held base by |p| times the angle. The hold
@@ -485,5 +521,134 @@ public class InvariantMainStateEstimatorTest
             return probability;
          }
       };
+   }
+
+   /**
+    * A stand-in backup estimator with its own world (yawed 0.7 rad, offset 5 m): it integrates a body-frame velocity,
+    * offsets every joint by +0.01 rad so its joint output is recognizable, and checks at the start of each tick that
+    * the root joint it sees is the one it wrote last tick (the wrapper's restore).
+    */
+   private static final class FakeFallback implements us.ihmc.stateEstimation.humanoid.StateEstimatorController
+   {
+      final us.ihmc.mecano.multiBodySystem.interfaces.FloatingJointBasics root;
+      final OneDoFJointBasics[] joints;
+      final RigidBodyTransform pose = new RigidBodyTransform();
+      final Vector3D bodyVelocity = new Vector3D();
+      boolean restorationOk = true;
+      boolean started = false;
+      final YoRegistry registry = new YoRegistry("FakeFallback");
+
+      FakeFallback(Rig rig)
+      {
+         root = rig.model.getRootJoint();
+         joints = rig.joints;
+         pose.getRotation().setToYawOrientation(0.7);
+         pose.getTranslation().set(5.0, 2.0, 1.0);
+      }
+
+      @Override
+      public void doControl()
+      {
+         if (started)
+         {
+            RigidBodyTransform seen = new RigidBodyTransform();
+            root.getJointConfiguration(seen);
+            if (!seen.epsilonEquals(pose, 1.0e-12))
+               restorationOk = false;
+         }
+         started = true;
+         Vector3D worldVelocity = new Vector3D(bodyVelocity);
+         pose.getRotation().transform(worldVelocity);
+         worldVelocity.scale(DT);
+         pose.getTranslation().add(worldVelocity);
+         root.setJointConfiguration(pose);
+         root.getJointTwist().getAngularPart().setToZero();
+         root.getJointTwist().getLinearPart().set(bodyVelocity);
+         for (OneDoFJointBasics joint : joints)
+            joint.setQ(joint.getQ() + 0.01);
+         root.updateFramesRecursively();
+      }
+
+      @Override
+      public void initializeEstimator(us.ihmc.euclid.transform.interfaces.RigidBodyTransformReadOnly rootJointTransform,
+                                      gnu.trove.map.TObjectDoubleMap<String> jointPositions)
+      {
+      }
+
+      @Override
+      public void requestStateEstimatorMode(us.ihmc.humanoidRobotics.communication.packets.sensing.StateEstimatorMode mode)
+      {
+      }
+
+      @Override
+      public void initialize()
+      {
+      }
+
+      @Override
+      public YoRegistry getYoRegistry()
+      {
+         return registry;
+      }
+   }
+
+   /**
+    * The fallback wrapper: both estimators see their own previous root joint; a disagreement with the backup (1 m/s in
+    * the body) trips the health check after 0.5 s and hands the robot to the backup without a jump in the published
+    * pose; the backup's joints are then published; a manual return re-initializes the InEKF where the robot is.
+    */
+   @Test
+   public void testFallbackSwitchesOnDisagreementWithoutAJumpAndReturnsOnRequest()
+   {
+      Rig rig = buildRig(4009L, new RotationMatrix(), 1.0, false);
+      setGravityConsistentAccel(rig);
+      for (SettableTestIMU imu : rig.imus)
+         imu.setAngularVelocity(0.0, 0.0, 0.0);
+      FakeFallback fake = new FakeFallback(rig);
+      InvariantWithFallbackStateEstimator wrapper = new InvariantWithFallbackStateEstimator(rig.model, rig.main, fake, null);
+
+      for (int k = 0; k < 300; k++)
+         wrapper.doControl();
+      assertEquals(InvariantWithFallbackStateEstimator.ActiveEstimator.INVARIANT, wrapper.getActiveEstimator(), "agreeing: stays on the InEKF");
+
+      fake.bodyVelocity.set(1.0, 0.0, 0.0);
+      RigidBodyTransform before = new RigidBodyTransform();
+      RigidBodyTransform after = new RigidBodyTransform();
+      int switchTick = -1;
+      for (int k = 0; k < 1000 && switchTick < 0; k++)
+      {
+         rig.model.getRootJoint().getJointConfiguration(before);
+         wrapper.doControl();
+         if (wrapper.getActiveEstimator() == InvariantWithFallbackStateEstimator.ActiveEstimator.FALLBACK)
+            switchTick = k;
+      }
+      assertTrue(switchTick >= 490 && switchTick <= 510, "switched after 0.5 s of disagreement, at tick " + switchTick);
+      assertEquals(InvariantHealthMonitor.Reason.VELOCITY_VS_REFERENCE,
+                   ((us.ihmc.yoVariables.variable.YoEnum<?>) wrapper.getYoRegistry().findVariable("estimatorFallbackReason")).getEnumValue());
+      rig.model.getRootJoint().getJointConfiguration(after);
+      assertTrue(before.getTranslation().differenceNorm(after.getTranslation()) < 2.0e-3, "no position jump at the switch");
+      assertEquals(before.getRotation().getYaw(), after.getRotation().getYaw(), 1.0e-3, "no yaw jump at the switch");
+
+      double[] rawQ = new double[rig.joints.length];
+      for (int i = 0; i < rawQ.length; i++)
+         rawQ[i] = rig.sensorMap.getOneDoFJointOutput(rig.joints[i]).getPosition();
+      wrapper.doControl();
+      for (int i = 0; i < rawQ.length; i++)
+         assertEquals(rawQ[i] + 0.01, rig.joints[i].getQ(), 0.02, "the backup's joints are published");
+
+      fake.bodyVelocity.setToZero();
+      for (int k = 0; k < 100; k++)
+         wrapper.doControl();
+      rig.model.getRootJoint().getJointConfiguration(before);
+      wrapper.requestReturnToInvariant();
+      wrapper.doControl();
+      assertEquals(InvariantWithFallbackStateEstimator.ActiveEstimator.INVARIANT, wrapper.getActiveEstimator());
+      rig.model.getRootJoint().getJointConfiguration(after);
+      assertTrue(before.getTranslation().differenceNorm(after.getTranslation()) < 2.0e-3, "no jump on the return");
+      for (int k = 0; k < 500; k++)
+         wrapper.doControl();
+      assertEquals(InvariantWithFallbackStateEstimator.ActiveEstimator.INVARIANT, wrapper.getActiveEstimator(), "stays on the InEKF");
+      assertTrue(fake.restorationOk, "the backup always saw its own previous root joint");
+      assertPipelineFinite(rig, "fallback and return");
    }
 }
