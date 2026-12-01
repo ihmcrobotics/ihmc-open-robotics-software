@@ -206,7 +206,12 @@ public class AvatarEstimatorThread extends ModularRobotController implements SCS
     */
    public void attachControllerStateToMainEstimator(HighLevelHumanoidControllerFactory controllerFactory)
    {
-      if (!(mainStateEstimator instanceof InvariantMainStateEstimator invariantMainStateEstimator))
+      InvariantMainStateEstimator invariantMainStateEstimator;
+      if (mainStateEstimator instanceof InvariantMainStateEstimator invariant)
+         invariantMainStateEstimator = invariant;
+      else if (mainStateEstimator instanceof us.ihmc.stateEstimation.invariantEstimator.InvariantWithFallbackStateEstimator fallback)
+         invariantMainStateEstimator = fallback.getInvariantEstimator();
+      else
          return;
       controllerFactory.attachControllerStateChangedListener((oldState, newState) -> invariantMainStateEstimator.setRLControllerStateActive(
             isRLControllerState(newState)));

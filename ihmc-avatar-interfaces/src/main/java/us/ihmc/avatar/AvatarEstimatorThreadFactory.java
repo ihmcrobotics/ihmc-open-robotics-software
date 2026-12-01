@@ -144,6 +144,8 @@ public class AvatarEstimatorThreadFactory
     * (+44 deg over a 4 min walk with it, +6 deg without). Still switchable at runtime: invariantYawSeedingEnabled.
     */
    private boolean invariantEstimatorYawSeeding = false;
+   /** With the invariant main estimator: also run the DRC estimator and fall back to it (InvariantWithFallbackStateEstimator). */
+   private boolean invariantFallbackToDRC = false;
    /** Applied to every joint-level KF this factory builds (the boot source and a switchable counterpart), e.g. to install a per-tick pair-noise law. */
    private java.util.function.Consumer<us.ihmc.stateEstimation.jointLevel.JointLevelKFPreFilter> jointLevelKFConfigurator = null;
    /** Seconds of start-up standing over which the invariant filter estimates and then holds its accelerometer bias; NaN or <= 0 disables. */
@@ -445,6 +447,16 @@ public class AvatarEstimatorThreadFactory
       return stateEstimator;
    }
 
+   /**
+    * With the invariant main estimator, also build the DRC estimator and run both: the InEKF is published while its
+    * health check passes, the DRC estimator after it trips (or on request); the return is manual. Costs the DRC
+    * estimator's time on top (about 0.15 ms per tick on Alex).
+    */
+   public void setInvariantFallbackToDRC(boolean invariantFallbackToDRC)
+   {
+      this.invariantFallbackToDRC = invariantFallbackToDRC;
+   }
+
    /** Selects the invariant InEKF as the main estimator (built by {@link #createInvariantStateEstimator()}). */
    public void setUseInvariantStateEstimator(boolean useInvariantStateEstimator)
    {
@@ -630,8 +642,16 @@ public class AvatarEstimatorThreadFactory
    {
       FullHumanoidRobotModel fullRobotModel = getEstimatorFullRobotModel();
       InvariantEKFStateEstimator invariantEstimator = mainStateEstimator.getInvariantEKFStateEstimator();
+      // With the DRC fallback both estimators build the same foot switches; the InEKF's then go in their own registry.
+      // Without it they stay where they always were (log tools address them as name@DRCEstimatorThread).
+      YoRegistry footSwitchRegistry = getEstimatorRegistry();
+      if (invariantFallbackToDRC)
+      {
+         footSwitchRegistry = new YoRegistry("InvariantFootSwitches");
+         getEstimatorRegistry().addChild(footSwitchRegistry);
+      }
 
-      ContactableBodiesFactory<RobotSide> contactableBodiesFactory = getContactableBodiesFactory();
+      ContactableBodiesFactory<RobotSide> contactableBodiesFactory = newContactableBodiesFactory();
       contactableBodiesFactory.setFullRobotModel(fullRobotModel);
       contactableBodiesFactory.setReferenceFrames(invariantEstimator.getReferenceFrames());
       SideDependentList<ContactableFoot> bipedFeet = new SideDependentList<>(contactableBodiesFactory.createFootContactableFeet());
@@ -656,7 +676,7 @@ public class AvatarEstimatorThreadFactory
                                                                             footForceSensor,
                                                                             totalRobotWeight,
                                                                             getStateEstimatorParameters()::getEstimatorDT,
-                                                                            getEstimatorRegistry());
+                                                                            footSwitchRegistry);
          footSwitches.put(robotSide, footSwitch);
       }
       pairInvariantFootSwitches(footSwitches);
@@ -666,7 +686,7 @@ public class AvatarEstimatorThreadFactory
          contactPoints.put(robotSide, bipedFeet.get(robotSide).getContactPoints2D());
       invariantEstimator.setCenterOfPressureSources(footSwitches, contactPoints);
 
-      return new FootSwitchContactProbabilityProvider(footSwitches, getStateEstimatorParameters().getEstimatorDT(), getEstimatorRegistry());
+      return new FootSwitchContactProbabilityProvider(footSwitches, getStateEstimatorParameters().getEstimatorDT(), footSwitchRegistry);
    }
 
    /**
@@ -963,6 +983,17 @@ public class AvatarEstimatorThreadFactory
    public ContactableBodiesFactory<RobotSide> getContactableBodiesFactory()
    {
       if (!contactableBodiesFactoryField.hasValue())
+         contactableBodiesFactoryField.set(newContactableBodiesFactory());
+      return contactableBodiesFactoryField.get();
+   }
+
+   /**
+    * A fresh contactable-bodies factory from the contact-point parameters. These factories are single-use: the invariant
+    * estimator's foot switches take their own, so that the DRC estimator (built alongside for the fallback) can still use
+    * the shared one.
+    */
+   private ContactableBodiesFactory<RobotSide> newContactableBodiesFactory()
+   {
       {
          RobotContactPointParameters<RobotSide> contactPointParameters = getContactPointParameters();
          List<String> additionalContactRigidBodyNames = contactPointParameters.getAdditionalContactRigidBodyNames();
@@ -981,10 +1012,8 @@ public class AvatarEstimatorThreadFactory
                                                                additionalContactNames.get(i),
                                                                additionalContactTransforms.get(i));
          }
-         contactableBodiesFactoryField.set(contactableBodiesFactory);
+         return contactableBodiesFactory;
       }
-
-      return contactableBodiesFactoryField.get();
    }
 
    public RobotContactPointParameters<RobotSide> getContactPointParameters()
@@ -1041,7 +1070,12 @@ public class AvatarEstimatorThreadFactory
    {
       if (!mainStateEstimatorField.hasValue())
       {
-         if (useInvariantStateEstimator)
+         if (useInvariantStateEstimator && invariantFallbackToDRC)
+            mainStateEstimatorField.set(new us.ihmc.stateEstimation.invariantEstimator.InvariantWithFallbackStateEstimator(getEstimatorFullRobotModel(),
+                                                                                                                          (InvariantMainStateEstimator) createInvariantStateEstimator(),
+                                                                                                                          createDRCKinematicsStateEstimator(),
+                                                                                                                          getCenterOfMassDataHolder()));
+         else if (useInvariantStateEstimator)
             mainStateEstimatorField.set(createInvariantStateEstimator());
          else
             mainStateEstimatorField.set(createDRCKinematicsStateEstimator());
