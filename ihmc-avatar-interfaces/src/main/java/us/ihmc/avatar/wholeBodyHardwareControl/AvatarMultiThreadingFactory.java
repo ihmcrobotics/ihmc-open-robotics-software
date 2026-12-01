@@ -113,6 +113,7 @@ public class AvatarMultiThreadingFactory
    private final List<Runnable> preEstimatorRunnables = new ArrayList<>();
    private final List<Runnable> postEstimatorRunnables = new ArrayList<>();
    private final boolean useInvariantMainEstimator;
+   private final boolean invariantFallbackToDRC;
    private final InvariantContactSource invariantContactSource;
    /** Applied to every joint-level KF the estimator builds (e.g. to install the redundancy-observed pair-noise law); null for none. */
    private final java.util.function.Consumer<us.ihmc.stateEstimation.jointLevel.JointLevelKFPreFilter> jointLevelKFConfigurator;
@@ -208,6 +209,40 @@ public class AvatarMultiThreadingFactory
                                       double invariantStaticAccelerometerBiasWindow,
                                       us.ihmc.stateEstimation.invariantEstimator.InvariantGyroBiasSource invariantGyroBiasSource)
    {
+      this(robotModel, fullRobotModel, hardwareCommunicationInterface, lowLevelOutputProcessor, sensorReaderFactory, standPrepStateFactory,
+           freezeStateFactory, affinity, useRealtimeThreads, useMultiThreading, period, masterThreadDt, monotonicTimeProvider, registry,
+           yoVariableServer, useInvariantMainEstimator, invariantContactSource, jointLevelKFConfigurator, invariantStaticAccelerometerBiasWindow,
+           invariantGyroBiasSource, false);
+   }
+
+   /**
+    * @param invariantFallbackToDRC with the invariant main estimator, also run the DRC estimator alongside and switch to
+    *                               it when the InEKF's health check trips ({@code InvariantWithFallbackStateEstimator});
+    *                               the return to the InEKF is manual.
+    */
+   public AvatarMultiThreadingFactory(DRCRobotModel robotModel,
+                                      FullHumanoidRobotModel fullRobotModel,
+                                      HardwareCommunicationInterface hardwareCommunicationInterface,
+                                      AvatarLowLevelOutputProcessor lowLevelOutputProcessor,
+                                      SensorReaderFactory sensorReaderFactory,
+                                      HighLevelControllerStateFactory standPrepStateFactory,
+                                      HighLevelControllerStateFactory freezeStateFactory,
+                                      AvatarAffinityInterface affinity,
+                                      boolean useRealtimeThreads,
+                                      boolean useMultiThreading,
+                                      MonotonicTime period,
+                                      double masterThreadDt,
+                                      TimestampProvider monotonicTimeProvider,
+                                      YoRegistry registry,
+                                      YoVariableServer yoVariableServer,
+                                      boolean useInvariantMainEstimator,
+                                      InvariantContactSource invariantContactSource,
+                                      java.util.function.Consumer<us.ihmc.stateEstimation.jointLevel.JointLevelKFPreFilter> jointLevelKFConfigurator,
+                                      double invariantStaticAccelerometerBiasWindow,
+                                      us.ihmc.stateEstimation.invariantEstimator.InvariantGyroBiasSource invariantGyroBiasSource,
+                                      boolean invariantFallbackToDRC)
+   {
+      this.invariantFallbackToDRC = invariantFallbackToDRC;
       this.invariantGyroBiasSource = invariantGyroBiasSource;
       this.jointLevelKFConfigurator = jointLevelKFConfigurator;
       this.invariantStaticAccelerometerBiasWindow = invariantStaticAccelerometerBiasWindow;
@@ -316,6 +351,7 @@ public class AvatarMultiThreadingFactory
       avatarEstimatorThreadFactory.setJointLevelKFConfigurator(jointLevelKFConfigurator);
       avatarEstimatorThreadFactory.setInvariantStaticAccelerometerBiasWindow(invariantStaticAccelerometerBiasWindow);
       avatarEstimatorThreadFactory.setInvariantGyroBiasSource(invariantGyroBiasSource);
+      avatarEstimatorThreadFactory.setInvariantFallbackToDRC(invariantFallbackToDRC);
       //      if (secondaryEstimatorFactory != null)
       //         avatarEstimatorThreadFactory.addSecondaryStateEstimatorFactory(secondaryEstimatorFactory);
       StateEstimatorController stateEstimator = avatarEstimatorThreadFactory.getMainStateEstimator();
