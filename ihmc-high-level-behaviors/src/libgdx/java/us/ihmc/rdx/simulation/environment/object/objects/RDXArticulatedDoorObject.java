@@ -62,6 +62,16 @@ public class RDXArticulatedDoorObject extends RDXEnvironmentObject implements RD
    private static final double FRAME_JAMB_WIDTH = 0.10;
    /** Each frame jamb, the dimension through the wall. */
    private static final double FRAME_JAMB_DEPTH = 0.10;
+   /** X center of the frame model's posts and header, in its own frame. The mirrored door turns the frame model about this. */
+   private static final double FRAME_MODEL_CENTER_X = 0.02975;
+
+   /**
+    * True for the mirror image of this door: hinge, handle and swing reflected across the frame's XZ plane.
+    * The joint angles stay positive when opening; this flips their axes.
+    */
+   private final boolean mirrored;
+   /** 1.0, or -1.0 when {@link #mirrored}. */
+   private final double side;
 
    private final RigidBodyTransform panelOffsetFromFrame = new RigidBodyTransform();
    private final RigidBodyTransform leverOffsetFromPanel = new RigidBodyTransform();
@@ -116,12 +126,23 @@ public class RDXArticulatedDoorObject extends RDXEnvironmentObject implements RD
 
    public RDXArticulatedDoorObject()
    {
-      super(NAME, FACTORY);
+      this(NAME, FACTORY, false);
+   }
+
+   /**
+    * @param mirrored builds the mirror image of the door: the panel extends along -Y from the hinge instead of +Y,
+    *                 and the hinge and lever axes point the other way, so the door swings the other way.
+    */
+   protected RDXArticulatedDoorObject(String name, RDXEnvironmentObjectFactory factory, boolean mirrored)
+   {
+      super(name, factory);
+      this.mirrored = mirrored;
+      side = mirrored ? -1.0 : 1.0;
 
       // Hinge axis is Z, on the frame. Closed panel is this far from the frame origin.
-      panelOffsetFromFrame.getTranslation().set(-DOOR_PANEL_THICKNESS, DOOR_PANEL_HINGE_OFFSET, DOOR_PANEL_GROUND_GAP_HEIGHT);
+      panelOffsetFromFrame.getTranslation().set(-DOOR_PANEL_THICKNESS, side * DOOR_PANEL_HINGE_OFFSET, DOOR_PANEL_GROUND_GAP_HEIGHT);
       // Lever axis is X, on the panel. Closed lever is this far from the panel origin.
-      leverOffsetFromPanel.getTranslation().set(0.0, DOOR_PANEL_WIDTH - DOOR_OPENER_INSET, DOOR_OPENER_FROM_BOTTOM_OF_PANEL);
+      leverOffsetFromPanel.getTranslation().set(0.0, side * (DOOR_PANEL_WIDTH - DOOR_OPENER_INSET), DOOR_OPENER_FROM_BOTTOM_OF_PANEL);
       panelVisualOffset.getTranslation().setX(DOOR_PANEL_THICKNESS / 2.0);
       leverOtherSideOffset.appendPitchRotation(Math.PI);
       leverOtherSideOffset.getTranslation().setX(DOOR_PANEL_THICKNESS);
@@ -129,6 +150,18 @@ public class RDXArticulatedDoorObject extends RDXEnvironmentObject implements RD
       leverMeshOffset.getTranslation().add(DOOR_PANEL_THICKNESS * 2, 0.0, 0.0);
       leverOtherSideMeshOffset.appendYawRotation(-Math.PI / 2.0);
       leverOtherSideMeshOffset.getTranslation().add(DOOR_PANEL_THICKNESS * 2, 0.0, 0.0);
+      if (mirrored)
+      {
+         // The meshes can't be reflected, so each is turned onto its reflection using its own symmetry.
+         // Panel: front and back match, and it is centered in X, so a half turn about Z sends it along -Y.
+         panelVisualOffset.appendYawRotation(Math.PI);
+         // Lever: top and bottom match, so a half turn about the lever axis points the bar the other way.
+         leverMeshOffset.prependRollRotation(Math.PI);
+         leverOtherSideMeshOffset.prependRollRotation(Math.PI);
+         // Frame model: posts and header are boxes centered at FRAME_MODEL_CENTER_X, so a half turn about Z there.
+         realisticModelOffset.appendTranslation(2.0 * FRAME_MODEL_CENTER_X, 0.0, 0.0);
+         realisticModelOffset.appendYawRotation(Math.PI);
+      }
 
       panelToFrame.set(panelOffsetFromFrame);
       leverToPanel.set(leverOffsetFromPanel);
@@ -161,13 +194,15 @@ public class RDXArticulatedDoorObject extends RDXEnvironmentObject implements RD
       RigidBodyTransform hingeJambOffset = new RigidBodyTransform();
       RigidBodyTransform latchJambOffset = new RigidBodyTransform();
       double jambCenterZ = DOOR_PANEL_GROUND_GAP_HEIGHT + DOOR_PANEL_HEIGHT / 2.0;
-      hingeJambOffset.getTranslation().set(0.0, hingeJambCenterY(), jambCenterZ);
-      latchJambOffset.getTranslation().set(0.0, latchJambCenterY(), jambCenterZ);
+      hingeJambOffset.getTranslation().set(0.0, hingeJambCenterY(side), jambCenterZ);
+      latchJambOffset.getTranslation().set(0.0, latchJambCenterY(side), jambCenterZ);
+      // The mirrored door turns the frame model, so its jambs hang off the placement frame instead.
+      ReferenceFrame jambParentFrame = mirrored ? placementFrame : realisticModelFrame;
       hingeJambFrame = ReferenceFrameTools.constructFrameWithUnchangingTransformToParent(pascalCasedName + "HingeJambFrame" + objectIndex,
-                                                                                         realisticModelFrame,
+                                                                                         jambParentFrame,
                                                                                          hingeJambOffset);
       latchJambFrame = ReferenceFrameTools.constructFrameWithUnchangingTransformToParent(pascalCasedName + "LatchJambFrame" + objectIndex,
-                                                                                         realisticModelFrame,
+                                                                                         jambParentFrame,
                                                                                          latchJambOffset);
       Model jambModel = RDXModelBuilder.buildModel(meshBuilder ->
       {
@@ -199,7 +234,7 @@ public class RDXArticulatedDoorObject extends RDXEnvironmentObject implements RD
       double sizeY = DOOR_PANEL_WIDTH + DOOR_FRAME_PILLAR_SIZE_X;
       double sizeZ = DOOR_FRAME_PILLAR_SIZE_Z;
       setMass(300.0f);
-      getCollisionShapeOffset().getTranslation().set(0.0, (sizeY / 2.0) - DOOR_FRAME_HINGE_OFFSET, sizeZ / 2.0);
+      getCollisionShapeOffset().getTranslation().set(0.0, side * ((sizeY / 2.0) - DOOR_FRAME_HINGE_OFFSET), sizeZ / 2.0);
       getBoundingSphere().setRadius(3.0);
       Box3D collisionBox = new Box3D(sizeX, sizeY, sizeZ);
       setCollisionModel(meshBuilder ->
@@ -221,6 +256,12 @@ public class RDXArticulatedDoorObject extends RDXEnvironmentObject implements RD
    public double getHingeAngle()
    {
       return hingeAngle;
+   }
+
+   /** Whether this is the mirror image door, which opens about -Z with the panel along -Y from the hinge. */
+   public boolean isMirrored()
+   {
+      return mirrored;
    }
 
    /** Lever angle about X, in radians. Zero is horizontal. */
@@ -343,16 +384,16 @@ public class RDXArticulatedDoorObject extends RDXEnvironmentObject implements RD
       return meshes;
    }
 
-   /** Center of the hinge-side jamb, in the frame, just outside the panel's hinge edge. */
-   private static double hingeJambCenterY()
+   /** Center of the hinge-side jamb, in the frame, just outside the panel's hinge edge. {@code side} is -1 for the mirrored door. */
+   private static double hingeJambCenterY(double side)
    {
-      return DOOR_PANEL_HINGE_OFFSET - FRAME_JAMB_WIDTH / 2.0;
+      return side * (DOOR_PANEL_HINGE_OFFSET - FRAME_JAMB_WIDTH / 2.0);
    }
 
-   /** Center of the latch-side jamb, in the frame, just outside the panel's free edge. */
-   private static double latchJambCenterY()
+   /** Center of the latch-side jamb, in the frame, just outside the panel's free edge. {@code side} is -1 for the mirrored door. */
+   private static double latchJambCenterY(double side)
    {
-      return DOOR_PANEL_HINGE_OFFSET + DOOR_PANEL_WIDTH + FRAME_JAMB_WIDTH / 2.0;
+      return side * (DOOR_PANEL_HINGE_OFFSET + DOOR_PANEL_WIDTH + FRAME_JAMB_WIDTH / 2.0);
    }
 
    @Override
@@ -397,12 +438,12 @@ public class RDXArticulatedDoorObject extends RDXEnvironmentObject implements RD
    private void updateJointTransforms()
    {
       hingeRotation.setToZero();
-      hingeRotation.appendYawRotation(hingeAngle);
+      hingeRotation.appendYawRotation(side * hingeAngle);
       panelToFrame.set(panelOffsetFromFrame);
       panelToFrame.multiply(hingeRotation);
 
       leverRotation.setToZero();
-      leverRotation.appendRollRotation(leverAngle);
+      leverRotation.appendRollRotation(side * leverAngle);
       leverToPanel.set(leverOffsetFromPanel);
       leverToPanel.multiply(leverRotation);
 
@@ -490,14 +531,14 @@ public class RDXArticulatedDoorObject extends RDXEnvironmentObject implements RD
       RDXIsaacSimLink frame = RDXIsaacSimLink.root("frame").setMass(getMass(), null);
       frame.addVisual(realisticModel, realisticModelOffset);
       double jambCenterZ = DOOR_PANEL_GROUND_GAP_HEIGHT + DOOR_PANEL_HEIGHT / 2.0;
-      for (double jambCenterY : new double[] {hingeJambCenterY(), latchJambCenterY()})
+      for (double jambCenterY : new double[] {hingeJambCenterY(side), latchJambCenterY(side)})
       {
-         RigidBodyTransform jamb = new RigidBodyTransform(realisticModelOffset);
+         RigidBodyTransform jamb = mirrored ? new RigidBodyTransform() : new RigidBodyTransform(realisticModelOffset);
          jamb.appendTranslation(0.0, jambCenterY, jambCenterZ);
          frame.addCollision(RDXIsaacSimLink.Collision.box(FRAME_JAMB_DEPTH, FRAME_JAMB_WIDTH, DOOR_PANEL_HEIGHT, jamb));
       }
 
-      RDXIsaacSimLink panel = RDXIsaacSimLink.child("panel", 0, RDXIsaacSimLink.JointType.REVOLUTE, panelOffsetFromFrame, new Vector3D(0.0, 0.0, 1.0))
+      RDXIsaacSimLink panel = RDXIsaacSimLink.child("panel", 0, RDXIsaacSimLink.JointType.REVOLUTE, panelOffsetFromFrame, new Vector3D(0.0, 0.0, side))
                                              .setLimits(0.0, HINGE_LIMIT)
                                              .setPosition(hingeAngle)
                                              .setDrive(Dynamics.HINGE_DAMPING, 0.0)
@@ -506,7 +547,7 @@ public class RDXArticulatedDoorObject extends RDXEnvironmentObject implements RD
       if (panelCollisionInstance != null)
          panel.addCollision(RDXIsaacSimLink.Collision.mesh(panelCollisionInstance.model, panelVisualOffset));
 
-      RDXIsaacSimLink lever = RDXIsaacSimLink.child("lever", 1, RDXIsaacSimLink.JointType.REVOLUTE, leverOffsetFromPanel, new Vector3D(1.0, 0.0, 0.0))
+      RDXIsaacSimLink lever = RDXIsaacSimLink.child("lever", 1, RDXIsaacSimLink.JointType.REVOLUTE, leverOffsetFromPanel, new Vector3D(side, 0.0, 0.0))
                                              .setLimits(-DOOR_LEVER_MAX_TURN_ANGLE, DOOR_LEVER_MAX_TURN_ANGLE)
                                              .setPosition(leverAngle)
                                              .setDrive(Dynamics.LEVER_DAMPING, Dynamics.LEVER_STIFFNESS)
@@ -586,6 +627,8 @@ public class RDXArticulatedDoorObject extends RDXEnvironmentObject implements RD
       private final double hingeAngle;
       private final double leverAngle;
       private final boolean overrideJoints;
+      /** 1.0, or -1.0 for the mirrored door. Flips the joint axes and the jambs. */
+      private final double side;
 
       private Dynamics(String baseName,
                      String panelMeshPath,
@@ -599,7 +642,8 @@ public class RDXArticulatedDoorObject extends RDXEnvironmentObject implements RD
                      RigidBodyTransform leverOtherSideMeshOffset,
                      double hingeAngle,
                      double leverAngle,
-                     boolean overrideJoints)
+                     boolean overrideJoints,
+                     double side)
       {
          this.baseName = baseName;
          this.panelMeshPath = panelMeshPath;
@@ -614,6 +658,7 @@ public class RDXArticulatedDoorObject extends RDXEnvironmentObject implements RD
          this.hingeAngle = hingeAngle;
          this.leverAngle = leverAngle;
          this.overrideJoints = overrideJoints;
+         this.side = side;
       }
 
       public static Dynamics from(RDXArticulatedDoorObject door)
@@ -640,7 +685,8 @@ public class RDXArticulatedDoorObject extends RDXEnvironmentObject implements RD
                            new RigidBodyTransform(door.getLeverOtherSideMeshOffset()),
                            door.getHingeAngle(),
                            door.getLeverAngle(),
-                           door.isJointPositionOverridden());
+                           door.isJointPositionOverridden(),
+                           door.side);
       }
 
       public String getBaseName()
@@ -661,7 +707,7 @@ public class RDXArticulatedDoorObject extends RDXEnvironmentObject implements RD
 
       public String structureKey()
       {
-         return baseName + "|door|jambs|" + panelMeshPath + "|" + String.join("|", leverMeshPaths);
+         return baseName + "|door|jambs|" + side + "|" + panelMeshPath + "|" + String.join("|", leverMeshPaths);
       }
 
       public String panelMeshFileName()
@@ -718,17 +764,17 @@ public class RDXArticulatedDoorObject extends RDXEnvironmentObject implements RD
          bodies.append("    <body name=\"").append(baseName).append("_frame\" ")
                .append(pose(rootPose.getX(), rootPose.getY(), rootPose.getZ(), rootRotation))
                .append(">\n");
-         appendFrameJamb(bodies, baseName + "_hingeJamb", hingeJambCenterY());
-         appendFrameJamb(bodies, baseName + "_latchJamb", latchJambCenterY());
+         appendFrameJamb(bodies, baseName + "_hingeJamb", hingeJambCenterY(side));
+         appendFrameJamb(bodies, baseName + "_latchJamb", latchJambCenterY(side));
          bodies.append("      <body name=\"").append(baseName).append("_panel\" ")
                .append(transformPose(panelOffset)).append(">\n");
-         bodies.append("        <joint name=\"").append(baseName).append("_hinge\" type=\"hinge\" axis=\"0 0 1\" limited=\"true\" range=\"")
+         bodies.append("        <joint name=\"").append(baseName).append("_hinge\" type=\"hinge\" axis=\"0 0 ").append(fmt(side)).append("\" limited=\"true\" range=\"")
                .append(fmt(0.0)).append(' ').append(fmt(HINGE_LIMIT))
                .append("\" damping=\"").append(fmt(HINGE_DAMPING)).append("\" armature=\"0.01\"/>\n");
          appendGeom(bodies, baseName + "_panel", baseName + "_panel_mesh", panelVisualOffset, panelMeshPath, PANEL_DENSITY);
          bodies.append("        <body name=\"").append(baseName).append("_lever\" ")
                .append(transformPose(leverOffset)).append(">\n");
-         bodies.append("          <joint name=\"").append(baseName).append("_lever\" type=\"hinge\" axis=\"1 0 0\" limited=\"true\" range=\"")
+         bodies.append("          <joint name=\"").append(baseName).append("_lever\" type=\"hinge\" axis=\"").append(fmt(side)).append(" 0 0\" limited=\"true\" range=\"")
                .append(fmt(-DOOR_LEVER_MAX_TURN_ANGLE)).append(' ').append(fmt(DOOR_LEVER_MAX_TURN_ANGLE))
                .append("\" damping=\"").append(fmt(LEVER_DAMPING))
                .append("\" stiffness=\"").append(fmt(LEVER_STIFFNESS))

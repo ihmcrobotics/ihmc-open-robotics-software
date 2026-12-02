@@ -40,6 +40,7 @@ public class RDXEnvironmentObjectLibrary
       objectFactories.add(RDXDoorPanelObject.FACTORY);
       objectFactories.add(RDXDoorLeverObject.FACTORY);
       objectFactories.add(RDXArticulatedDoorObject.FACTORY);
+      objectFactories.add(RDXMirroredArticulatedDoorObject.FACTORY);
       objectFactories.add(RDXCouchObject.FACTORY);
       objectFactories.add(RDXTableObject.FACTORY);
       objectFactories.add(RDXTrashCanObject.FACTORY);
