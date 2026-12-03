@@ -553,6 +553,33 @@ public class ImGuiTools
       ImGui.newLine();
    }
 
+   /**
+    * A collapsing header with a short summary in grey at its right end, such as the current selection, shown while it is
+    * folded or open.
+    *
+    * @return whether the header is open
+    */
+   public static boolean collapsingHeaderWithSummary(String label, String summary)
+   {
+      return collapsingHeaderWithSummary(label, summary, GRAY);
+   }
+
+   public static boolean collapsingHeaderWithSummary(String label, String summary, int summaryColor)
+   {
+      float headerCursorY = ImGui.getCursorPosY();
+      boolean open = ImGui.collapsingHeader(label);
+      float afterHeaderCursorY = ImGui.getCursorPosY();
+      if (summary != null && !summary.isEmpty())
+      {
+         ImGui.setCursorPosY(headerCursorY + ImGui.getStyle().getFramePaddingY());
+         float x = ImGui.getWindowContentRegionMaxX() - calcTextSizeX(summary) - ImGui.getStyle().getFramePaddingX();
+         ImGui.setCursorPosX(Math.max(ImGui.getCursorPosX(), x));
+         ImGui.textColored(summaryColor, summary);
+         ImGui.setCursorPosY(afterHeaderCursorY);
+      }
+      return open;
+   }
+
    public static void rightAlignText(String text)
    {
       float windowWidth = ImGui.getWindowContentRegionMaxX();
