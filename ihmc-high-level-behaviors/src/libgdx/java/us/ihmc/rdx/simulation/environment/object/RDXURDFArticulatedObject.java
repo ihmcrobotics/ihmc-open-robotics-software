@@ -393,6 +393,17 @@ public class RDXURDFArticulatedObject extends RDXEnvironmentObject implements RD
       return overrideJointPositions.get();
    }
 
+   /** Each joint at zero, clamped to its limits, as the object is placed. Left alone while the joint positions are overridden. */
+   @Override
+   public void resetJointPositions()
+   {
+      if (isJointPositionOverridden())
+         return;
+      for (int i = 0; i < parts.size(); i++)
+         jointPositions[i] = parts.get(i).clamp(0.0);
+      updateRenderablesPoses();
+   }
+
    private int partIndexOfJoint(String jointName)
    {
       for (int i = 0; i < parts.size(); i++)

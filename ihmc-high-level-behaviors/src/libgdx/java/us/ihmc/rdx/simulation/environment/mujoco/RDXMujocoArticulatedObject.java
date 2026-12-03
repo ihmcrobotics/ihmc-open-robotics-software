@@ -16,4 +16,12 @@ public interface RDXMujocoArticulatedObject
     * {@link RDXMujocoArticulatedDynamics#syncJoints} returned them. Ignored while the user overrides them.
     */
    void applySimulatedJointPositions(double[] jointPositions);
+
+   /**
+    * Puts the joints back where they start when the object is placed, as when the simulation is reset. Leaves them while
+    * the user overrides them, since then the user set them.
+    */
+   default void resetJointPositions()
+   {
+   }
 }

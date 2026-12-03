@@ -40,12 +40,14 @@ import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -82,6 +84,15 @@ public class RDXMujocoObjectCollisionSync implements Controller
    private final Map<String, double[]> simulatedObjectPoses = new ConcurrentHashMap<>();
    /** What each articulated object bound against the compiled model. Cleared on every recompile. */
    private final Map<String, Object> articulatedBindings = new HashMap<>();
+   /**
+    * Where each free object was put, by loading it or by the user dragging it, so {@link #resetEnvironment} can put it back
+    * after physics moved it. UI thread only.
+    */
+   private final Map<RDXEnvironmentObject, RigidBodyTransform> homePoses = new IdentityHashMap<>();
+   /** Counts environment resets: requested on the UI thread, published with the snapshot that holds them, then applied by physics. */
+   private final AtomicInteger requestedReset = new AtomicInteger();
+   private volatile int publishedReset;
+   private volatile int appliedReset;
 
    private MujocoPhysicsEngine physicsEngine;
    private Robot robot;
@@ -120,19 +131,25 @@ public class RDXMujocoObjectCollisionSync implements Controller
     */
    public void syncFrom(RDXEnvironmentBuilder environmentBuilder)
    {
+      // Until physics has applied a reset, what it reports is from before the reset, so do not copy it back
+      int reset = requestedReset.get();
+      boolean resetPending = reset != appliedReset;
       List<RDXMujocoCollisionShape> shapes = new ArrayList<>();
       List<RDXMujocoArticulatedDynamics> articulated = new ArrayList<>();
+      homePoses.keySet().retainAll(new HashSet<>(environmentBuilder.getAllObjects()));
       for (RDXEnvironmentObject object : environmentBuilder.getAllObjects())
       {
          if (object instanceof RDXMujocoArticulatedObject articulatedObject)
          {
             double[] jointPositions = simulatedArticulatedJoints.get(baseName(object));
-            if (jointPositions != null)
+            if (jointPositions != null && !resetPending)
                articulatedObject.applySimulatedJointPositions(jointPositions);
             articulated.add(articulatedObject.captureDynamics());
             continue;
          }
-         applySimulatedObjectPose(object);
+         if (!resetPending)
+            applySimulatedObjectPose(object);
+         rememberHomePose(object);
          RDXMujocoCollisionShape shape = toCollisionShape(object);
          if (shape != null)
             shapes.add(shape);
@@ -142,9 +159,47 @@ public class RDXMujocoObjectCollisionSync implements Controller
       environment.setReplaceFlatGround(environmentBuilder.getAllObjects().stream().anyMatch(RDXProceduralGroundObject.class::isInstance));
 
       List<RDXMujocoCollisionShape> current = environment.getObjectCollisions();
-      if (same(current, shapes))
+      if (!same(current, shapes))
+         environment.setObjectCollisions(shapes);
+      // The snapshot just published holds the reset poses and joint positions, so physics can apply it now
+      publishedReset = reset;
+   }
+
+   /**
+    * Puts the environment back the way it was placed: each free object where it was loaded or last dragged to, and each
+    * articulated object's joints where they start, such as a door closed. Edits to the environment are kept; only what
+    * physics moved goes back. Call on the UI thread, such as when the simulation is reset.
+    */
+   public void resetEnvironment(RDXEnvironmentBuilder environmentBuilder)
+   {
+      for (RDXEnvironmentObject object : environmentBuilder.getAllObjects())
+      {
+         if (object instanceof RDXMujocoArticulatedObject articulatedObject)
+         {
+            articulatedObject.resetJointPositions();
+            continue;
+         }
+         RigidBodyTransform homePose = homePoses.get(object);
+         if (homePose != null && !object.getIsSelected())
+            object.setTransformToWorld(homePose);
+      }
+      simulatedObjectPoses.clear();
+      simulatedArticulatedJoints.clear();
+      if (physicsEngine != null && !physicsSyncBroken)
+         requestedReset.incrementAndGet();
+      syncFrom(environmentBuilder);
+   }
+
+   /** A free object's pose counts as placed when it first shows up and while the user drags it, not when physics moves it. */
+   private void rememberHomePose(RDXEnvironmentObject object)
+   {
+      if (!RDXInteractableObjectLibrary.isInteractable(object))
          return;
-      environment.setObjectCollisions(shapes);
+      RigidBodyTransform homePose = homePoses.get(object);
+      if (homePose == null)
+         homePoses.put(object, new RigidBodyTransform(object.getObjectTransform()));
+      else if (object.getIsSelected())
+         homePose.set(object.getObjectTransform());
    }
 
    @Override
@@ -163,13 +218,41 @@ public class RDXMujocoObjectCollisionSync implements Controller
       if (model == null || model.isNull())
          return;
 
+      int reset = publishedReset;
+      boolean applyReset = reset != appliedReset;
       if (!structureKey.equals(compiledStructureKey))
          recompile(world, shapes, articulated, structureKey);
       else
       {
          writePoses(model, world.getData(), shapes);
          fingerJointCollisions.writeConfiguration(robot, model, world.getData());
-         syncArticulated(model, world.getData(), articulated, false);
+         syncArticulated(model, world.getData(), articulated, applyReset);
+      }
+
+      if (applyReset && !physicsSyncBroken)
+      {
+         // Recompiling may have replaced the model, so look it up again
+         mjModel resetModel = world.getModel();
+         mjData resetData = world.getData();
+         writeAllFreeJoints(resetModel, resetData, shapes);
+         syncArticulated(resetModel, resetData, articulated, true);
+         Mujoco.mj_forward(resetModel, resetData);
+         appliedReset = reset;
+      }
+   }
+
+   /** Every free object to the pose in its snapshot, at rest, as on a reset. */
+   private void writeAllFreeJoints(mjModel model, mjData data, List<RDXMujocoCollisionShape> shapes)
+   {
+      for (RDXMujocoCollisionShape shape : shapes)
+      {
+         if (!shape.isDynamic())
+            continue;
+         int jointId = Mujoco.mj_name2id(model, Mujoco.mjOBJ_JOINT, shape.getJointName());
+         if (jointId < 0)
+            continue;
+         writeFreeJoint(model, data, jointId, shape);
+         simulatedObjectPoses.put(shape.getBodyName(), readFreeJoint(model, data, jointId));
       }
    }
 

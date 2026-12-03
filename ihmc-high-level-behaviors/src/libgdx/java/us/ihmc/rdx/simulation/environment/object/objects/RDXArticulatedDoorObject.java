@@ -299,6 +299,17 @@ public class RDXArticulatedDoorObject extends RDXEnvironmentObject implements RD
       return overrideJointPositions.get();
    }
 
+   /** Closed, with the lever level, as the door is placed. Left alone while the joint positions are overridden. */
+   @Override
+   public void resetJointPositions()
+   {
+      if (isJointPositionOverridden())
+         return;
+      hingeAngle = 0.0;
+      leverAngle = 0.0;
+      updateRenderablesPoses();
+   }
+
    @Override
    public void renderImGuiWidgets()
    {
