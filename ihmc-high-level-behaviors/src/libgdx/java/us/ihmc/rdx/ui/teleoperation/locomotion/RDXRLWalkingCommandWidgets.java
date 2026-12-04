@@ -6,6 +6,7 @@ import imgui.type.ImBoolean;
 import imgui.type.ImFloat;
 import us.ihmc.avatar.ros2.ROS2ControllerHelper;
 import us.ihmc.commons.thread.Throttler;
+import us.ihmc.rdx.imgui.ImGuiTools;
 import us.ihmc.rdx.imgui.ImGuiUniqueLabelMap;
 
 /**
@@ -60,32 +61,35 @@ public class RDXRLWalkingCommandWidgets
     */
    public void renderImGuiWidgets(float widgetStartX)
    {
-      ImGui.text("RL Walking:");
-      ImGui.sameLine();
-      ImGui.setCursorPosX(widgetStartX);
-      ImGui.checkbox(labels.get("Walk"), walk);
-      ImGui.sameLine();
-      if (ImGui.button(labels.get("Stop")))
-      {
-         walk.set(false);
-         forwardVelocity.set(0.0f);
-         lateralVelocity.set(0.0f);
-         turnVelocity.set(0.0f);
-         publishStop();
-      }
+      renderVelocitySlider("Forward", forwardVelocity, MAX_FORWARD_VELOCITY, "%.2f m/s", widgetStartX);
+      renderVelocitySlider("Lateral", lateralVelocity, MAX_LATERAL_VELOCITY, "%.2f m/s", widgetStartX);
+      renderVelocitySlider("Turn", turnVelocity, MAX_TURN_VELOCITY, "%.2f rad/s", widgetStartX);
 
-      renderVelocitySlider("Forward:", "Forward", forwardVelocity, MAX_FORWARD_VELOCITY, "%.2f m/s", widgetStartX);
-      renderVelocitySlider("Lateral:", "Lateral", lateralVelocity, MAX_LATERAL_VELOCITY, "%.2f m/s", widgetStartX);
-      renderVelocitySlider("Turn:", "Turn", turnVelocity, MAX_TURN_VELOCITY, "%.2f rad/s", widgetStartX);
-
-      ImGui.setCursorPosX(widgetStartX);
-      ImGui.textDisabled("Velocities are sent in m/s (not normalized).");
-      ImGui.setCursorPosX(widgetStartX);
-      ImGui.textDisabled("Check 'Walk' to start sending commands.");
+      ImGui.checkbox(labels.get("Send velocity commands"), walk);
+      ImGuiTools.previousWidgetTooltip("""
+                                       While checked, the walking policy walks at these velocities, sent 10 times a second.
+                                       Unchecking, or STOP ALL, sends zero velocity.""");
    }
 
-   private void renderVelocitySlider(String text, String id, ImFloat velocity, float maxVelocity, String format, float widgetStartX)
+   /** Stops sending velocity commands and sends zero velocity, as STOP ALL does. */
+   public void stop()
    {
+      walk.set(false);
+      forwardVelocity.set(0.0f);
+      lateralVelocity.set(0.0f);
+      turnVelocity.set(0.0f);
+      wasWalking = false;
+      publishStop();
+   }
+
+   public boolean isSendingVelocityCommands()
+   {
+      return walk.get();
+   }
+
+   private void renderVelocitySlider(String text, ImFloat velocity, float maxVelocity, String format, float widgetStartX)
+   {
+      String id = text;
       ImGui.text(text);
       ImGui.sameLine();
       ImGui.setCursorPosX(widgetStartX);

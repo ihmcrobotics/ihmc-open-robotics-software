@@ -22,3 +22,6 @@ uint64 sequence_id
 byte initial_high_level_controller_name 255
 # Specifies the state the controller has transitioned into.
 byte end_high_level_controller_name 255
+# The states the controller accepts a request for from end_high_level_controller_name, so a UI can disable the others.
+# Empty when the controller does not report them.
+byte[<=64] requestable_high_level_controller_names
