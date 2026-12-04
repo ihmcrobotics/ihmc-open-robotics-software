@@ -54,13 +54,13 @@ public abstract class AvatarFlatGroundSideSteppingTest implements MultiRobotTest
    private double delay1;
    private double duration1;
    private double percentWeight1;
-   private double magnitude1;
+   protected double magnitude1;
    private Vector3D forceDirection1;
 
    private double delay2;
    private double duration2;
    private double percentWeight2;
-   private double magnitude2;
+   protected double magnitude2;
    private Vector3D forceDirection2;
 
    protected int getNumberOfSteps()
@@ -210,13 +210,11 @@ public abstract class AvatarFlatGroundSideSteppingTest implements MultiRobotTest
       success = simulationTestHelper.simulateNow(2.0);
       assertTrue(success);
 
-      magnitude1 = 80; //TODO: overwritten
       LogTools.info("Force magnitude = " + magnitude1 + "N along " + forceDirection1.toString());
       pushRobotController.applyForceDelayed(firstPushCondition, delay1, forceDirection1, magnitude1, duration1);
       success = simulationTestHelper.simulateNow(2.0);
       assertTrue(success);
 
-      magnitude2 = 80; //TODO:overwritten
       LogTools.info("Force magnitude = " + magnitude2 + "N along " + forceDirection2.toString());
       pushRobotController.applyForceDelayed(secondPushCondition, delay2, forceDirection2, magnitude2, duration2);
       success = simulationTestHelper.simulateNow(2.0);

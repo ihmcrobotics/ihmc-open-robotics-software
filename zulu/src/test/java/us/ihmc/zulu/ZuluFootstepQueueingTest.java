@@ -14,8 +14,8 @@ public class ZuluFootstepQueueingTest extends AvatarFootstepQueueingTest
    private final RobotTarget target = RobotTarget.SCS;
    private final ZuluRobotModel robotModel = new ZuluRobotModel(version, target);
 
-   private static final double stepWidth = 0.25;
-   private static final double stepLength = 0.5;
+   private static final double stepWidth = 0.22;
+   private static final double stepLength = 0.3;
 
    @Override
    @Test

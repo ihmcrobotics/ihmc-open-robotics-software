@@ -20,7 +20,8 @@ int32 track_id
 
 
 # Segmented RGB image corresponding to the detection
-sensor_msgs/Image segmented_rgb}</pre>
+sensor_msgs/Image segmented_rgb
+}</pre>
 */
 public class MeshSelectorBatchItem implements ROS2Message<MeshSelectorBatchItem>
 {
