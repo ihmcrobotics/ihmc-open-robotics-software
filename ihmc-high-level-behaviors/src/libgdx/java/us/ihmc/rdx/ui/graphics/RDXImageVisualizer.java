@@ -27,6 +27,15 @@ public class RDXImageVisualizer extends RDXVisualizer
 
    public RDXImageVisualizer(String title, String panelName, boolean flipY)
    {
+      this(title, panelName, panelName, flipY);
+   }
+
+   /**
+    * @param panelTitle the image window's title, in operator words
+    * @param panelId    what saved layouts know the window by, which stays the same when the title changes
+    */
+   public RDXImageVisualizer(String title, String panelTitle, String panelId, boolean flipY)
+   {
       super(title);
 
       imageDataSwapReference = new SwapReference<>(ImageTextureData::new);
@@ -34,7 +43,8 @@ public class RDXImageVisualizer extends RDXVisualizer
       newImageSet = new AtomicBoolean(false);
 
       ImGuiUniqueLabelMap labels = new ImGuiUniqueLabelMap(getClass());
-      imagePanel = new RDXImagePanel(labels.get(panelName), flipY);
+      // Same ID as labels.get(panelId), so layouts saved when the title was the panel ID still place the window
+      imagePanel = new RDXImagePanel(panelTitle + labels.getHidden(panelId), flipY);
    }
 
    @Override

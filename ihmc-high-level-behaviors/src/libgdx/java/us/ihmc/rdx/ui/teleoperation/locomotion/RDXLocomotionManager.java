@@ -6,6 +6,7 @@ import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.Pool;
 import controller_msgs.*;
 import imgui.ImGui;
+import imgui.flag.ImGuiHoveredFlags;
 import imgui.type.ImBoolean;
 import imgui.type.ImInt;
 import us.ihmc.avatar.drcRobot.DRCRobotModel;
@@ -55,6 +56,7 @@ import us.ihmc.tools.Timer;
 import java.util.List;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.function.DoubleBinaryOperator;
+import java.util.function.Supplier;
 
 /**
  * This class provides easy access to everything that involves mobility for the robot's legs.
@@ -140,6 +142,8 @@ public class RDXLocomotionManager
    private static final int KEEP_HEADING = 1;
    private static final int TURN_WALK_TURN = 2;
    private final ImInt waypointHeadingMode = new ImInt(FACE_GOAL);
+   /** The controller state, which decides whether the model-based walking widgets are enabled. Null until it is known. */
+   private Supplier<HighLevelControllerName> highLevelStateSupplier = () -> null;
    private DoubleBinaryOperator pointCloudHeightProvider;
    private final RDXRLWalkingCommandWidgets rlWalkingCommandWidgets;
 
@@ -216,7 +220,7 @@ public class RDXLocomotionManager
 
       ballAndArrowMidFeetPosePlacement.create(Color.YELLOW, syncedRobot);
       baseUI.getPrimary3DPanel().addImGui3DViewInputProcessor(ballAndArrowMidFeetPosePlacement::processImGui3DViewInput);
-      posePlacement.create(Color.BLUE, "Place Waypoint", "Placing", "Clear Waypoint");
+      posePlacement.create(Color.BLUE, "Place", "Placing", "Clear");
       // Pick X and Y on the mid feet plane, then snap Z to the point cloud there if there is one
       posePlacement.setPickPlaneHeightSupplier(this::getMidFeetHeight);
       posePlacement.setPositionHeightProvider(this::getWaypointHeight);
@@ -358,33 +362,33 @@ public class RDXLocomotionManager
 
       if (ImGui.collapsingHeader(labels.get("Locomotion")))
       {
-         // "Waypoint Placement:" is the widest label up here, so the widgets start just past it
-         float widgetStartX = ImGui.getCursorPosX() + ImGuiTools.calcTextSizeX("Waypoint Placement:") + ImGui.getStyle().getItemSpacingX();
+         // "Waypoints" is the widest label up here, so the widgets start just past it
+         float widgetStartX = ImGui.getCursorPosX() + ImGuiTools.calcTextSizeX("Waypoints") + 3.0f * ImGui.getStyle().getItemSpacingX();
 
          rlWalkingCommandWidgets.renderImGuiWidgets(widgetStartX);
          ImGui.separator();
 
-         ImGui.text("Waypoint Placement:");
+         ImGui.text("Waypoints");
          ImGui.sameLine();
          ImGui.setCursorPosX(widgetStartX);
          ImGui.beginDisabled(numWaypoints == maxWaypoints);
-         if (posePlacement.renderPlaceGoalButton())
+         if (posePlacement.renderPlaceGoalButton(false))
             legControlMode = RDXLegControlMode.PATH_CONTROL_RING;
          ImGui.endDisabled();
+         if (numWaypoints == maxWaypoints)
+            ImGuiTools.previousWidgetTooltip("At most %d waypoints".formatted(maxWaypoints));
 
-         ImGui.setCursorPosX(widgetStartX);
+         ImGui.sameLine();
          ImGui.beginDisabled(!waypointsAvailable);
-         if (ImGui.button(labels.get("Clear all waypoints")))
+         if (ImGui.button(labels.get("Clear")))
             clearWaypoints();
          ImGui.sameLine();
-         if (ImGui.button(labels.get("Send Waypoints")))
+         if (ImGui.button(labels.get("Walk to waypoints")))
             sendWaypoints();
          ImGui.endDisabled();
-         ImGui.text("Waypoints:");
          ImGui.sameLine();
-         ImGui.setCursorPosX(widgetStartX);
-         ImGui.text(String.valueOf(numWaypoints));
-         ImGui.text("Heading:");
+         ImGui.text("%d placed".formatted(numWaypoints));
+         ImGui.text("Heading");
          ImGui.sameLine();
          ImGui.setCursorPosX(widgetStartX);
          ImGui.radioButton(labels.get("Face goal"), waypointHeadingMode, FACE_GOAL);
@@ -397,8 +401,16 @@ public class RDXLocomotionManager
          ImGuiTools.previousWidgetTooltip("Turn to face along the line to the waypoint, walk the line, then turn to the arrow");
          ImGui.separator();
 
-         ImGui.indent();
-         if (ImGui.collapsingHeader(labels.get("Model-based Walking")))
+         // Model-based walking only works in the WALKING controller state, so it is greyed out otherwise. It starts where the
+         // Forward and Lateral sliders do.
+         float modelBasedWalkingIndent = widgetStartX - ImGui.getCursorPosX();
+         boolean modelBasedWalkingAvailable = highLevelStateSupplier.get() == HighLevelControllerName.WALKING;
+         ImGui.indent(modelBasedWalkingIndent);
+         ImGui.beginDisabled(!modelBasedWalkingAvailable);
+         boolean modelBasedWalkingOpen = ImGui.collapsingHeader(labels.get("Model-based walking"));
+         if (!modelBasedWalkingAvailable && ImGui.isItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
+            ImGui.setTooltip("Only available when the controller is in WALKING");
+         if (modelBasedWalkingOpen)
          {
             ImGui.indent();
             // The labels here are indented, so line the widgets up past the widest one instead of at widgetStartX
@@ -509,7 +521,8 @@ public class RDXLocomotionManager
             walkPathControlRing.renderImGuiWidgets(modelBasedWidgetStartX);
             ImGui.unindent();
          }
-         ImGui.unindent();
+         ImGui.endDisabled();
+         ImGui.unindent(modelBasedWalkingIndent);
       }
 
       updateWaypointProgress();
@@ -726,13 +739,26 @@ public class RDXLocomotionManager
       legControlMode = RDXLegControlMode.SINGLE_SUPPORT_FOOT_POSING;
    }
 
+   /** The walking part of STOP ALL: stop the velocity commands and abort any footsteps or waypoints in progress. */
+   public void setHighLevelStateSupplier(Supplier<HighLevelControllerName> highLevelStateSupplier)
+   {
+      this.highLevelStateSupplier = highLevelStateSupplier;
+   }
+
+   public void stopWalking()
+   {
+      rlWalkingCommandWidgets.stop();
+      sendAbortWalkingMessage();
+   }
+
    public void sendAbortWalkingMessage()
    {
       controllerHelper.publishToController(abortWalkingMessage);
       // The abort walking message can only be process when the controller is in walking state, this forces the abort to go through
       pauseWalkingMessage.setPause(false);
       controllerHelper.publishToController(pauseWalkingMessage);
-      numWaypoints = 0;
+      // The robot drops its waypoints when it aborts, so drop them here too, graphics included
+      clearWaypoints();
    }
 
    public void setPauseWalkingAndPublish(boolean pauseWalking)

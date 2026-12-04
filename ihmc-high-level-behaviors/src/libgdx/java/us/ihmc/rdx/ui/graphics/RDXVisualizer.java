@@ -42,6 +42,17 @@ public abstract class RDXVisualizer implements RDXRenderableProvider
    // If this visualizer should be at the top of the list in all visualizers
    private boolean pinned;
 
+   /** Operator-facing group, such as "Head camera". Null renders the visualizer in the old flat list. */
+   @Nullable
+   private String group;
+   /** Operator-facing row name inside the group, such as "Point cloud". The title stays the ID and image panel name. */
+   @Nullable
+   private String displayName;
+   /** Says what to check when the visualizer is on but gets no messages, in operator words. */
+   @Nullable
+   private String noDataHint;
+   private long activatedTimeMillis = System.currentTimeMillis();
+
    public RDXVisualizer(String title)
    {
       this.title = title;
@@ -89,12 +100,7 @@ public abstract class RDXVisualizer implements RDXRenderableProvider
       }
 
       if (ImGui.checkbox(labels.get("##Active"), active))
-      {
-         setActive(active.get());
-
-         if (getPanel() != null)
-            getPanel().getIsShowing().set(active.get());
-      }
+         setActiveFromUser(active.get());
       ImGui.sameLine();
 
       if (collapse)
@@ -103,8 +109,7 @@ public abstract class RDXVisualizer implements RDXRenderableProvider
       if (ImGui.collapsingHeader(labels.get(title)))
       {
          ImGui.indent();
-         renderImGuiWidgets();
-         renderImGuiWidgetsPost();
+         renderSettingsWidgets();
          ImGui.unindent();
       }
       float postHeaderCursorY = ImGui.getCursorPosY();
@@ -116,6 +121,25 @@ public abstract class RDXVisualizer implements RDXRenderableProvider
          ImGuiTools.previousWidgetTooltip(rightAlignedContextTextTooltip.toString());
       }
 
+      updatePanelLinkAndHeartbeat();
+   }
+
+   /** Turns the visualizer on or off as the operator asked, showing or hiding its panel along with it. */
+   public void setActiveFromUser(boolean active)
+   {
+      setActive(active);
+
+      // Image visualizers show their window in setActive, minding "Subscription only"
+      if (getPanel() != null && !(this instanceof RDXROS2ImageVisualizer<?>))
+         getPanel().getIsShowing().set(active);
+   }
+
+   /**
+    * Call once per frame while the visualizer list is drawn: closing a visualizer's own panel turns the visualizer off,
+    * and the request heartbeat follows whether it is on.
+    */
+   public void updatePanelLinkAndHeartbeat()
+   {
       if (getPanel() != null)
       {
          boolean deactivate = !getPanel().getIsShowing().get();
@@ -128,6 +152,62 @@ public abstract class RDXVisualizer implements RDXRenderableProvider
       }
 
       updateHeartbeat();
+   }
+
+   /** The visualizer's own settings, shown under its row in the flat list or in the panel's Developer section. */
+   public void renderSettingsWidgets()
+   {
+      renderImGuiWidgets();
+      renderImGuiWidgetsPost();
+   }
+
+   /** @return whether this visualizer receives messages on a ROS 2 topic, so it has a rate to show */
+   public boolean hasFrequency()
+   {
+      return this instanceof RDXROS2SingleTopicVisualizer<?> || this instanceof RDXROS2MultiTopicVisualizer;
+   }
+
+   /** @return the message rate in Hz, the highest of its topics for a multi topic visualizer, or NaN without a topic */
+   public double getFrequencyHz()
+   {
+      if (this instanceof RDXROS2SingleTopicVisualizer<?> topicVisualizer)
+         return topicVisualizer.getFrequency().getFrequencyHz();
+
+      if (this instanceof RDXROS2MultiTopicVisualizer multiTopicVisualizer)
+      {
+         double highest = 0.0;
+         for (ROS2Topic<?> topic : multiTopicVisualizer.getTopics())
+            highest = Math.max(highest, multiTopicVisualizer.getFrequency(topic).getFrequencyHz());
+         return highest;
+      }
+
+      return Double.NaN;
+   }
+
+   /** @return the topic names and their rates, one per line, for a tooltip; empty without a topic */
+   public String getTopicsTooltip()
+   {
+      StringBuilder tooltip = new StringBuilder();
+      if (this instanceof RDXROS2SingleTopicVisualizer<?> topicVisualizer)
+      {
+         tooltip.append(topicVisualizer.getTopic().getName()).append(": ").append(topicVisualizer.getFrequency().getText().trim());
+      }
+      else if (this instanceof RDXROS2MultiTopicVisualizer multiTopicVisualizer)
+      {
+         for (ROS2Topic<?> topic : multiTopicVisualizer.getTopics())
+         {
+            if (!tooltip.isEmpty())
+               tooltip.append("\n");
+            tooltip.append(topic.getName()).append(": ").append(multiTopicVisualizer.getFrequency(topic).getText().trim());
+         }
+      }
+      return tooltip.toString();
+   }
+
+   /** @return how long the visualizer has been on, in seconds, so a stream gets time to start before it is reported missing */
+   public double getSecondsActive()
+   {
+      return isActive() ? (System.currentTimeMillis() - activatedTimeMillis) / 1000.0 : 0.0;
    }
 
    public void calculate3DViewPick(ImGui3DViewInput input)
@@ -176,6 +256,8 @@ public abstract class RDXVisualizer implements RDXRenderableProvider
       if (active != wasActive)
       {
          wasActive = active;
+         if (active)
+            activatedTimeMillis = System.currentTimeMillis();
          for (Consumer<Boolean> activenessChangeCallback : activenessChangeCallbacks)
             activenessChangeCallback.accept(active);
       }
@@ -238,5 +320,41 @@ public abstract class RDXVisualizer implements RDXRenderableProvider
    public boolean isPinned()
    {
       return pinned;
+   }
+
+   /**
+    * Puts this visualizer in an operator-facing group of the Perception Visualizers panel.
+    *
+    * @param group       the group, in operator words, such as "Head camera"
+    * @param displayName the row name in the group, such as "Point cloud"
+    */
+   public void setGroup(String group, String displayName)
+   {
+      this.group = group;
+      this.displayName = displayName;
+   }
+
+   @Nullable
+   public String getGroup()
+   {
+      return group;
+   }
+
+   /** @return the row name in its group, or the title when it has none */
+   public String getDisplayName()
+   {
+      return displayName == null ? title : displayName;
+   }
+
+   /** @param noDataHint what to check when no messages arrive, in operator words, such as "Check that the head camera is running." */
+   public void setNoDataHint(String noDataHint)
+   {
+      this.noDataHint = noDataHint;
+   }
+
+   @Nullable
+   public String getNoDataHint()
+   {
+      return noDataHint;
    }
 }

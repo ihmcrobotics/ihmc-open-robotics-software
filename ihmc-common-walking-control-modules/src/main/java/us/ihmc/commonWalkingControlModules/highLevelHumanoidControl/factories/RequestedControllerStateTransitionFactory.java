@@ -60,4 +60,11 @@ public class RequestedControllerStateTransitionFactory<E extends Enum<E>> implem
    {
       return stateToAttachEnum;
    }
+
+   /** {@inheritDoc} */
+   @Override
+   public E getRequestableNextState()
+   {
+      return nextStateEnum;
+   }
 }
