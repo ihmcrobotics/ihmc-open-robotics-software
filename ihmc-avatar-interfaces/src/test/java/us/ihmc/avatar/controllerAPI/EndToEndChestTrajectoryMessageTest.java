@@ -23,6 +23,7 @@ import us.ihmc.commonWalkingControlModules.controlModules.rigidBody.RigidBodyTas
 import us.ihmc.commonWalkingControlModules.controllerCore.FeedbackControllerToolbox;
 import us.ihmc.commons.MathTools;
 import us.ihmc.commons.thread.ThreadTools;
+import us.ihmc.communication.controllerAPI.command.QueueableCommand;
 import us.ihmc.communication.packets.ExecutionMode;
 import us.ihmc.communication.packets.MessageTools;
 import us.ihmc.euclid.Axis3D;
@@ -159,7 +160,7 @@ public abstract class EndToEndChestTrajectoryMessageTest implements MultiRobotTe
                                                                                                           ReferenceFrame.getWorldFrame(),
                                                                                                           pelvisZUpFrame);
       lookStraightAheadMessage.getSo3Trajectory().getQueueingProperties().setExecutionMode(ExecutionMode.QUEUE.toByte());
-      lookStraightAheadMessage.getSo3Trajectory().getQueueingProperties().setPreviousMessageId(-1);
+      lookStraightAheadMessage.getSo3Trajectory().getQueueingProperties().setPreviousMessageId(QueueableCommand.VALID_MESSAGE_DEFAULT_ID);
       simulationTestHelper.publishToController(lookStraightAheadMessage);
       assertTrue(simulationTestHelper.simulateNow(simulationTestHelper.getCurrentControlDT()));
 
@@ -168,7 +169,7 @@ public abstract class EndToEndChestTrajectoryMessageTest implements MultiRobotTe
                                                                                                  ReferenceFrame.getWorldFrame(),
                                                                                                  pelvisZUpFrame);
       lookLeftMessage.getSo3Trajectory().getQueueingProperties().setExecutionMode(ExecutionMode.QUEUE.toByte());
-      lookLeftMessage.getSo3Trajectory().getQueueingProperties().setPreviousMessageId(-1);
+      lookLeftMessage.getSo3Trajectory().getQueueingProperties().setPreviousMessageId(QueueableCommand.VALID_MESSAGE_DEFAULT_ID);
       simulationTestHelper.publishToController(lookLeftMessage);
       assertTrue(simulationTestHelper.simulateNow(simulationTestHelper.getCurrentControlDT()));
 
@@ -177,7 +178,7 @@ public abstract class EndToEndChestTrajectoryMessageTest implements MultiRobotTe
                                                                                                   ReferenceFrame.getWorldFrame(),
                                                                                                   pelvisZUpFrame);
       lookRightMessage.getSo3Trajectory().getQueueingProperties().setExecutionMode(ExecutionMode.QUEUE.toByte());
-      lookRightMessage.getSo3Trajectory().getQueueingProperties().setPreviousMessageId(-1);
+      lookRightMessage.getSo3Trajectory().getQueueingProperties().setPreviousMessageId(QueueableCommand.VALID_MESSAGE_DEFAULT_ID);
       simulationTestHelper.publishToController(lookRightMessage);
 
       assertTrue(simulationTestHelper.simulateNow(3.0 * trajectoryTime + 1.0));
@@ -1289,7 +1290,7 @@ public abstract class EndToEndChestTrajectoryMessageTest implements MultiRobotTe
                                                                                                           ReferenceFrame.getWorldFrame(),
                                                                                                           pelvisZUpFrame);
       lookStraightAheadMessage.getSo3Trajectory().getQueueingProperties().setExecutionMode(ExecutionMode.OVERRIDE.toByte());
-      lookStraightAheadMessage.getSo3Trajectory().getQueueingProperties().setPreviousMessageId(-1);
+      lookStraightAheadMessage.getSo3Trajectory().getQueueingProperties().setPreviousMessageId(QueueableCommand.VALID_MESSAGE_DEFAULT_ID);
       simulationTestHelper.publishToController(lookStraightAheadMessage);
       assertTrue(simulationTestHelper.simulateNow(simulationTestHelper.getCurrentControlDT() * 2.0));
       EndToEndTestTools.assertTotalNumberOfWaypointsInTaskspaceManager(chest.getName(), prefix, 2, simulationTestHelper);
@@ -1299,7 +1300,7 @@ public abstract class EndToEndChestTrajectoryMessageTest implements MultiRobotTe
                                                                                                   ReferenceFrame.getWorldFrame(),
                                                                                                   pelvisZUpFrame);
       lookRightMessage.getSo3Trajectory().getQueueingProperties().setExecutionMode(ExecutionMode.QUEUE.toByte());
-      lookRightMessage.getSo3Trajectory().getQueueingProperties().setPreviousMessageId(-1);
+      lookRightMessage.getSo3Trajectory().getQueueingProperties().setPreviousMessageId(QueueableCommand.VALID_MESSAGE_DEFAULT_ID);
       simulationTestHelper.publishToController(lookRightMessage);
       assertTrue(simulationTestHelper.simulateNow(simulationTestHelper.getCurrentControlDT() * 2.0));
       EndToEndTestTools.assertTotalNumberOfWaypointsInTaskspaceManager(chest.getName(), prefix, 3, simulationTestHelper);
@@ -1309,7 +1310,7 @@ public abstract class EndToEndChestTrajectoryMessageTest implements MultiRobotTe
                                                                                                  ReferenceFrame.getWorldFrame(),
                                                                                                  pelvisZUpFrame);
       LookLeftMessage.getSo3Trajectory().getQueueingProperties().setExecutionMode(ExecutionMode.QUEUE.toByte());
-      LookLeftMessage.getSo3Trajectory().getQueueingProperties().setPreviousMessageId(-1);
+      LookLeftMessage.getSo3Trajectory().getQueueingProperties().setPreviousMessageId(QueueableCommand.VALID_MESSAGE_DEFAULT_ID);
       simulationTestHelper.publishToController(LookLeftMessage);
       assertTrue(simulationTestHelper.simulateNow(simulationTestHelper.getCurrentControlDT() * 2.0));
       EndToEndTestTools.assertTotalNumberOfWaypointsInTaskspaceManager(chest.getName(), prefix, 4, simulationTestHelper);
@@ -1319,7 +1320,7 @@ public abstract class EndToEndChestTrajectoryMessageTest implements MultiRobotTe
                                                                                                                     ReferenceFrame.getWorldFrame(),
                                                                                                                     ReferenceFrame.getWorldFrame());
       LookLeftMessageWithChangeTrajFrame.getSo3Trajectory().getQueueingProperties().setExecutionMode(ExecutionMode.QUEUE.toByte());
-      LookLeftMessageWithChangeTrajFrame.getSo3Trajectory().getQueueingProperties().setPreviousMessageId(-1);
+      LookLeftMessageWithChangeTrajFrame.getSo3Trajectory().getQueueingProperties().setPreviousMessageId(QueueableCommand.VALID_MESSAGE_DEFAULT_ID);
       simulationTestHelper.publishToController(LookLeftMessageWithChangeTrajFrame);
       assertTrue(simulationTestHelper.simulateNow(simulationTestHelper.getCurrentControlDT() * 2.0));
       RigidBodyControlMode defaultControlMode = getRobotModel().getWalkingControllerParameters().getDefaultControlModesForRigidBodies().get(chest.getName());
@@ -1350,7 +1351,7 @@ public abstract class EndToEndChestTrajectoryMessageTest implements MultiRobotTe
       assertTrue(simulationTestHelper.simulateNow(simulationTestHelper.getCurrentControlDT() * 2.0));
       EndToEndTestTools.assertTotalNumberOfWaypointsInTaskspaceManager(chest.getName(), prefix, 2, simulationTestHelper);
       LookLeftMessageWithChangeTrajFrame.getSo3Trajectory().getQueueingProperties().setExecutionMode(ExecutionMode.OVERRIDE.toByte());
-      LookLeftMessageWithChangeTrajFrame.getSo3Trajectory().getQueueingProperties().setPreviousMessageId(-1);
+      LookLeftMessageWithChangeTrajFrame.getSo3Trajectory().getQueueingProperties().setPreviousMessageId(QueueableCommand.VALID_MESSAGE_DEFAULT_ID);
       assertTrue(simulationTestHelper.simulateNow(simulationTestHelper.getCurrentControlDT() * 2.0));
       simulationTestHelper.publishToController(LookLeftMessageWithChangeTrajFrame);
       EndToEndTestTools.assertTotalNumberOfWaypointsInTaskspaceManager(chest.getName(), prefix, 2, simulationTestHelper);
@@ -1397,7 +1398,7 @@ public abstract class EndToEndChestTrajectoryMessageTest implements MultiRobotTe
                                                                                                           ReferenceFrame.getWorldFrame(),
                                                                                                           pelvisZUpFrame);
       lookStraightAheadMessage.getSo3Trajectory().getQueueingProperties().setExecutionMode(ExecutionMode.QUEUE.toByte());
-      lookStraightAheadMessage.getSo3Trajectory().getQueueingProperties().setPreviousMessageId(-1);
+      lookStraightAheadMessage.getSo3Trajectory().getQueueingProperties().setPreviousMessageId(QueueableCommand.VALID_MESSAGE_DEFAULT_ID);
       simulationTestHelper.publishToController(lookStraightAheadMessage);
       assertTrue(simulationTestHelper.simulateNow(simulationTestHelper.getCurrentControlDT()));
 
@@ -1406,7 +1407,7 @@ public abstract class EndToEndChestTrajectoryMessageTest implements MultiRobotTe
                                                                                                  ReferenceFrame.getWorldFrame(),
                                                                                                  pelvisZUpFrame);
       lookLeftMessage.getSo3Trajectory().getQueueingProperties().setExecutionMode(ExecutionMode.QUEUE.toByte());
-      lookLeftMessage.getSo3Trajectory().getQueueingProperties().setPreviousMessageId(-1);
+      lookLeftMessage.getSo3Trajectory().getQueueingProperties().setPreviousMessageId(QueueableCommand.VALID_MESSAGE_DEFAULT_ID);
       simulationTestHelper.publishToController(lookLeftMessage);
       assertTrue(simulationTestHelper.simulateNow(simulationTestHelper.getCurrentControlDT()));
 
@@ -1415,7 +1416,7 @@ public abstract class EndToEndChestTrajectoryMessageTest implements MultiRobotTe
                                                                                                   ReferenceFrame.getWorldFrame(),
                                                                                                   pelvisZUpFrame);
       lookRightMessage.getSo3Trajectory().getQueueingProperties().setExecutionMode(ExecutionMode.QUEUE.toByte());
-      lookRightMessage.getSo3Trajectory().getQueueingProperties().setPreviousMessageId(-1);
+      lookRightMessage.getSo3Trajectory().getQueueingProperties().setPreviousMessageId(QueueableCommand.VALID_MESSAGE_DEFAULT_ID);
       simulationTestHelper.publishToController(lookRightMessage);
 
       assertTrue(simulationTestHelper.simulateNow(3.0 * trajectoryTime + 1.0));

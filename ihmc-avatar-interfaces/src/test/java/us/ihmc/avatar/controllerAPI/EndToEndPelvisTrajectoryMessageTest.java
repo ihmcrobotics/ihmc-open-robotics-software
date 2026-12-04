@@ -235,7 +235,7 @@ public abstract class EndToEndPelvisTrajectoryMessageTest implements MultiRobotT
       simulationTestHelper.start();
 
       ThreadTools.sleep(1000);
-      boolean success = simulationTestHelper.simulateNow(0.5);
+      boolean success = simulationTestHelper.simulateNow(1.5);
       assertTrue(success);
 
       FullHumanoidRobotModel fullRobotModel = simulationTestHelper.getControllerFullRobotModel();
@@ -955,7 +955,7 @@ public abstract class EndToEndPelvisTrajectoryMessageTest implements MultiRobotT
       simulationTestHelper = simulationTestHelperFactory.createAvatarTestingSimulation();
       simulationTestHelper.start();
 
-      boolean success = simulationTestHelper.simulateNow(0.5);
+      boolean success = simulationTestHelper.simulateNow(1.5); // Let the controller reach standing; entering it re-initializes the pelvis XY trajectory.
       assertTrue(success);
 
       FullHumanoidRobotModel fullRobotModel = simulationTestHelper.getControllerFullRobotModel();

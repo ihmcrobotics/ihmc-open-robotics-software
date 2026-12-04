@@ -52,6 +52,7 @@ public class ZuluFlatGroundSideSteppingTest extends AvatarFlatGroundSideStepping
    private final double forcePercentageOfWeight1 = 0.0125;
    private final double forceDuration1 = 0.75;
    private final double forceDelay1 = 0.0 * swingTime;
+
    private final Vector3D forceDirection1 = new Vector3D(0.0, -1.0, 0.0);
 
    private final double forcePercentageOfWeight2 = 0.035;

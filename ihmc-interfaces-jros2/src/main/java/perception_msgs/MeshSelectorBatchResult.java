@@ -15,7 +15,8 @@ import us.ihmc.jros2.ROS2Message;
 int64 frame_id
 
 # Array of Mesh Selector Batch Items
-perception_msgs/MeshSelectorBatchResultItem[] items}</pre>
+perception_msgs/MeshSelectorBatchResultItem[] items
+}</pre>
 */
 public class MeshSelectorBatchResult implements ROS2Message<MeshSelectorBatchResult>
 {

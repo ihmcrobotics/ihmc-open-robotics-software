@@ -24,7 +24,7 @@ To execute a single straight line trajectory to reach a desired position, set on
 uint64 sequence_id
 
 # List of trajectory points (in taskpsace) to go through while executing the trajectory.
-EuclideanTrajectoryPointMessage[<=50] taskspace_trajectory_points
+EuclideanTrajectoryPointMessage[<=10000] taskspace_trajectory_points
 # The selection matrix for each axis.
 ihmc_common_msgs/SelectionMatrix3DMessage selection_matrix
 # Frame information for this message.
@@ -78,7 +78,7 @@ public class EuclideanTrajectoryMessage implements ROS2Message<EuclideanTrajecto
 
    public EuclideanTrajectoryMessage()
    {
-      taskspace_trajectory_points_ = new IDLObjectSequence<ihmc_common_msgs.EuclideanTrajectoryPointMessage>(0, 50, ihmc_common_msgs.EuclideanTrajectoryPointMessage.class);
+      taskspace_trajectory_points_ = new IDLObjectSequence<ihmc_common_msgs.EuclideanTrajectoryPointMessage>(0, 10000, ihmc_common_msgs.EuclideanTrajectoryPointMessage.class);
       selection_matrix_ = new ihmc_common_msgs.SelectionMatrix3DMessage();
       frame_information_ = new ihmc_common_msgs.FrameInformation();
       weight_matrix_ = new ihmc_common_msgs.WeightMatrix3DMessage();
