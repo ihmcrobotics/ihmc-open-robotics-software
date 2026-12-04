@@ -165,9 +165,6 @@ public class KinematicsToolboxOutputStatus implements ROS2Message<KinematicsTool
       0 means no command. Other values select a hand configuration. Missing in old JSON logs means 0.
    */
    private int left_hand_configuration_command_;
-   /**
-      0 means no command. Other values select a hand configuration. Missing in old JSON logs means 0.
-   */
    private int right_hand_configuration_command_;
 
    public KinematicsToolboxOutputStatus()

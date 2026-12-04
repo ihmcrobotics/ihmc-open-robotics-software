@@ -241,7 +241,7 @@ public abstract class HumanoidSwingTrajectoryTest implements MultiRobotTestInter
       success = success && simulationTestHelper.simulateNow(getSimDuration(footstepDataList));
       assertTrue(success);
 
-      Point3D center = new Point3D(1.2, 0.0, .75);
+      Point3D center = new Point3D(0.8, 0.0, .75);
       Vector3D plusMinusVector = new Vector3D(0.2, 0.2, 0.5);
       BoundingBox3D boundingBox = BoundingBox3D.createUsingCenterAndPlusMinusVector(center, plusMinusVector);
       simulationTestHelper.assertRobotsRootJointIsInBoundingBox(boundingBox);
@@ -263,17 +263,17 @@ public abstract class HumanoidSwingTrajectoryTest implements MultiRobotTestInter
    private FootstepDataListMessage createFootstepsForSwingHeightTest(double swingHeight)
    {
       FootstepDataListMessage desiredFootsteps = HumanoidMessageTools.createFootstepDataListMessage(0.0, 0.0);
-      FootstepDataMessage footstep = HumanoidMessageTools.createFootstepDataMessage(RobotSide.RIGHT, new Point3D(0.6, -0.125, 0.0), new Quaternion(0, 0, 0, 1));
+      FootstepDataMessage footstep = HumanoidMessageTools.createFootstepDataMessage(RobotSide.RIGHT, new Point3D(0.4, -0.125, 0.0), new Quaternion(0, 0, 0, 1));
       footstep.setTrajectoryType(TrajectoryType.OBSTACLE_CLEARANCE.toByte());
       footstep.setSwingHeight(swingHeight);
       desiredFootsteps.getFootstepDataList().add().set(footstep);
 
-      footstep = HumanoidMessageTools.createFootstepDataMessage(RobotSide.LEFT, new Point3D(1.2, 0.125, 0.0), new Quaternion(0, 0, 0, 1));
+      footstep = HumanoidMessageTools.createFootstepDataMessage(RobotSide.LEFT, new Point3D(0.8, 0.125, 0.0), new Quaternion(0, 0, 0, 1));
       footstep.setTrajectoryType(TrajectoryType.OBSTACLE_CLEARANCE.toByte());
       footstep.setSwingHeight(swingHeight);
       desiredFootsteps.getFootstepDataList().add().set(footstep);
 
-      footstep = HumanoidMessageTools.createFootstepDataMessage(RobotSide.RIGHT, new Point3D(1.2, -0.125, 0.0), new Quaternion(0, 0, 0, 1));
+      footstep = HumanoidMessageTools.createFootstepDataMessage(RobotSide.RIGHT, new Point3D(0.8, -0.125, 0.0), new Quaternion(0, 0, 0, 1));
       footstep.setTrajectoryType(TrajectoryType.OBSTACLE_CLEARANCE.toByte());
       footstep.setSwingHeight(swingHeight);
       desiredFootsteps.getFootstepDataList().add().set(footstep);
