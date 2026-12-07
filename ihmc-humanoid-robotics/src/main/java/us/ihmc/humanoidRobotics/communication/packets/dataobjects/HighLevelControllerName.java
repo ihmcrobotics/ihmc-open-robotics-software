@@ -25,7 +25,9 @@ public enum HighLevelControllerName
    RL_CONTROL,
    EXIT_RL,
    RL_TRANSITION_STATE,
-   GROUND_PREP_STATE;
+   GROUND_PREP_STATE,
+   /** Hanging leg-kinematics calibration motion with held stops for motion-capture captures (appended: byte values are ordinals). */
+   LEG_CALIBRATION_MOTION;
 
    public static final HighLevelControllerName[] values = values();
 
