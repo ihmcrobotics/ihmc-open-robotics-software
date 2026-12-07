@@ -388,7 +388,7 @@ public class InvariantMainStateEstimator implements StateEstimatorController
       }
 
       healthMonitor.update(healthRotation, healthVelocity, covarianceFinite, imuGravityInBody, healthReferenceRotation, healthReferenceVelocity,
-                           invariantEstimator.getKinematicVelocityAnisPerDof(), estimatorDT);
+                           invariantEstimator.getKinematicVelocityAnisPerDof(), !invariantEstimator.isHoldingTranslation(), estimatorDT);
       healthReferenceRotation = null; // a reference holds for one tick
       healthReferenceVelocity = null;
 

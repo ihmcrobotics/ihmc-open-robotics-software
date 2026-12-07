@@ -54,6 +54,9 @@ final class JointKFBiasUpdate
    DMatrixRMaj Hg;    // 3(E+K) x dim measurement Jacobian [ 0 | J_stack(q^) | L(q^) ]
    DMatrixRMaj zg;    // 3(E+K) x 1 stacked measurement (raw gyro samples)
    DMatrixRMaj Rg;    // 3(E+K) x 3(E+K) stacked measurement noise L Sigma L^T + Sigma_eps
+   /** The off-axis inflation when it is kept out of the gain (offAxisInflationTarget 1 or 2); zero otherwise. */
+   DMatrixRMaj RgExtra;
+   private boolean covarianceOnlyExtra = false;
    DMatrixRMaj Lmix;  // 3(E+K) x 3m mixing operator L (also copied into H_g's bias columns)
    private DMatrixRMaj Sigma;  // 3m x 3m blkdiag of each IMU's angular-velocity MEASUREMENT-noise covariance
    private DMatrixRMaj LSigma; // 3(E+K) x 3m scratch for the L*Sigma product
@@ -153,6 +156,7 @@ final class JointKFBiasUpdate
       Hg = new DMatrixRMaj(maxStackRows, dim);
       zg = new DMatrixRMaj(maxStackRows, 1);
       Rg = new DMatrixRMaj(maxStackRows, maxStackRows);
+      RgExtra = new DMatrixRMaj(maxStackRows, maxStackRows);
       Lmix = new DMatrixRMaj(maxStackRows, 3 * m);
       Sigma = new DMatrixRMaj(3 * m, 3 * m);
       LSigma = new DMatrixRMaj(maxStackRows, 3 * m);
@@ -230,7 +234,15 @@ final class JointKFBiasUpdate
             state.warnNonFiniteInputOnce("stacked gyro measurement (pairs/anchors)");
          return;
       }
-      update.josephUpdate(Hg, zg, Rg, JointKFUpdate.Channel.STACKED_GYRO);
+      if (covarianceOnlyExtra)
+      {
+         JointLevelKFPreFilter.symmetrize(RgExtra);
+         update.josephUpdate(Hg, zg, Rg, JointKFUpdate.Channel.STACKED_GYRO, RgExtra);
+      }
+      else
+      {
+         update.josephUpdate(Hg, zg, Rg, JointKFUpdate.Channel.STACKED_GYRO);
+      }
       state.warnIfNonFiniteState("stackedGyroUpdate", -1);
    }
 
@@ -290,6 +302,7 @@ final class JointKFBiasUpdate
       zg.reshape(rows, 1);         zg.zero();
       Lmix.reshape(rows, 3 * m);   Lmix.zero();
       Rg.reshape(rows, rows);      Rg.zero();
+      RgExtra.reshape(rows, rows); RgExtra.zero();
 
       // Sigma is NOT rebuilt here: re-reading getAngularVelocityNoiseCovariance every tick would re-admit a
       // possibly-zero covariance and reopen the min-side S collapse.
@@ -432,7 +445,10 @@ final class JointKFBiasUpdate
       // Time-varying pair noise, if a provider supplied any for this tick. Applied AFTER the
       // congruence and BEFORE the anchor blocks and the symmetrize, so it lands on exactly the pair
       // rows and nothing else. A null array leaves Rg as it was.
-      if (pairExtraVariance != null)
+      int inflationTarget = (int) Math.round(parameters.offAxisInflationTarget.getValue());
+      covarianceOnlyExtra = pairExtraVariance != null && offAxisNoiseProvider != null && inflationTarget == 2;
+      DMatrixRMaj extraTarget = offAxisNoiseProvider != null && inflationTarget != 0 ? RgExtra : Rg;
+      if (pairExtraVariance != null && !(offAxisNoiseProvider != null && inflationTarget == 1))
       {
          for (int e = 0; e < E; e++)
          {
@@ -444,7 +460,7 @@ final class JointKFBiasUpdate
             if (offAxisNoiseProvider == null || onAxisFraction == 1.0)
             {
                for (int d = 0; d < 3; d++)
-                  Rg.add(3 * e + d, 3 * e + d, extra);
+                  extraTarget.add(3 * e + d, 3 * e + d, extra);
             }
             else
             {
@@ -453,7 +469,7 @@ final class JointKFBiasUpdate
                double[] projector = offAxisNoiseProvider.getOnAxisProjector(e);
                for (int r = 0; r < 3; r++)
                   for (int c = 0; c < 3; c++)
-                     Rg.add(3 * e + r, 3 * e + c, extra * ((r == c ? 1.0 : 0.0) - (1.0 - f) * projector[3 * r + c]));
+                     extraTarget.add(3 * e + r, 3 * e + c, extra * ((r == c ? 1.0 : 0.0) - (1.0 - f) * projector[3 * r + c]));
             }
          }
       }

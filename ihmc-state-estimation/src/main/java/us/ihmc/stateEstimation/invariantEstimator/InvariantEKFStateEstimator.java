@@ -305,6 +305,13 @@ public class InvariantEKFStateEstimator implements StateEstimatorController
     * 3x the bottom). R_v gets gain * violation^2 on its diagonal. 0 = off; default 30 (arm 6, A20), inert without an off-axis provider.
     */
    private final YoDouble yoKinematicVelocityArrayViolationGain = new YoDouble("invariantKinematicVelocityArrayViolationGain", registry);
+   /**
+    * Encoder-only counterpart of the array-violation term (ablation, P3): adds {@code gain * sum(qd^2)} over the leg's
+    * joints to each diagonal entry of the KV covariance. 0 (default) = off.
+    */
+   private final YoDouble yoKinematicVelocityJointSpeedGain = new YoDouble("invariantKinematicVelocityJointSpeedGain", registry);
+   private final SideDependentList<YoDouble> yoKinematicVelocityJointSpeedSquared = new SideDependentList<>(side -> new YoDouble(
+         "invariantKinematicVelocityJointSpeedSquared" + side.getPascalCaseName(), registry));
    public static final double DEFAULT_KINEMATIC_VELOCITY_ARRAY_VIOLATION_GAIN = 30.0;
    private final SideDependentList<YoDouble> yoKinematicVelocityArrayViolation = new SideDependentList<>(new YoDouble("invariantKinematicVelocityArrayViolationLeft", registry),
                                                                                                          new YoDouble("invariantKinematicVelocityArrayViolationRight", registry));
@@ -967,6 +974,12 @@ public class InvariantEKFStateEstimator implements StateEstimatorController
       // Default fallback: forward-kinematics-only contact detection on the estimator's own sole frames
       // (already refreshed each tick in doControl, so no frame-updater hook is needed here).
       contactProbabilityProvider = new KinematicContactDetector(soleFrames, null, dt);
+   }
+
+   /** Whether the last tick held translation (no foot in contact, frozen, or the start-up hold). */
+   public boolean isHoldingTranslation()
+   {
+      return heldLastTick;
    }
 
    /** The base IMU this filter propagates with (its own attitude estimate feeds the health monitor). */
@@ -1680,6 +1693,19 @@ public class InvariantEKFStateEstimator implements StateEstimatorController
          double violation = legViolationSource == null ? Double.NaN : legViolationSource.applyAsDouble(side);
          yoKinematicVelocityArrayViolation.get(side).set(violation);
          double violationGain = yoKinematicVelocityArrayViolationGain.getDoubleValue();
+         us.ihmc.mecano.multiBodySystem.interfaces.OneDoFJointBasics[] speedJoints = legJoints.get(side);
+         double jointSpeedSquared = speedJoints == null ? Double.NaN : 0.0;
+         for (int j = 0; speedJoints != null && j < speedJoints.length; j++)
+            jointSpeedSquared += speedJoints[j].getQd() * speedJoints[j].getQd();
+         yoKinematicVelocityJointSpeedSquared.get(side).set(jointSpeedSquared);
+         double jointSpeedGain = yoKinematicVelocityJointSpeedGain.getDoubleValue();
+         if (jointSpeedGain > 0.0 && Double.isFinite(jointSpeedSquared))
+         {
+            double extra = jointSpeedGain * jointSpeedSquared;
+            kinematicVelocityCovariance.setM00(kinematicVelocityCovariance.getM00() + extra);
+            kinematicVelocityCovariance.setM11(kinematicVelocityCovariance.getM11() + extra);
+            kinematicVelocityCovariance.setM22(kinematicVelocityCovariance.getM22() + extra);
+         }
          if (violationGain > 0.0 && Double.isFinite(violation))
          {
             double extra = violationGain * violation * violation;
