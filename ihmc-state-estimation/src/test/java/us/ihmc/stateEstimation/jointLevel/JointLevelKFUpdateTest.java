@@ -102,6 +102,51 @@ public class JointLevelKFUpdateTest
       }
    }
 
+   /**
+    * offAxisInflationTarget 2: the gain (so the mean) is the plain update's with R, while the covariance is the
+    * Joseph form of that same gain with R + E, the true error covariance of a gain tuned for R when the noise is R + E.
+    */
+   @Test
+   public void testCovarianceOnlyNoiseKeepsTheMeanAndInflatesTheCovariance()
+   {
+      for (JointLevelKFTestFixture f : JointLevelKFTestFixture.shapes(3050L))
+      {
+         DMatrixRMaj P = seededPrior(f, 1);
+         DMatrixRMaj x = f.filter.getStateVector();
+         DMatrixRMaj H = genericH(3, f.dim, 2);
+         DMatrixRMaj z = new DMatrixRMaj(3, 1);
+         for (int i = 0; i < 3; i++)
+            z.set(i, 0, 0.05 * (i + 1));
+         DMatrixRMaj R = spd(3, 7);
+         DMatrixRMaj E = spd(3, 13);
+         CommonOps_DDRM.scale(4.0, E);
+
+         DMatrixRMaj[] plain = referenceUpdate(x, P, H, z, R);
+         // Same gain, covariance with R + E: P+ = P_plain + K E K^T.
+         DMatrixRMaj Ht = new DMatrixRMaj(f.dim, 3);
+         CommonOps_DDRM.transpose(H, Ht);
+         DMatrixRMaj PHt = new DMatrixRMaj(f.dim, 3);
+         CommonOps_DDRM.mult(P, Ht, PHt);
+         DMatrixRMaj S = new DMatrixRMaj(3, 3);
+         CommonOps_DDRM.mult(H, PHt, S);
+         CommonOps_DDRM.addEquals(S, R);
+         DMatrixRMaj Sinv = new DMatrixRMaj(3, 3);
+         CommonOps_DDRM.invert(S, Sinv);
+         DMatrixRMaj K = new DMatrixRMaj(f.dim, 3);
+         CommonOps_DDRM.mult(PHt, Sinv, K);
+         DMatrixRMaj KE = new DMatrixRMaj(f.dim, 3);
+         CommonOps_DDRM.mult(K, E, KE);
+         DMatrixRMaj expectedP = plain[1].copy();
+         CommonOps_DDRM.multAddTransB(KE, K, expectedP);
+
+         f.filter.josephUpdateCovarianceOnly(H, z, R, E);
+
+         assertAllClose(f.filter.getStateVector(), plain[0], 1.0e-6, f.describe() + " mean is the plain update's");
+         assertAllClose(f.filter.getCovariance(), expectedP, 1.0e-6, f.describe() + " covariance is Joseph with R + E");
+         assertTrue(trace(f.filter.getCovariance()) > trace(plain[1]), f.describe() + " covariance inflated");
+      }
+   }
+
    @Test
    public void testCovarianceSymmetricPSD()
    {

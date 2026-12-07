@@ -142,9 +142,36 @@ public class InvariantHealthMonitor
                          double kinematicVelocityAnisPerDof,
                          double dt)
    {
+      return update(rotation, velocityWorld, covarianceFinite, imuGravityInBody, referenceRotation, referenceVelocity, kinematicVelocityAnisPerDof, true,
+                    dt);
+   }
+
+   /**
+    * @param supported whether the robot stands on its feet this tick. While it does not (hanging, limp, the estimator's
+    *                  hold), only NON_FINITE and SPEED are judged: the attitude, reference and consistency checks compare
+    *                  estimates that are allowed to disagree there (Alex002 12/01: about 11 deg against the IMU's own
+    *                  attitude in DO_NOTHING and FREEZE after every walk, never while walking), and their timers restart.
+    */
+   public boolean update(RotationMatrixReadOnly rotation,
+                         Vector3DReadOnly velocityWorld,
+                         boolean covarianceFinite,
+                         Vector3DReadOnly imuGravityInBody,
+                         RotationMatrixReadOnly referenceRotation,
+                         Vector3DReadOnly referenceVelocity,
+                         double kinematicVelocityAnisPerDof,
+                         boolean supported,
+                         double dt)
+   {
       time += dt;
       if (!enabled.getValue())
          return false;
+      if (!supported)
+      {
+         imuGravityInBody = null;
+         referenceRotation = null;
+         referenceVelocity = null;
+         kinematicVelocityAnisPerDof = Double.NaN;
+      }
 
       Reason now = Reason.NONE;
       if (!covarianceFinite || rotation.containsNaN() || velocityWorld.containsNaN() || !Double.isFinite(velocityWorld.norm()))

@@ -106,6 +106,8 @@ final class JointKFParameters
    final YoDouble offAxisOnAxisFraction;
    final YoDouble processNoiseScale;
    final YoDouble offAxisAlphaMultiplier;
+   /** Where arm 6's off-axis pair inflation goes; see the constructor's description. */
+   final YoDouble offAxisInflationTarget;
    final YoDouble pairNoiseScale;
 
    // ================================ Boot-time ================================
@@ -144,6 +146,13 @@ final class JointKFParameters
       offAxisAlphaMultiplier = create("offAxisAlphaMultiplier", LIVE + "Multiplies the off-axis law's fitted alpha (s_e = alpha * median), "
                                               + "so the inflation scales by 1/m^2. 1 (default) = the artifact's alpha. Lets alpha be refitted "
                                               + "for a different law form (e.g. offAxisOnAxisFraction = 0) without a new artifact.", 1.0, registry);
+      offAxisInflationTarget = create("offAxisInflationTarget", LIVE + "Where the off-axis pair inflation (arm 6) is used. "
+                                               + "0 (default) = gain and covariance (the original arm 6: the pair rows are de-weighted). "
+                                               + "1 = nowhere: the stage-1 mean AND covariance are arm 4's, only the per-leg violation "
+                                               + "signal is still computed for the stage-2 KV term. 2 = covariance only: the gain uses arm 4's "
+                                               + "pair noise (accurate mean), and the Joseph covariance update uses the inflated noise, i.e. the "
+                                               + "true error covariance of that suboptimal gain (honest stage-1 covariance). No effect without "
+                                               + "an off-axis provider.", 0.0, registry);
       processNoiseScale = create("processNoiseScale", LIVE + "Multiplies every joint's sigma_tau (so Qa by its square) on the "
                                          + "mass-matrix process-noise path. 1 (default) = the calibrated alphas. A diagnostic for whether "
                                          + "the stacked NIS excess is process noise (Q too small) rather than pair noise (R).", 1.0, registry);
