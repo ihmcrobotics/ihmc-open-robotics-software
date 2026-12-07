@@ -3,7 +3,7 @@ package us.ihmc.commonWalkingControlModules.desiredFootStep.footstepGenerator;
 public class HeadingAndVelocityEvaluationScriptParameters
 {
    private double acceleration = 0.25;
-   private double maxVelocity = 1.0;
+   private double maxVelocity = 0.75;
    private double cruiseVelocity = 0.6;
    private double headingDot = 0.5;
    private double sideStepVelocity = 0.4;

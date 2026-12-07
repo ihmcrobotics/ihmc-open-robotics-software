@@ -9,7 +9,10 @@ import controller_msgs.RLModelSelectionMessage;
 import controller_msgs.RLPolicyState;
 import controller_msgs.ReinitializeStateEstimatorMessage;
 import imgui.ImGui;
+import com.badlogic.gdx.graphics.Color;
 import imgui.flag.ImGuiCol;
+import imgui.flag.ImGuiHoveredFlags;
+import imgui.flag.ImGuiStyleVar;
 import imgui.type.ImBoolean;
 import imgui.type.ImDouble;
 import imgui.type.ImInt;
@@ -23,6 +26,11 @@ import us.ihmc.rdx.imgui.ImGuiUniqueLabelMap;
 import us.ihmc.rdx.ui.RDXBaseUI;
 import us.ihmc.tools.Timer;
 
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Locale;
+
 public class RDXHardwareControlStateManager
 {
    protected final ImGuiUniqueLabelMap labels = new ImGuiUniqueLabelMap(getClass());
@@ -35,6 +43,9 @@ public class RDXHardwareControlStateManager
    protected final ImInt desiredRLModel = new ImInt();
    protected String[] rlModelNames = new String[0];
    protected HighLevelControllerName currentHighLevelState = null;
+   private volatile ControllerStateReport controllerStateReport = null;
+   /** The model picked under RL policy, which Set sends, or -1 when none is picked */
+   private int pickedRLModel = -1;
    /** Last model reported by the controller via {@link RLPolicyState}, not the local combo selection. */
    protected String controllerRLModelName = null;
 
@@ -49,13 +60,47 @@ public class RDXHardwareControlStateManager
 
          estopMasterGainStatusTimer.reset();
       });
-      controllerHelper.subscribeToControllerViaVolatileCallback(HighLevelStateChangeStatusMessage.class, message ->
-      {  // TODO: Create a HighLevelStateStatusMessage that is periodically published, so we can always know current state
-         currentHighLevelState = HighLevelControllerName.fromByte(message.getEndHighLevelControllerName());
-      });
+      // Transitions arrive right away on the main topic. The controller also reports the state it is in periodically,
+      // which the low frequency topic carries, so the state shown here recovers from a missed transition, a controller
+      // restart, or this UI starting after the last transition.
+      controllerHelper.subscribeToControllerViaVolatileCallback(HighLevelStateChangeStatusMessage.class, this::consumeHighLevelStateChangeStatusMessage);
+      controllerHelper.subscribeViaVolatileCallback(robotName -> HumanoidControllerAPI.getLowFrequencyTopic(HighLevelStateChangeStatusMessage.class, robotName),
+                                                    this::consumeHighLevelStateChangeStatusMessage);
       controllerHelper.subscribeToControllerViaVolatileCallback(RLPolicyState.class, this::consumeRLPolicyStateMessage);
       controllerHelper.subscribeViaVolatileCallback(robotName -> HumanoidControllerAPI.getLowFrequencyTopic(RLPolicyState.class, robotName),
                                                     this::consumeRLPolicyStateMessage);
+   }
+
+   protected void consumeHighLevelStateChangeStatusMessage(HighLevelStateChangeStatusMessage message)
+   {
+      HighLevelControllerName endState = HighLevelControllerName.fromByte(message.getEndHighLevelControllerName());
+      if (endState == null)
+         return;
+
+      // A controller from before the requestable states were added sends none: then nothing is greyed out
+      EnumSet<HighLevelControllerName> requestable = null;
+      if (!message.getRequestableHighLevelControllerNames().isEmpty())
+      {
+         requestable = EnumSet.noneOf(HighLevelControllerName.class);
+         for (int i = 0; i < message.getRequestableHighLevelControllerNames().size(); i++)
+         {
+            HighLevelControllerName state = HighLevelControllerName.fromByte(message.getRequestableHighLevelControllerNames().get(i));
+            if (state != null)
+               requestable.add(state);
+         }
+      }
+      // One object, so the render thread never sees the state of one message with the requestable states of another
+      controllerStateReport = new ControllerStateReport(endState, requestable);
+      currentHighLevelState = endState;
+   }
+
+   /** The controller state and the states it accepts a request for from it, or {@code null} for all. */
+   protected record ControllerStateReport(HighLevelControllerName state, EnumSet<HighLevelControllerName> requestableStates)
+   {
+      boolean isRequestable(HighLevelControllerName target)
+      {
+         return requestableStates == null || requestableStates.contains(target);
+      }
    }
 
    protected void consumeRLPolicyStateMessage(RLPolicyState rlPolicyState)
@@ -122,75 +167,296 @@ public class RDXHardwareControlStateManager
          }
       }
 
-      float widgetStartX = 98.0f;
-      ImGui.text("Current Controller State: %s".formatted(currentHighLevelState == null ? "Unknown" : currentHighLevelState.name()));
+      renderControllerStateWidgets();
+   }
 
-      ImGui.text("Request:");
+   /** The states offered under Switch to, in the order shown when all are available. */
+   protected HighLevelControllerName[] getSwitchTargets()
+   {
+      return new HighLevelControllerName[] {HighLevelControllerName.WALKING,
+                                            HighLevelControllerName.RL_CONTROL,
+                                            HighLevelControllerName.FREEZE_STATE,
+                                            HighLevelControllerName.STAND_PREP_STATE,
+                                            HighLevelControllerName.GROUND_PREP_STATE,
+                                            HighLevelControllerName.STAND_TRANSITION_STATE,
+                                            HighLevelControllerName.EXIT_WALKING,
+                                            HighLevelControllerName.EXIT_RL,
+                                            HighLevelControllerName.CALIBRATION};
+   }
+
+   /**
+    * The controller state as a colored chip, then a button for each state to switch to. States the controller does not accept a
+    * request for from the current state are disabled and come last, with a note saying why.
+    */
+   protected void renderControllerStateWidgets()
+   {
+      ControllerStateReport report = controllerStateReport;
+      // Before the first report, show the state an app set, e.g. the one a simulation starts in
+      HighLevelControllerName state = report == null ? currentHighLevelState : report.state();
+
+      float widgetStartX = ImGui.getCursorPosX() + ImGuiTools.calcTextSizeX("Controller") + 3.0f * ImGui.getStyle().getItemSpacingX();
+      ImGui.alignTextToFramePadding();
+      ImGui.text("Controller");
       ImGui.sameLine();
       ImGui.setCursorPosX(widgetStartX);
-      if (ImGui.button(labels.get("Calibration")))
-      {
-         HighLevelStateMessage highLevelStateMessage = new HighLevelStateMessage();
-         highLevelStateMessage.setHighLevelControllerName(HighLevelControllerName.CALIBRATION.toByte());
-         controllerHelper.publishToController(highLevelStateMessage);
-      }
+      String chipText = state == null ? "UNKNOWN" : getDisplayName(state).toUpperCase(Locale.ROOT);
+      renderStateChip(chipText, getStateChipColor(state));
+      if (state == null)
+         ImGuiTools.previousWidgetTooltip("No state report from the controller yet. Is the controller running?");
       ImGui.sameLine();
-      if (ImGui.button(labels.get("Freeze")))
+      ImGui.textDisabled("Switch to:");
+
+      List<HighLevelControllerName> available = new ArrayList<>();
+      List<HighLevelControllerName> unavailable = new ArrayList<>();
+      for (HighLevelControllerName target : getSwitchTargets())
       {
-         RDXBaseUI.pushNotification("Commanding freeze...");
-         sendFreezeRequest();
+         if (target == state)
+            continue;
+         if (report == null || report.isRequestable(target))
+            available.add(target);
+         else
+            unavailable.add(target);
       }
+
       ImGui.sameLine();
-      if (ImGui.button(labels.get("Stand Prep")))
+      float switchStartX = ImGui.getCursorPosX();
+      float rightEdge = ImGui.getWindowContentRegionMaxX();
+      boolean first = true;
+      for (int i = 0; i < available.size() + unavailable.size(); i++)
       {
-         RDXBaseUI.pushNotification("Commanding stand prep...");
-         sendStandPrepRequest();
-      }
-      ImGui.sameLine();
-      if (ImGui.button(labels.get("Ground Prep")))
-      {
-         RDXBaseUI.pushNotification("Commanding ground prep...");
-         sendGroundPrepRequest();
-      }
-      ImGui.setCursorPosX(widgetStartX);
-      if (ImGui.button(labels.get("Stand Prep Transition")))
-      {
-         RDXBaseUI.pushNotification("Commanding stand prep transition...");
-         sendStandPrepTransitionRequest();
-      }
-      ImGui.sameLine();
-      if (ImGui.button(labels.get("Walking")))
-      {
-         RDXBaseUI.pushNotification("Commanding Walking Control...");
-         sendWalkingRequest();
-      }
-      ImGui.sameLine();
-      if (ImGui.button(labels.get("Exit Walking")))
-      {
-         RDXBaseUI.pushNotification("Commanding EXIT_WALKING...");
-         sendExitWalkingRequest();
-      }
-      ImGui.setCursorPosX(widgetStartX);
-      if (ImGui.button(labels.get("RL Control")))
-      {
-         RDXBaseUI.pushNotification("Commanding RL Control...");
-         sendRLRequest();
-      }
-      ImGui.text("RL Model:");
-      ImGui.sameLine();
-      ImGui.setCursorPosX(widgetStartX);
-      ImGui.setNextItemWidth(150.0f);
-      if (rlModelNames.length > 0)
-      {
-         if (ImGui.combo(labels.get("RL Model"), desiredRLModel, rlModelNames))
+         boolean enabled = i < available.size();
+         HighLevelControllerName target = enabled ? available.get(i) : unavailable.get(i - available.size());
+         String label = getDisplayName(target);
+         float buttonWidth = ImGuiTools.calcTextSizeX(label) + 2.0f * ImGui.getStyle().getFramePaddingX();
+         if (!first)
          {
-            sendRLModelSelectionRequest();
+            ImGui.sameLine();
+            if (ImGui.getCursorPosX() + buttonWidth > rightEdge)
+            {
+               ImGui.newLine();
+               ImGui.setCursorPosX(switchStartX);
+            }
          }
+         first = false;
+
+         ImGui.beginDisabled(!enabled);
+         if (ImGui.button(labels.get(label)))
+         {
+            RDXBaseUI.pushNotification("Requesting %s...".formatted(label));
+            sendHighLevelStateRequest(target);
+         }
+         ImGui.endDisabled();
+         if (!enabled && ImGui.isItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
+            ImGui.setTooltip("The controller does not switch to %s from %s".formatted(label, chipText));
       }
-      else
+
+      if (!unavailable.isEmpty())
       {
-         ImGui.textDisabled("Waiting for RL models...");
+         ImGui.setCursorPosX(switchStartX);
+         ImGui.textDisabled("Greyed out: not reachable from " + chipText);
       }
+
+      renderRLPolicyWidgets(widgetStartX);
+   }
+
+   private static void renderStateChip(String text, int color)
+   {
+      ImGui.pushStyleColor(ImGuiCol.Button, color);
+      ImGui.pushStyleColor(ImGuiCol.ButtonHovered, color);
+      ImGui.pushStyleColor(ImGuiCol.ButtonActive, color);
+      ImGui.pushStyleColor(ImGuiCol.Text, ImGuiTools.WHITE);
+      ImGui.pushStyleVar(ImGuiStyleVar.FrameRounding, ImGui.getFrameHeight() / 2.0f);
+      ImGui.button(text + "##controllerStateChip");
+      ImGui.popStyleVar();
+      ImGui.popStyleColor(4);
+   }
+
+   /** Green while a controller holds the robot up, amber in between, grey when off, red when falling. */
+   private static int getStateChipColor(HighLevelControllerName state)
+   {
+      if (state == null)
+         return CHIP_GREY;
+      return switch (state)
+      {
+         case WALKING, RL_CONTROL -> CHIP_GREEN;
+         case FALLING_STATE -> CHIP_RED;
+         case DO_NOTHING_BEHAVIOR, FREEZE_STATE, CALIBRATION, DIAGNOSTICS -> CHIP_GREY;
+         default -> CHIP_AMBER;
+      };
+   }
+
+   private static final int CHIP_GREEN = new Color(0.10f, 0.60f, 0.50f, 1.0f).toIntBits();
+   private static final int CHIP_AMBER = new Color(0.80f, 0.50f, 0.05f, 1.0f).toIntBits();
+   private static final int CHIP_GREY = new Color(0.35f, 0.35f, 0.38f, 1.0f).toIntBits();
+   private static final int CHIP_RED = new Color(0.75f, 0.10f, 0.10f, 1.0f).toIntBits();
+
+   /** The state in operator words, in Title Case: "Stand Prep", not STAND_PREP_STATE. */
+   public static String getDisplayName(HighLevelControllerName state)
+   {
+      return switch (state)
+      {
+         case DO_NOTHING_BEHAVIOR -> "Do Nothing";
+         case STAND_PREP_STATE -> "Stand Prep";
+         case STAND_READY -> "Stand Ready";
+         case FREEZE_STATE -> "Freeze";
+         case STAND_TRANSITION_STATE -> "Stand Transition";
+         case WALKING -> "Walking";
+         case EXIT_WALKING -> "Exit Walking";
+         case DIAGNOSTICS -> "Diagnostics";
+         case CALIBRATION -> "Calibration";
+         case FALLING_STATE -> "Falling";
+         case RL_CONTROL -> "RL Control";
+         case EXIT_RL -> "Exit RL";
+         case RL_TRANSITION_STATE -> "RL Transition";
+         case GROUND_PREP_STATE -> "Ground Prep";
+         default ->
+         {
+            String[] words = state.name().replace("_STATE", "").toLowerCase(Locale.ROOT).split("_");
+            StringBuilder name = new StringBuilder();
+            for (String word : words)
+            {
+               if (!name.isEmpty())
+                  name.append(' ');
+               name.append(Character.toUpperCase(word.charAt(0))).append(word.substring(1));
+            }
+            yield name.toString();
+         }
+      };
+   }
+
+   public void sendHighLevelStateRequest(HighLevelControllerName state)
+   {
+      HighLevelStateMessage highLevelStateMessage = new HighLevelStateMessage();
+      highLevelStateMessage.setHighLevelControllerName(state.toByte());
+      controllerHelper.publishToController(highLevelStateMessage);
+   }
+
+   /**
+    * The submenu a policy is listed under in the RL policy list, such as "mimic", or {@code null} to list it at the top level.
+    */
+   protected String getRLPolicySubmenu(String modelName)
+   {
+      return null;
+   }
+
+   /**
+    * Whether the policy is offered in the RL policy list. A hidden policy is still shown as the current one when the controller
+    * has it.
+    */
+   protected boolean isListedRLPolicy(String modelName)
+   {
+      return true;
+   }
+
+   /** The policy's name in the RL policy list, within its submenu. */
+   protected String getRLPolicyDisplayName(String modelName)
+   {
+      return modelName;
+   }
+
+   private String getRLPolicyLabel(int modelIndex)
+   {
+      if (modelIndex < 0 || modelIndex >= rlModelNames.length)
+         return "";
+      String submenu = getRLPolicySubmenu(rlModelNames[modelIndex]);
+      String name = getRLPolicyDisplayName(rlModelNames[modelIndex]);
+      return submenu == null ? name : submenu + " - " + name;
+   }
+
+   /**
+    * The RL policy row under the controller states. Picking a policy only stages it: Set sends it, so a slip of the mouse never
+    * changes the policy. The controller takes it in any state, and uses it the next time it is in RL control.
+    */
+   protected void renderRLPolicyWidgets(float widgetStartX)
+   {
+      ImGui.alignTextToFramePadding();
+      ImGui.text("RL policy");
+      ImGui.sameLine();
+      ImGui.setCursorPosX(widgetStartX);
+
+      if (rlModelNames.length == 0)
+      {
+         ImGui.textDisabled("No policies reported by the controller yet");
+         return;
+      }
+
+      // Until the operator picks one, the list shows the policy the controller has
+      int controllerModel = desiredRLModel.get();
+      if (pickedRLModel < 0 || pickedRLModel >= rlModelNames.length)
+         pickedRLModel = -1;
+      boolean picked = pickedRLModel >= 0 && pickedRLModel != controllerModel;
+      int shownModel = picked ? pickedRLModel : controllerModel;
+
+      ImGui.setNextItemWidth(260.0f);
+      if (ImGui.beginCombo(labels.getHidden("RL policy"), getRLPolicyLabel(shownModel)))
+      {
+         // Top-level policies first, then one submenu per group, in the controller's order
+         List<String> submenus = new ArrayList<>();
+         for (int i = 0; i < rlModelNames.length; i++)
+         {
+            if (!isListedRLPolicy(rlModelNames[i]))
+               continue;
+            String submenu = getRLPolicySubmenu(rlModelNames[i]);
+            if (submenu == null)
+            {
+               if (ImGui.selectable(getRLPolicyDisplayName(rlModelNames[i]) + "##rlPolicy" + i, i == shownModel))
+                  pickedRLModel = i;
+            }
+            else if (!submenus.contains(submenu))
+            {
+               submenus.add(submenu);
+            }
+         }
+         for (String submenu : submenus)
+         {
+            if (ImGui.beginMenu(submenu + "##rlPolicySubmenu"))
+            {
+               for (int i = 0; i < rlModelNames.length; i++)
+               {
+                  if (isListedRLPolicy(rlModelNames[i])
+                      && submenu.equals(getRLPolicySubmenu(rlModelNames[i]))
+                      && ImGui.menuItem(getRLPolicyDisplayName(rlModelNames[i]) + "##rlPolicy" + i, "", i == shownModel))
+                  {
+                     pickedRLModel = i;
+                     ImGui.closeCurrentPopup();
+                  }
+               }
+               ImGui.endMenu();
+            }
+         }
+         ImGui.endCombo();
+      }
+      picked = pickedRLModel >= 0 && pickedRLModel != controllerModel;
+
+      ImGui.sameLine();
+      ImGui.beginDisabled(!picked);
+      if (ImGui.button(labels.get("Set")))
+      {
+         desiredRLModel.set(pickedRLModel);
+         sendRLModelSelectionRequest();
+         RDXBaseUI.pushNotification("Setting RL policy " + getRLPolicyLabel(pickedRLModel) + "...");
+         pickedRLModel = -1;
+      }
+      ImGui.endDisabled();
+      if (ImGui.isItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
+         ImGui.setTooltip(picked ? "Sends the picked policy to the controller" : "Pick a policy other than the one in use first");
+
+      if (picked)
+      {
+         ImGui.sameLine();
+         if (ImGui.button(labels.get("Cancel")))
+            pickedRLModel = -1;
+      }
+   }
+
+   /** Robot specific sections drawn after Locomotion, such as Mimic. */
+   public void renderSectionsAfterLocomotion()
+   {
+   }
+
+   /** What STOP ALL stops besides walking and trajectories, such as a mimic. */
+   public void stopAll()
+   {
    }
 
    /**
