@@ -134,6 +134,11 @@ final class JointKFUpdate
    private final DMatrixRMaj IKH = new DMatrixRMaj(0, 0); // I-KH, dim x dim: only the reference Joseph form in tests
    private final DMatrixRMaj Ptmp = new DMatrixRMaj(0, 0);
    private final DMatrixRMaj Sfull = new DMatrixRMaj(0, 0); // S kept intact: setA may factor S in place
+   /** S with the covariance-only noise added (offAxisInflationTarget 2), its factorization and inverse. */
+   private final DMatrixRMaj Scov = new DMatrixRMaj(0, 0);
+   private final DMatrixRMaj ScovInv = new DMatrixRMaj(0, 0);
+   private final DMatrixRMaj ScovFactor = new DMatrixRMaj(0, 0);
+   private org.ejml.interfaces.linsol.LinearSolverDense<DMatrixRMaj> covarianceSolver;
    private final DMatrixRMaj josephG = new DMatrixRMaj(0, 0); // PH^T - K S, dim x k
    private int[][] rowNonzeros = new int[0][0]; // per measurement row, the columns where H is nonzero
    private int[] rowNonzeroCount = new int[0];
@@ -326,6 +331,11 @@ final class JointKFUpdate
       // setA returns false on a non-PD S, a strictly stronger reject than LU's exact-singular test.
       innovationSolver = new LinearSolverChol_DDRM(new CholeskyDecompositionInner_DDRM(true)); // lower-triangular L
       innovationSolver.setA(CommonOps_DDRM.identity(maxMeas));
+      covarianceSolver = new LinearSolverChol_DDRM(new CholeskyDecompositionInner_DDRM(true));
+      covarianceSolver.setA(CommonOps_DDRM.identity(maxMeas));
+      Scov.reshape(maxMeas, maxMeas);
+      ScovInv.reshape(maxMeas, maxMeas);
+      ScovFactor.reshape(maxMeas, maxMeas);
       Lchol.reshape(maxMeas, maxMeas);
    }
 
@@ -612,6 +622,17 @@ final class JointKFUpdate
     */
    void josephUpdate(DMatrixRMaj Hm, DMatrixRMaj zm, DMatrixRMaj Rm, Channel channel)
    {
+      josephUpdate(Hm, zm, Rm, channel, null);
+   }
+
+   /**
+    * @param covarianceOnlyR noise that the covariance update and the NIS see but the gain does not (null: none). The
+    *                        gain is then optimal for {@code Rm} only, and the Joseph form with
+    *                        {@code Rm + covarianceOnlyR} is the exact error covariance of that gain if the true noise
+    *                        is {@code Rm + covarianceOnlyR} (a suboptimal filter with an honest covariance).
+    */
+   void josephUpdate(DMatrixRMaj Hm, DMatrixRMaj zm, DMatrixRMaj Rm, Channel channel, DMatrixRMaj covarianceOnlyR)
+   {
       if (channel == Channel.STACKED_GYRO)
          yoStackedNIS.set(Double.NaN); // stays NaN if a gate skips this tick's update
       int dim = state.dim;
@@ -725,6 +746,25 @@ final class JointKFUpdate
          warnSingularInnovationOnce(channel, "S^-1 is non-finite (S is near-singular and its inverse overflowed)", Hm, Rm);
          return;
       }
+      DMatrixRMaj nisInverse = Sinv;
+      DMatrixRMaj covarianceS = Sfull;
+      if (covarianceOnlyR != null)
+      {
+         Scov.reshape(k, k);
+         CommonOps_DDRM.add(Sfull, covarianceOnlyR, Scov);
+         JointLevelKFPreFilter.symmetrize(Scov);
+         ScovInv.reshape(k, k);
+         ScovFactor.reshape(k, k);
+         ScovFactor.set(Scov); // setA may factor in place
+         if (!covarianceSolver.setA(ScovFactor))
+         {
+            warnSingularInnovationOnce(channel, "S + covariance-only R is not positive definite", Hm, Rm);
+            return;
+         }
+         covarianceSolver.invert(ScovInv);
+         nisInverse = ScovInv;
+         covarianceS = Scov;
+      }
       if (channel == Channel.STACKED_GYRO)
       {
          double nis = 0.0;
@@ -732,7 +772,7 @@ final class JointKFUpdate
          {
             double row = 0.0;
             for (int j = 0; j < k; j++)
-               row += Sinv.get(i, j) * nu.get(j, 0);
+               row += nisInverse.get(i, j) * nu.get(j, 0);
             nis += nu.get(i, 0) * row;
          }
          yoStackedNIS.set(nis);
@@ -747,7 +787,7 @@ final class JointKFUpdate
       CommonOps_DDRM.mult(PHt, Sinv, K);
       CommonOps_DDRM.multAdd(K, nu, state.x); // nu = z - H x was computed above, before the gates
 
-      josephCovarianceUpdate(state.P, PHt, K, Sfull, josephG);
+      josephCovarianceUpdate(state.P, PHt, K, covarianceS, josephG); // HPH^T + R_true: Joseph for any gain
 
       if (JointLevelKFPreFilter.containsNonFinite(state.x) || JointLevelKFPreFilter.containsNonFinite(state.P))
       {

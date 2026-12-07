@@ -632,6 +632,11 @@ public class JointLevelKFPreFilter implements ProprioceptivePreFilter
    void refreshDirectVelocityNoise() { update.refreshDirectVelocityNoise(); }
 
    void josephUpdate(DMatrixRMaj Hm, DMatrixRMaj zm, DMatrixRMaj Rm) { update.josephUpdate(Hm, zm, Rm); }
+   /** Test access to the covariance-only noise path (offAxisInflationTarget 2). */
+   void josephUpdateCovarianceOnly(DMatrixRMaj Hm, DMatrixRMaj zm, DMatrixRMaj Rm, DMatrixRMaj covarianceOnlyR)
+   {
+      update.josephUpdate(Hm, zm, Rm, JointKFUpdate.Channel.TEST, covarianceOnlyR);
+   }
    void josephUpdate(DMatrixRMaj Hm, DMatrixRMaj zm, DMatrixRMaj Rm, String label) { update.josephUpdate(Hm, zm, Rm, label); }
    String describeSingularInnovation(String label, String reason, DMatrixRMaj Hm, DMatrixRMaj Rm)
    {

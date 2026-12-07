@@ -125,4 +125,19 @@ public class InvariantHealthMonitorTest
       monitor.setEnabled(false);
       assertEquals(-1, run(monitor, 10, new RotationMatrix(), new Vector3D(Double.NaN, 0.0, 0.0), null, null, null, Double.NaN));
    }
+
+   /** Hanging or limp: the attitude disagreement is not judged (12/01 false trips), the unambiguous failures still are. */
+   @Test
+   public void testUnsupportedSkipsTheAttitudeCheckButNotTheNonFiniteOne()
+   {
+      InvariantHealthMonitor monitor = monitor();
+      RotationMatrix rotation = new RotationMatrix();
+      rotation.setToPitchOrientation(Math.toRadians(11.0));
+      Vector3D imuGravity = new Vector3D(0.0, 0.0, 1.0);
+      for (int k = 0; k < 3000; k++)
+         assertFalse(monitor.update(rotation, new Vector3D(), true, imuGravity, null, null, 50.0, false, DT), "unsupported: no attitude/consistency trip");
+      assertFalse(monitor.hasTripped());
+      assertTrue(monitor.update(rotation, new Vector3D(Double.NaN, 0.0, 0.0), true, imuGravity, null, null, Double.NaN, false, DT));
+      assertEquals(Reason.NON_FINITE, monitor.getReason());
+   }
 }
