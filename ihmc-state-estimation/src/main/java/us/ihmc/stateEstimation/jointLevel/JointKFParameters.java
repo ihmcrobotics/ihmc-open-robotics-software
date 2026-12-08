@@ -108,6 +108,8 @@ final class JointKFParameters
    final YoDouble offAxisAlphaMultiplier;
    /** Where arm 6's off-axis pair inflation goes; see the constructor's description. */
    final YoDouble offAxisInflationTarget;
+   /** Which covariance consumers (stage 2) read in the dual-covariance mode (offAxisInflationTarget 3). */
+   final YoDouble dualCovarianceExport;
    final YoDouble pairNoiseScale;
 
    // ================================ Boot-time ================================
@@ -152,7 +154,15 @@ final class JointKFParameters
                                                + "signal is still computed for the stage-2 KV term. 2 = covariance only: the gain uses arm 4's "
                                                + "pair noise (accurate mean), and the Joseph covariance update uses the inflated noise, i.e. the "
                                                + "true error covariance of that suboptimal gain (honest stage-1 covariance). No effect without "
-                                               + "an off-axis provider.", 0.0, registry);
+                                               + "an off-axis provider. 3 = dual covariance: the filter carries two covariances. The nominal P (arm 4's "
+                                               + "noise) alone sets every gain, so the stage-1 mean is exactly target 1's; a second, true P is "
+                                               + "propagated with the SAME gains and the inflated pair noise, i.e. the exact error covariance of "
+                                               + "that suboptimal filter. Unlike target 2 the inflated covariance never feeds back into a gain. "
+                                               + "The NIS and the published sigma envelope read the true P.", 0.0, registry);
+      dualCovarianceExport = create("dualCovarianceExport", LIVE + "Dual-covariance mode only (offAxisInflationTarget 3): "
+                                               + "which covariance packPosition/VelocityCovariance hand to consumers (the stage-2 KV noise). "
+                                               + "0 (default) = the nominal P, so the whole two-stage estimate is identical to target 1. "
+                                               + "1 = the true P.", 0.0, registry);
       processNoiseScale = create("processNoiseScale", LIVE + "Multiplies every joint's sigma_tau (so Qa by its square) on the "
                                          + "mass-matrix process-noise path. 1 (default) = the calibrated alphas. A diagnostic for whether "
                                          + "the stacked NIS excess is process noise (Q too small) rather than pair noise (R).", 1.0, registry);

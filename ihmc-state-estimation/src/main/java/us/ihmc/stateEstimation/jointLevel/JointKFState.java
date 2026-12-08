@@ -83,6 +83,15 @@ final class JointKFState
    /** x = [q ; q_dot ; b_omega]. */
    final DMatrixRMaj x = new DMatrixRMaj(0, 1);
    final DMatrixRMaj P = new DMatrixRMaj(0, 0);
+   /**
+    * Dual-covariance mode (offAxisInflationTarget 3) only: the TRUE error covariance of the filter whose gains
+    * {@link #P} sets. Propagated with the same F and Q, and updated with the same gains in Joseph form but with
+    * the true measurement noise (nominal + the off-axis inflation). Never read by a gain. Equal to P whenever
+    * the true and nominal noises agree. Undefined (stale) while {@link #dualCovariance} is false.
+    */
+   final DMatrixRMaj Ptrue = new DMatrixRMaj(0, 0);
+   /** Whether {@link #Ptrue} is being carried this tick; refreshed once per tick by {@link #refreshDualCovariance}. */
+   boolean dualCovariance = false;
    boolean initialized = false;
 
    /**
@@ -284,6 +293,7 @@ final class JointKFState
 
       x.reshape(dim, 1);
       P.reshape(dim, dim);
+      Ptrue.reshape(dim, dim);
 
       yoStateDimension = new YoInteger("jointKFStateDimension", registry);
       yoNumberOfFilteredJoints = new YoInteger("jointKFNumberOfFilteredJoints", registry);
@@ -370,8 +380,34 @@ final class JointKFState
       for (int i = 0; i < numberOfJoints; i++) P.set(i, i, parameters.initPosVar.getValue());
       for (int i = numberOfJoints; i < 2 * numberOfJoints; i++) P.set(i, i, parameters.initVelVar.getValue());
       for (int i = 2 * numberOfJoints; i < dim; i++) P.set(i, i, parameters.initBiasVar.getValue());
+      Ptrue.set(P);
       initialized = true;
       return true;
+   }
+
+   /**
+    * Reads the live mode once per tick, before the prediction. On entering the dual mode the true covariance
+    * starts from the nominal one: the best available statement of the current error, and exact if the mode is on
+    * from the seed (seed() copies P too).
+    */
+   void refreshDualCovariance()
+   {
+      boolean dual = (int) Math.round(parameters.offAxisInflationTarget.getValue()) == 3;
+      if (dual && !dualCovariance)
+         Ptrue.set(P);
+      dualCovariance = dual;
+   }
+
+   /** The covariance that describes the actual error: the true P in the dual mode, else the (only) P. */
+   DMatrixRMaj consistencyCovariance()
+   {
+      return dualCovariance ? Ptrue : P;
+   }
+
+   /** The covariance handed to consumers: the true P only in the dual mode with dualCovarianceExport = 1. */
+   DMatrixRMaj exportedCovariance()
+   {
+      return dualCovariance && parameters.dualCovarianceExport.getValue() >= 0.5 ? Ptrue : P;
    }
 
    /**
@@ -384,8 +420,9 @@ final class JointKFState
       {
          double q = x.get(i);
          double qd = x.get(numberOfJoints + i);
-         double sigmaQ = Math.sqrt(Math.max(0.0, P.get(i, i)));
-         double sigmaQd = Math.sqrt(Math.max(0.0, P.get(numberOfJoints + i, numberOfJoints + i)));
+         DMatrixRMaj covariance = consistencyCovariance(); // the honest envelope in the dual mode
+         double sigmaQ = Math.sqrt(Math.max(0.0, covariance.get(i, i)));
+         double sigmaQd = Math.sqrt(Math.max(0.0, covariance.get(numberOfJoints + i, numberOfJoints + i)));
          yoJointPosition[i].set(q);
          yoJointVelocity[i].set(qd);
          yoJointPositionUpperBound[i].set(q + sigmaQ);

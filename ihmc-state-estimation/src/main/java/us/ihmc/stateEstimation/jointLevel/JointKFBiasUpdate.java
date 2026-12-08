@@ -54,7 +54,7 @@ final class JointKFBiasUpdate
    DMatrixRMaj Hg;    // 3(E+K) x dim measurement Jacobian [ 0 | J_stack(q^) | L(q^) ]
    DMatrixRMaj zg;    // 3(E+K) x 1 stacked measurement (raw gyro samples)
    DMatrixRMaj Rg;    // 3(E+K) x 3(E+K) stacked measurement noise L Sigma L^T + Sigma_eps
-   /** The off-axis inflation when it is kept out of the gain (offAxisInflationTarget 1 or 2); zero otherwise. */
+   /** The off-axis inflation when it is kept out of the gain (offAxisInflationTarget 1, 2 or 3); zero otherwise. */
    DMatrixRMaj RgExtra;
    private boolean covarianceOnlyExtra = false;
    DMatrixRMaj Lmix;  // 3(E+K) x 3m mixing operator L (also copied into H_g's bias columns)
@@ -446,7 +446,9 @@ final class JointKFBiasUpdate
       // congruence and BEFORE the anchor blocks and the symmetrize, so it lands on exactly the pair
       // rows and nothing else. A null array leaves Rg as it was.
       int inflationTarget = (int) Math.round(parameters.offAxisInflationTarget.getValue());
-      covarianceOnlyExtra = pairExtraVariance != null && offAxisNoiseProvider != null && inflationTarget == 2;
+      // 2 (covariance only) and 3 (dual covariance) both keep the extra out of Rg and hand it to the update separately;
+      // the update decides, from state.dualCovariance, whether it lands on the single P or on the true P.
+      covarianceOnlyExtra = pairExtraVariance != null && offAxisNoiseProvider != null && (inflationTarget == 2 || inflationTarget == 3);
       DMatrixRMaj extraTarget = offAxisNoiseProvider != null && inflationTarget != 0 ? RgExtra : Rg;
       if (pairExtraVariance != null && !(offAxisNoiseProvider != null && inflationTarget == 1))
       {

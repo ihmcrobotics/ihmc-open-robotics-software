@@ -389,6 +389,13 @@ final class JointKFPrediction
       // FPF^T + Q is symmetric in exact arithmetic; force it so round-off can't drift P before the encoder/pair
       // updates read it this tick (matches the JAX reference's LSigmaL^T discipline).
       JointLevelKFPreFilter.symmetrize(state.P);
+      if (state.dualCovariance)
+      {
+         // Same F and Q: the true covariance differs from the nominal one only through the measurement noise.
+         propagateCovariance(state.Ptrue, state.numberOfJoints, dt, Ptmp);
+         CommonOps_DDRM.addEquals(state.Ptrue, Q);
+         JointLevelKFPreFilter.symmetrize(state.Ptrue);
+      }
    }
 
    /**
@@ -400,9 +407,15 @@ final class JointKFPrediction
     */
    static void propagate(DMatrixRMaj x, DMatrixRMaj P, int n, double dt, DMatrixRMaj prior)
    {
-      int dim = P.getNumRows();
       for (int i = 0; i < n; i++)
          x.data[i] += dt * x.data[n + i];
+      propagateCovariance(P, n, dt, prior);
+   }
+
+   /** P <- F P F^T alone (the covariance half of {@link #propagate}); used for the dual mode's true covariance. */
+   static void propagateCovariance(DMatrixRMaj P, int n, double dt, DMatrixRMaj prior)
+   {
+      int dim = P.getNumRows();
       prior.reshape(dim, dim);
       prior.set(P);
       double[] p = P.data, q = prior.data;

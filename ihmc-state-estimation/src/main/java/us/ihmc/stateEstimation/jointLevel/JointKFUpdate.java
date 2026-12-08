@@ -140,6 +140,9 @@ final class JointKFUpdate
    private final DMatrixRMaj ScovFactor = new DMatrixRMaj(0, 0);
    private org.ejml.interfaces.linsol.LinearSolverDense<DMatrixRMaj> covarianceSolver;
    private final DMatrixRMaj josephG = new DMatrixRMaj(0, 0); // PH^T - K S, dim x k
+   /** Dual-covariance mode: P_true H^T (dim x k) and S_true = H P_true H^T + R_true (k x k). */
+   private final DMatrixRMaj PtrueHt = new DMatrixRMaj(0, 0);
+   private final DMatrixRMaj Strue = new DMatrixRMaj(0, 0);
    private int[][] rowNonzeros = new int[0][0]; // per measurement row, the columns where H is nonzero
    private int[] rowNonzeroCount = new int[0];
    /** Reused Cholesky solver for the innovation-covariance inverse. S is symmetric PD by construction, so a
@@ -153,6 +156,7 @@ final class JointKFUpdate
    // negligible next to the O(dim^3) Joseph products already here.
    private final DMatrixRMaj xBackup = new DMatrixRMaj(0, 1);
    private final DMatrixRMaj PBackup = new DMatrixRMaj(0, 0);
+   private final DMatrixRMaj PtrueBackup = new DMatrixRMaj(0, 0);
 
    /** Separate one-shot flag for the near-singular innovation-covariance diagnostic, so its detailed
     *  S-conditioning report is not swallowed by an unrelated earlier non-finite-input warning. */
@@ -166,6 +170,9 @@ final class JointKFUpdate
     * (configuration 4 vs 6); NaN on a tick the update was skipped by a gate.
     */
    private final YoDouble yoStackedNIS;
+   /** The stacked NIS against the NOMINAL innovation covariance (the one the gain uses). Equals jointKFStackedNIS
+    *  outside the dual-covariance mode; inside it, jointKFStackedNIS is the honest one (true covariance). */
+   private final YoDouble yoStackedNISNominal;
    private final YoDouble yoStackedNISDof;
    private final YoDouble yoMinSDiag;
    private final YoDouble yoMaxSDiag;
@@ -283,6 +290,7 @@ final class JointKFUpdate
       yoInnovationGateSkipCount = new YoInteger("jointKFInnovationGateSkipCount", registry);
       yoCondSProxyLog10 = new YoDouble("jointKFCondSProxyLog10", registry);
       yoStackedNIS = new YoDouble("jointKFStackedNIS", registry);
+      yoStackedNISNominal = new YoDouble("jointKFStackedNISNominal", registry);
       yoStackedNISDof = new YoDouble("jointKFStackedNISDof", registry);
       yoConsistencyMonitorWindow = new YoDouble("jointKFConsistencyMonitorWindow", registry);
       yoConsistencyMonitorWindow.set(DEFAULT_CONSISTENCY_MONITOR_WINDOW);
@@ -306,6 +314,8 @@ final class JointKFUpdate
       K.reshape(dim, maxMeas);
       KR.reshape(dim, maxMeas);
       josephG.reshape(dim, maxMeas);
+      PtrueHt.reshape(dim, maxMeas);
+      Strue.reshape(maxMeas, maxMeas);
       rowNonzeros = new int[maxMeas][dim];
       rowNonzeroCount = new int[maxMeas];
       Sfull.reshape(maxMeas, maxMeas);
@@ -326,6 +336,7 @@ final class JointKFUpdate
       IKH.reshape(dim, dim);
       xBackup.reshape(dim, 1);
       PBackup.reshape(dim, dim);
+      PtrueBackup.reshape(dim, dim);
 
       // Warmed at maxMeas so per-tick setA/invert never allocate. Cholesky is the right factorization here:
       // setA returns false on a non-PD S, a strictly stronger reject than LU's exact-singular test.
@@ -630,6 +641,10 @@ final class JointKFUpdate
     *                        gain is then optimal for {@code Rm} only, and the Joseph form with
     *                        {@code Rm + covarianceOnlyR} is the exact error covariance of that gain if the true noise
     *                        is {@code Rm + covarianceOnlyR} (a suboptimal filter with an honest covariance).
+    *                        In the dual-covariance mode ({@link JointKFState#dualCovariance}) it is applied to the
+    *                        true covariance only: P keeps the nominal Joseph update, so it — and with it every
+    *                        later gain — never sees the extra noise. Every channel updates the true covariance in
+    *                        that mode, with its own R when this is null.
     */
    void josephUpdate(DMatrixRMaj Hm, DMatrixRMaj zm, DMatrixRMaj Rm, Channel channel, DMatrixRMaj covarianceOnlyR)
    {
@@ -657,6 +672,21 @@ final class JointKFUpdate
       JointLevelKFPreFilter.symmetrize(S);
       Sfull.reshape(k, k); // within the capacity reserved in allocate()
       Sfull.set(S);
+      // Dual mode: the true covariance's innovation covariance, S_true = H P_true H^T + R + R_extra. It is what the
+      // NIS must be measured against, and what the true covariance's Joseph update needs. The gain never reads it.
+      boolean dual = state.dualCovariance;
+      if (dual)
+      {
+         PtrueHt.reshape(dim, k);
+         Strue.reshape(k, k);
+         sparseMultTransB(state.Ptrue, Hm, rowNonzeros, rowNonzeroCount, PtrueHt);
+         sparseMult(Hm, PtrueHt, rowNonzeros, rowNonzeroCount, Strue);
+         CommonOps_DDRM.addEquals(Strue, Rm);
+         if (covarianceOnlyR != null)
+            CommonOps_DDRM.addEquals(Strue, covarianceOnlyR);
+         JointLevelKFPreFilter.symmetrize(Strue);
+      }
+      DMatrixRMaj rowNisS = dual ? Strue : S; // S is still intact here (setA has not run yet)
       // nu = z - H x, computed BEFORE the gates: it depends on neither the factorization nor the gain, and S's
       // diagonal must be read here anyway since setA may decompose in place.
       CommonOps_DDRM.mult(Hm, state.x, nu);
@@ -678,7 +708,7 @@ final class JointKFUpdate
          for (int i = 0; i < k; i++)
          {
             int jointIndex = encRowJointIndex[i];
-            double encoderNIS = nu.get(i, 0) * nu.get(i, 0) / S.get(i, i);
+            double encoderNIS = nu.get(i, 0) * nu.get(i, 0) / rowNisS.get(i, i);
             yoEncNIS[jointIndex].set(encoderNIS);
             encoderNISSum += encoderNIS;
             encoderNISCount++;
@@ -690,7 +720,7 @@ final class JointKFUpdate
          for (int i = 0; i < k; i++)
          {
             int jointIndex = qdRowJointIndex[i];
-            yoQdNIS[jointIndex].set(nu.get(i, 0) * nu.get(i, 0) / S.get(i, i));
+            yoQdNIS[jointIndex].set(nu.get(i, 0) * nu.get(i, 0) / rowNisS.get(i, i));
             yoQdInnov[jointIndex].set(nu.get(i, 0)); // rad/s
          }
       }
@@ -748,7 +778,28 @@ final class JointKFUpdate
       }
       DMatrixRMaj nisInverse = Sinv;
       DMatrixRMaj covarianceS = Sfull;
-      if (covarianceOnlyR != null)
+      boolean nisValid = true;
+      if (dual)
+      {
+         // Only the NIS needs S_true^-1, so a failed factorization costs the NIS of this tick and nothing else: the
+         // update itself must still run, or the estimate would stop being target 1's.
+         if (channel == Channel.STACKED_GYRO)
+         {
+            ScovInv.reshape(k, k);
+            ScovFactor.reshape(k, k);
+            ScovFactor.set(Strue); // setA may factor in place
+            if (covarianceSolver.setA(ScovFactor))
+            {
+               covarianceSolver.invert(ScovInv);
+               nisInverse = ScovInv;
+            }
+            else
+            {
+               nisValid = false;
+            }
+         }
+      }
+      else if (covarianceOnlyR != null)
       {
          Scov.reshape(k, k);
          CommonOps_DDRM.add(Sfull, covarianceOnlyR, Scov);
@@ -767,39 +818,42 @@ final class JointKFUpdate
       }
       if (channel == Channel.STACKED_GYRO)
       {
-         double nis = 0.0;
-         for (int i = 0; i < k; i++)
-         {
-            double row = 0.0;
-            for (int j = 0; j < k; j++)
-               row += nisInverse.get(i, j) * nu.get(j, 0);
-            nis += nu.get(i, 0) * row;
-         }
-         yoStackedNIS.set(nis);
+         double nominalNIS = quadraticForm(Sinv, nu, k);
+         yoStackedNISNominal.set(nominalNIS);
+         yoStackedNIS.set(!nisValid ? Double.NaN : nisInverse == Sinv ? nominalNIS : quadraticForm(nisInverse, nu, k));
          yoStackedNISDof.set(k);
       }
 
       // Snapshot for rollback: everything below writes x then P in place.
       xBackup.set(state.x);
       PBackup.set(state.P);
+      if (dual)
+         PtrueBackup.set(state.Ptrue);
 
       K.reshape(dim, k);
       CommonOps_DDRM.mult(PHt, Sinv, K);
       CommonOps_DDRM.multAdd(K, nu, state.x); // nu = z - H x was computed above, before the gates
 
       josephCovarianceUpdate(state.P, PHt, K, covarianceS, josephG); // HPH^T + R_true: Joseph for any gain
+      // Dual mode: the SAME gain applied to the true covariance with the true noise. josephCovarianceUpdate is the
+      // Joseph form for any gain, so this is exactly (I-KH) P_true (I-KH)^T + K R_true K^T.
+      if (dual)
+         josephCovarianceUpdate(state.Ptrue, PtrueHt, K, Strue, josephG);
 
-      if (JointLevelKFPreFilter.containsNonFinite(state.x) || JointLevelKFPreFilter.containsNonFinite(state.P))
+      if (JointLevelKFPreFilter.containsNonFinite(state.x) || JointLevelKFPreFilter.containsNonFinite(state.P)
+          || (dual && JointLevelKFPreFilter.containsNonFinite(state.Ptrue)))
       {
          state.x.set(xBackup);
          state.P.set(PBackup);
+         if (dual)
+            state.Ptrue.set(PtrueBackup);
          if (!state.warnedNonFiniteInput)
             state.warnNonFiniteInputOnce("the " + channel.label + " update produced a non-finite state; rolled back to the prior estimate");
          return;
       }
 
       // Applied: feed the consistency monitor (each channel's update runs once per tick).
-      if (channel == Channel.STACKED_GYRO)
+      if (channel == Channel.STACKED_GYRO && nisValid)
          anisStacked.update(yoStackedNIS.getDoubleValue(), k, dt);
       else if (channel.nisChannel == Channel.NisChannel.ENCODER && encoderNISCount > 0)
          anisEncoder.update(encoderNISSum, encoderNISCount, dt);
@@ -845,6 +899,20 @@ final class JointKFUpdate
             p[j * dim + i] = value;
          }
       }
+   }
+
+   /** nu^T A nu over the leading k rows. */
+   private static double quadraticForm(DMatrixRMaj A, DMatrixRMaj nu, int k)
+   {
+      double result = 0.0;
+      for (int i = 0; i < k; i++)
+      {
+         double row = 0.0;
+         for (int j = 0; j < k; j++)
+            row += A.get(i, j) * nu.get(j, 0);
+         result += nu.get(i, 0) * row;
+      }
+      return result;
    }
 
    /** Fills {@link #rowNonzeros}/{@link #rowNonzeroCount} with each row's nonzero columns of {@code H}. */
