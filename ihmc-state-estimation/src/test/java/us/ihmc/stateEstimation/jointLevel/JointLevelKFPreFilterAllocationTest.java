@@ -66,12 +66,29 @@ public class JointLevelKFPreFilterAllocationTest
    @Test
    public void testPhase1AndPhase2HotPathIsAllocationFree()
    {
+      assertHotPathAllocationFree(false);
+   }
+
+   /**
+    * Dual-covariance mode (offAxisInflationTarget 3): the second covariance's propagation, its Joseph update on
+    * every channel and the true-S factorization for the stacked NIS all run on the estimator thread too.
+    */
+   @Test
+   public void testDualCovarianceHotPathIsAllocationFree()
+   {
+      assertHotPathAllocationFree(true);
+   }
+
+   private void assertHotPathAllocationFree(boolean dualCovariance)
+   {
       assumeTrue(threadMXBean.isThreadAllocatedMemorySupported(), "Thread allocation counting not supported on this JVM.");
       threadMXBean.setThreadAllocatedMemoryEnabled(true);
 
       Fixture fixture = new Fixture(new Random(9001L), false);
       JointLevelKFPreFilter filter = fixture.filter;
       List<RigidBodyBasics> trustedFeet = fixture.feet;
+      if (dualCovariance)
+         filter.setOffAxisInflationTargetForTest(3, true);
 
       filter.initialize();
 
