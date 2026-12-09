@@ -378,6 +378,7 @@ public class JointLevelKFPreFilter implements ProprioceptivePreFilter
             return; // boot data not valid yet; consumers keep falling back to raw sensors until it is
       }
 
+      state.refreshDualCovariance(); // before the prediction, so the true covariance sees the whole tick
       prediction.predict();
       state.warnIfNonFiniteState("predict", -1);
 
@@ -426,6 +427,8 @@ public class JointLevelKFPreFilter implements ProprioceptivePreFilter
       // the Cholesky conditioning gate. O(dim^2), negligible next to the O(dim^3) products. Runs BEFORE the Yo
       // publication so the confidence envelope reads the symmetrized P.
       symmetrize(state.P);
+      if (state.dualCovariance)
+         symmetrize(state.Ptrue);
 
       state.updateJointYoVariables();
       biasUpdate.updateBiasYoVariables();
@@ -516,6 +519,8 @@ public class JointLevelKFPreFilter implements ProprioceptivePreFilter
 
    private void packCov(OneDoFJointBasics[] joints, int blockOffset, double fallbackVariance, DMatrixRMaj toPack)
    {
+      // The nominal P unless the dual mode is asked to export the true one (dualCovarianceExport).
+      DMatrixRMaj covariance = state.exportedCovariance();
       int numberOfChainJoints = joints.length;
       toPack.reshape(numberOfChainJoints, numberOfChainJoints);
       toPack.zero();
@@ -531,7 +536,7 @@ public class JointLevelKFPreFilter implements ProprioceptivePreFilter
          {
             int indexOfJointB = state.jointIndex(joints[b]);
             if (indexOfJointB != JointKFState.NOT_IN_STATE)
-               toPack.set(a, b, state.P.get(blockOffset + indexOfJointA, blockOffset + indexOfJointB)); // adding the off diagonals for the cross-covariances
+               toPack.set(a, b, covariance.get(blockOffset + indexOfJointA, blockOffset + indexOfJointB)); // adding the off diagonals for the cross-covariances
          }
       }
    }
@@ -612,6 +617,17 @@ public class JointLevelKFPreFilter implements ProprioceptivePreFilter
 
    DMatrixRMaj getStateVector()      { return state.x.copy(); }     // x = [q ; q_dot ; b_omega]
    DMatrixRMaj getCovariance()       { return state.P.copy(); }
+   /** The dual mode's true covariance (a copy); meaningful only while the mode is on. */
+   DMatrixRMaj getTrueCovarianceForTest() { return state.Ptrue.copy(); }
+   boolean isDualCovarianceActiveForTest() { return state.dualCovariance; }
+   /** Applies the live offAxisInflationTarget now, as the start of computeJointState() does. */
+   void refreshDualCovarianceForTest() { state.refreshDualCovariance(); }
+   /** Sets the live stage-1 inflation target (0..3) and the dual-mode export switch. */
+   void setOffAxisInflationTargetForTest(int target, boolean exportTrueCovariance)
+   {
+      parameters.offAxisInflationTarget.set(target);
+      parameters.dualCovarianceExport.set(exportTrueCovariance ? 1.0 : 0.0);
+   }
    DMatrixRMaj getTransitionMatrix() { return prediction.F.copy(); }
    DMatrixRMaj getProcessNoise()     { return prediction.Q.copy(); }
 
@@ -648,6 +664,7 @@ public class JointLevelKFPreFilter implements ProprioceptivePreFilter
    {
       state.x.set(xPrior);
       state.P.set(pPrior);
+      state.Ptrue.set(pPrior);
       state.initialized = true;
    }
 
