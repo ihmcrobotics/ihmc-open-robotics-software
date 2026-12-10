@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   zulu:
-    uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@feature/parallel-self-hosted-tests
+    uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@main
     secrets:
       ROSIE_PERSONAL_ACCESS_TOKEN: ${{ secrets.ROSIE_PERSONAL_ACCESS_TOKEN }}
     with:
@@ -25,7 +25,7 @@ jobs:
       refresh-dependencies: false
       max-parallel-forks: 6
   zulu-controller-api:
-    uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@feature/parallel-self-hosted-tests
+    uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@main
     secrets:
       ROSIE_PERSONAL_ACCESS_TOKEN: ${{ secrets.ROSIE_PERSONAL_ACCESS_TOKEN }}
     with:
@@ -37,7 +37,7 @@ jobs:
       refresh-dependencies: false
       max-parallel-forks: 6
   zulu-controller-api-2:
-    uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@feature/parallel-self-hosted-tests
+    uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@main
     secrets:
       ROSIE_PERSONAL_ACCESS_TOKEN: ${{ secrets.ROSIE_PERSONAL_ACCESS_TOKEN }}
     with:
@@ -49,7 +49,7 @@ jobs:
       refresh-dependencies: false
       max-parallel-forks: 6
   zulu-humanoid-behaviors:
-    uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@feature/parallel-self-hosted-tests
+    uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@main
     secrets:
       ROSIE_PERSONAL_ACCESS_TOKEN: ${{ secrets.ROSIE_PERSONAL_ACCESS_TOKEN }}
     with:
@@ -61,7 +61,7 @@ jobs:
       refresh-dependencies: false
       max-parallel-forks: 6
   zulu-humanoid-flat-ground:
-    uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@feature/parallel-self-hosted-tests
+    uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@main
     secrets:
       ROSIE_PERSONAL_ACCESS_TOKEN: ${{ secrets.ROSIE_PERSONAL_ACCESS_TOKEN }}
     with:
@@ -73,7 +73,7 @@ jobs:
       refresh-dependencies: false
       max-parallel-forks: 6
   zulu-humanoid-obstacle:
-    uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@feature/parallel-self-hosted-tests
+    uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@main
     secrets:
       ROSIE_PERSONAL_ACCESS_TOKEN: ${{ secrets.ROSIE_PERSONAL_ACCESS_TOKEN }}
     with:
@@ -85,7 +85,7 @@ jobs:
       refresh-dependencies: false
       max-parallel-forks: 6
   zulu-humanoid-obstacle-2:
-    uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@feature/parallel-self-hosted-tests
+    uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@main
     secrets:
       ROSIE_PERSONAL_ACCESS_TOKEN: ${{ secrets.ROSIE_PERSONAL_ACCESS_TOKEN }}
     with:
@@ -97,7 +97,7 @@ jobs:
       refresh-dependencies: false
       max-parallel-forks: 6
   zulu-humanoid-push-recovery:
-    uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@feature/parallel-self-hosted-tests
+    uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@main
     secrets:
       ROSIE_PERSONAL_ACCESS_TOKEN: ${{ secrets.ROSIE_PERSONAL_ACCESS_TOKEN }}
     with:
@@ -109,7 +109,7 @@ jobs:
       refresh-dependencies: false
       max-parallel-forks: 6
   zulu-humanoid-rough-terrain:
-    uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@feature/parallel-self-hosted-tests
+    uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@main
     secrets:
       ROSIE_PERSONAL_ACCESS_TOKEN: ${{ secrets.ROSIE_PERSONAL_ACCESS_TOKEN }}
     with:
@@ -121,7 +121,7 @@ jobs:
       refresh-dependencies: false
       max-parallel-forks: 6
   zulu-humanoid-toolbox:
-    uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@feature/parallel-self-hosted-tests
+    uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@main
     secrets:
       ROSIE_PERSONAL_ACCESS_TOKEN: ${{ secrets.ROSIE_PERSONAL_ACCESS_TOKEN }}
     with:
@@ -133,7 +133,7 @@ jobs:
       refresh-dependencies: false
       max-parallel-forks: 6
   example-simulations:
-    uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@feature/parallel-self-hosted-tests
+    uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@main
     secrets:
       ROSIE_PERSONAL_ACCESS_TOKEN: ${{ secrets.ROSIE_PERSONAL_ACCESS_TOKEN }}
     with:
@@ -144,7 +144,7 @@ jobs:
       cpus: 8
       refresh-dependencies: false
   ihmc-avatar-interfaces:
-    uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@feature/parallel-self-hosted-tests
+    uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@main
     secrets:
       ROSIE_PERSONAL_ACCESS_TOKEN: ${{ secrets.ROSIE_PERSONAL_ACCESS_TOKEN }}
     with:
@@ -155,7 +155,7 @@ jobs:
       cpus: 8
       refresh-dependencies: false
   ihmc-common-walking-control-modules:
-    uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@feature/parallel-self-hosted-tests
+    uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@main
     secrets:
       ROSIE_PERSONAL_ACCESS_TOKEN: ${{ secrets.ROSIE_PERSONAL_ACCESS_TOKEN }}
     with:
@@ -166,7 +166,7 @@ jobs:
       cpus: 8
       refresh-dependencies: false
   ihmc-communication:
-    uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@feature/parallel-self-hosted-tests
+    uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@main
     secrets:
       ROSIE_PERSONAL_ACCESS_TOKEN: ${{ secrets.ROSIE_PERSONAL_ACCESS_TOKEN }}
     with:
@@ -177,7 +177,7 @@ jobs:
       cpus: 8
       refresh-dependencies: false
   ihmc-footstep-planning:
-    uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@feature/parallel-self-hosted-tests
+    uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@main
     secrets:
       ROSIE_PERSONAL_ACCESS_TOKEN: ${{ secrets.ROSIE_PERSONAL_ACCESS_TOKEN }}
     with:
@@ -188,7 +188,7 @@ jobs:
       cpus: 8
       refresh-dependencies: false
   ihmc-graphics:
-    uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@feature/parallel-self-hosted-tests
+    uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@main
     secrets:
       ROSIE_PERSONAL_ACCESS_TOKEN: ${{ secrets.ROSIE_PERSONAL_ACCESS_TOKEN }}
     with:
@@ -199,7 +199,7 @@ jobs:
       cpus: 8
       refresh-dependencies: false
   ihmc-high-level-behaviors:
-    uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@feature/parallel-self-hosted-tests
+    uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@main
     secrets:
       ROSIE_PERSONAL_ACCESS_TOKEN: ${{ secrets.ROSIE_PERSONAL_ACCESS_TOKEN }}
     with:
@@ -210,7 +210,7 @@ jobs:
       cpus: 8
       refresh-dependencies: false
   ihmc-interfaces-jros2:
-    uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@feature/parallel-self-hosted-tests
+    uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@main
     secrets:
       ROSIE_PERSONAL_ACCESS_TOKEN: ${{ secrets.ROSIE_PERSONAL_ACCESS_TOKEN }}
     with:
@@ -221,7 +221,7 @@ jobs:
       cpus: 8
       refresh-dependencies: false
   ihmc-java-toolkit:
-    uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@feature/parallel-self-hosted-tests
+    uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@main
     secrets:
       ROSIE_PERSONAL_ACCESS_TOKEN: ${{ secrets.ROSIE_PERSONAL_ACCESS_TOKEN }}
     with:
@@ -232,7 +232,7 @@ jobs:
       cpus: 8
       refresh-dependencies: false
   ihmc-manipulation-planning:
-    uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@feature/parallel-self-hosted-tests
+    uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@main
     secrets:
       ROSIE_PERSONAL_ACCESS_TOKEN: ${{ secrets.ROSIE_PERSONAL_ACCESS_TOKEN }}
     with:
@@ -243,7 +243,7 @@ jobs:
       cpus: 8
       refresh-dependencies: false
   ihmc-model-file-loader:
-    uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@feature/parallel-self-hosted-tests
+    uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@main
     secrets:
       ROSIE_PERSONAL_ACCESS_TOKEN: ${{ secrets.ROSIE_PERSONAL_ACCESS_TOKEN }}
     with:
@@ -254,7 +254,7 @@ jobs:
       cpus: 8
       refresh-dependencies: false
   ihmc-parameter-estimation:
-    uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@feature/parallel-self-hosted-tests
+    uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@main
     secrets:
       ROSIE_PERSONAL_ACCESS_TOKEN: ${{ secrets.ROSIE_PERSONAL_ACCESS_TOKEN }}
     with:
@@ -265,7 +265,7 @@ jobs:
       cpus: 8
       refresh-dependencies: false
   ihmc-parameter-optimization:
-    uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@feature/parallel-self-hosted-tests
+    uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@main
     secrets:
       ROSIE_PERSONAL_ACCESS_TOKEN: ${{ secrets.ROSIE_PERSONAL_ACCESS_TOKEN }}
     with:
@@ -276,7 +276,7 @@ jobs:
       cpus: 8
       refresh-dependencies: false
   ihmc-path-planning:
-    uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@feature/parallel-self-hosted-tests
+    uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@main
     secrets:
       ROSIE_PERSONAL_ACCESS_TOKEN: ${{ secrets.ROSIE_PERSONAL_ACCESS_TOKEN }}
     with:
@@ -287,7 +287,7 @@ jobs:
       cpus: 8
       refresh-dependencies: false
   ihmc-perception:
-    uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@feature/parallel-self-hosted-tests
+    uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@main
     secrets:
       ROSIE_PERSONAL_ACCESS_TOKEN: ${{ secrets.ROSIE_PERSONAL_ACCESS_TOKEN }}
     with:
@@ -298,7 +298,7 @@ jobs:
       cpus: 8
       refresh-dependencies: false
   ihmc-robot-models:
-    uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@feature/parallel-self-hosted-tests
+    uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@main
     secrets:
       ROSIE_PERSONAL_ACCESS_TOKEN: ${{ secrets.ROSIE_PERSONAL_ACCESS_TOKEN }}
     with:
@@ -309,7 +309,7 @@ jobs:
       cpus: 8
       refresh-dependencies: false
   ihmc-robotics-toolkit:
-    uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@feature/parallel-self-hosted-tests
+    uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@main
     secrets:
       ROSIE_PERSONAL_ACCESS_TOKEN: ${{ secrets.ROSIE_PERSONAL_ACCESS_TOKEN }}
     with:
@@ -320,7 +320,7 @@ jobs:
       cpus: 8
       refresh-dependencies: false
   ihmc-sensor-processing:
-    uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@feature/parallel-self-hosted-tests
+    uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@main
     secrets:
       ROSIE_PERSONAL_ACCESS_TOKEN: ${{ secrets.ROSIE_PERSONAL_ACCESS_TOKEN }}
     with:
@@ -331,7 +331,7 @@ jobs:
       cpus: 8
       refresh-dependencies: false
   ihmc-simulation-toolkit:
-    uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@feature/parallel-self-hosted-tests
+    uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@main
     secrets:
       ROSIE_PERSONAL_ACCESS_TOKEN: ${{ secrets.ROSIE_PERSONAL_ACCESS_TOKEN }}
     with:
@@ -342,7 +342,7 @@ jobs:
       cpus: 8
       refresh-dependencies: false
   ihmc-state-estimation:
-    uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@feature/parallel-self-hosted-tests
+    uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@main
     secrets:
       ROSIE_PERSONAL_ACCESS_TOKEN: ${{ secrets.ROSIE_PERSONAL_ACCESS_TOKEN }}
     with:
@@ -353,7 +353,7 @@ jobs:
       cpus: 8
       refresh-dependencies: false
   ihmc-system-identification:
-    uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@feature/parallel-self-hosted-tests
+    uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@main
     secrets:
       ROSIE_PERSONAL_ACCESS_TOKEN: ${{ secrets.ROSIE_PERSONAL_ACCESS_TOKEN }}
     with:
@@ -364,7 +364,7 @@ jobs:
       cpus: 8
       refresh-dependencies: false
   ihmc-whole-body-controller:
-    uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@feature/parallel-self-hosted-tests
+    uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@main
     secrets:
       ROSIE_PERSONAL_ACCESS_TOKEN: ${{ secrets.ROSIE_PERSONAL_ACCESS_TOKEN }}
     with:
@@ -375,7 +375,7 @@ jobs:
       cpus: 8
       refresh-dependencies: false
   simulation-construction-set-tools:
-    uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@feature/parallel-self-hosted-tests
+    uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@main
     secrets:
       ROSIE_PERSONAL_ACCESS_TOKEN: ${{ secrets.ROSIE_PERSONAL_ACCESS_TOKEN }}
     with:
