@@ -4,7 +4,9 @@ import com.badlogic.gdx.graphics.g3d.Renderable;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.Pool;
 import controller_msgs.StopAllTrajectoryMessage;
+import com.badlogic.gdx.graphics.Color;
 import imgui.ImGui;
+import imgui.flag.ImGuiCol;
 import imgui.flag.ImGuiInputTextFlags;
 import imgui.type.ImBoolean;
 import imgui.type.ImDouble;
@@ -61,6 +63,7 @@ import us.ihmc.scs2.definition.robot.RobotDefinition;
 import us.ihmc.tools.gui.YoAppearanceTools;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -106,6 +109,12 @@ public class RDXTeleoperationManager extends RDXPanel
    private final ImBoolean showGraphics = new ImBoolean(true);
    private final RDXTeleoperationParameters teleoperationParameters;
    private final RDXHardwareControlStateManager hardwareControlStateManager;
+   // Red: the color for stop and errors only
+   private static final int STOP_ALL_COLOR = new Color(0.80f, 0.08f, 0.08f, 1.0f).toIntBits();
+   private static final int STOP_ALL_HOVERED_COLOR = new Color(0.95f, 0.15f, 0.15f, 1.0f).toIntBits();
+   private static final int STOP_ALL_ACTIVE_COLOR = new Color(0.60f, 0.05f, 0.05f, 1.0f).toIntBits();
+   private final List<Consumer<String>> stopAllListeners = new ArrayList<>();
+   private String stopAllDescription = "Stops walking, mimic and arm motions.";
 
    /** The pelvis height and torso orientation the robot's whole-body policy was trained for */
    private final WholeBodyCommandLimits wholeBodyCommandLimits;
@@ -197,6 +206,7 @@ public class RDXTeleoperationManager extends RDXPanel
       controllerStatusTracker = new ControllerStatusTracker(logToolsLogger, ros2Helper.getROS2Node(), syncedRobot);
 
       locomotionManager = new RDXLocomotionManager(robotModel, controllerHelper, syncedRobot, controllerStatusTracker);
+      locomotionManager.setHighLevelStateSupplier(hardwareControlStateManager::getCurrentHighLevelState);
 
       interactablesAvailable = robotSelfCollisionModel != null;
       if (interactablesAvailable)
@@ -697,10 +707,57 @@ public class RDXTeleoperationManager extends RDXPanel
 
    public void renderImGuiWidgets()
    {
+      renderStopAllButton();
       hardwareControlStateManager.renderImGuiWidgets();
       renderWholeBodyWidgets();
       locomotionManager.renderImGuiWidgets();
+      hardwareControlStateManager.renderSectionsAfterLocomotion();
       armManager.renderImGuiWidgets();
+   }
+
+   private void renderStopAllButton()
+   {
+      ImGui.pushStyleColor(ImGuiCol.Button, STOP_ALL_COLOR);
+      ImGui.pushStyleColor(ImGuiCol.ButtonHovered, STOP_ALL_HOVERED_COLOR);
+      ImGui.pushStyleColor(ImGuiCol.ButtonActive, STOP_ALL_ACTIVE_COLOR);
+      ImGui.pushStyleColor(ImGuiCol.Text, ImGuiTools.WHITE);
+      float height = 2.0f * ImGui.getFrameHeight();
+      boolean stopAll = ImGui.button(labels.get("STOP ALL"), ImGuiTools.calcTextSizeX("STOP ALL") + 6.0f * ImGui.getStyle().getFramePaddingX(), height);
+      ImGui.popStyleColor(4);
+      if (stopAll)
+         stopAll("STOP ALL");
+
+      ImGui.sameLine();
+      float textStartY = ImGui.getCursorPosY();
+      ImGui.textDisabled(stopAllDescription);
+      ImGui.setCursorPosY(Math.max(ImGui.getCursorPosY(), textStartY + height + ImGui.getStyle().getItemSpacingY()));
+   }
+
+   /**
+    * Stops everything the robot was asked to do from here: velocity walking, footsteps and waypoints, arm, chest, pelvis and
+    * head trajectories, a mimic, and what the listeners add (behaviors, following and chat commands in apps that have them).
+    *
+    * @param reason shown in the notification and passed to the listeners
+    */
+   public void stopAll(String reason)
+   {
+      RDXBaseUI.pushNotification("Stopping all: " + reason);
+      locomotionManager.stopWalking();
+      ros2Helper.publishToController(new StopAllTrajectoryMessage());
+      hardwareControlStateManager.stopAll();
+      for (Consumer<String> stopAllListener : stopAllListeners)
+         stopAllListener.accept(reason);
+   }
+
+   /**
+    * Adds what STOP ALL also stops in this app, such as behaviors, following or chat commands. The listener gets the reason.
+    *
+    * @param description replaces the text next to the button, which lists what STOP ALL stops
+    */
+   public void addStopAllListener(Consumer<String> stopAllListener, String description)
+   {
+      stopAllListeners.add(stopAllListener);
+      stopAllDescription = description;
    }
 
    private void renderResetSimulationOverlay()
@@ -723,7 +780,7 @@ public class RDXTeleoperationManager extends RDXPanel
 
    private void renderWholeBodyWidgets()
    {
-      if (ImGui.collapsingHeader(labels.get("Whole-Body")))
+      if (ImGuiTools.collapsingHeaderWithSummary(labels.get("Whole-Body Control"), "trajectory time, pelvis, torso, joints"))
       {
          float widgetStartX = 168.0f;
          ImGui.text("Trajectory Duration:");
@@ -742,12 +799,6 @@ public class RDXTeleoperationManager extends RDXPanel
             teleoperationParameters.set(RDXTeleoperationParameters.trajectoryTime, MathTools.clamp(trajectoryDuration.get(), lowerBound, upperBound));
          }
 
-         ImGui.setCursorPosX(widgetStartX);
-         if (ImGui.button(labels.get("Stop All Trajectories")))
-         {
-            RDXBaseUI.pushNotification("Commanding stop all trajectories...");
-            ros2Helper.publishToController(new StopAllTrajectoryMessage());
-         }
 
          ImGui.spacing();
          ImGui.separator();

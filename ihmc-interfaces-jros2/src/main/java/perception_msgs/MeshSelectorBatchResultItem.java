@@ -24,7 +24,8 @@ string selected_instance
 
 
 # Similarity score between query descriptor and selected mesh descriptor
-float32 score}</pre>
+float32 score
+}</pre>
 */
 public class MeshSelectorBatchResultItem implements ROS2Message<MeshSelectorBatchResultItem>
 {
