@@ -465,6 +465,18 @@ class InertialPhysicallyConsistentKalmanFilter extends ExtendedKalmanFilter impl
       updateWatchers();
    }
 
+   @Override
+   public void packCovariance(DMatrixRMaj covarianceToPack)
+   {
+      covarianceToPack.set(covariance);
+   }
+
+   @Override
+   public void setCovariance(DMatrixRMaj covariance)
+   {
+      this.covariance.set(covariance);
+   }
+
    /** For inertial parameters, the process model is the identity mapping -- we assume that the parameters are constant. */
    @Override
    protected DMatrixRMaj processModel(DMatrixRMaj parametersToEstimate)

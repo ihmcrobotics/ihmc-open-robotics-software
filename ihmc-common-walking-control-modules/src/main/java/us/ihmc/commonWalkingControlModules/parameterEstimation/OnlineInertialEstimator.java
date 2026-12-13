@@ -49,6 +49,12 @@ public interface OnlineInertialEstimator
     */
    default void setBodyState(int bodyIndex, DMatrix pi, boolean resetCovariance) { }
 
+   /** Packs the covariance of the estimate, to put it back later with {@link #setCovariance}. */
+   void packCovariance(DMatrixRMaj covarianceToPack);
+
+   /** Sets the covariance of the estimate to one packed earlier with {@link #packCovariance}. */
+   void setCovariance(DMatrixRMaj covariance);
+
    /** The current estimate, in the Pi basis. */
    DMatrix getState();
 

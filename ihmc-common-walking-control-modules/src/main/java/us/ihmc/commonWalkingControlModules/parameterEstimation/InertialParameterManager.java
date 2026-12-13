@@ -286,6 +286,9 @@ public class InertialParameterManager implements SCS2YoGraphicHolder
    private final YoDouble[] bodyResetPi = new YoDouble[10];
    private final YoBoolean bodyResetCovariance;
    private final YoInteger bodyResetCount;
+   /** Random resets of the estimate during a motion, by button or on a schedule. Off unless the operator asks. */
+   private final InertialEstimateResetTrigger estimateResetTrigger;
+   private boolean motionActive = false;
 
    private final YoBoolean areParametersPhysicallyConsistent;
 
@@ -679,6 +682,14 @@ public class InertialParameterManager implements SCS2YoGraphicHolder
       bodyResetCovariance.set(true);
       bodyResetCount = new YoInteger("bodyResetCount", registry);
 
+      int bodyToReset = 0;
+      for (int b = 0; b < nEstimatedBodies; b++)
+      {
+         if (bodyAdaptationSide[b] == RobotSide.RIGHT)  // the loaded forearm
+            bodyToReset = b;
+      }
+      estimateResetTrigger = new InertialEstimateResetTrigger(filter, bodyToReset, toolbox.getYoTime(), registry);
+
       areParametersPhysicallyConsistent = new YoBoolean("areParametersPhysicallyConsistent", registry);
       areParametersPhysicallyConsistent.set(false);
 
@@ -823,6 +834,13 @@ public class InertialParameterManager implements SCS2YoGraphicHolder
       {
          resetEstimator();
          resetEstimator.set(false);
+         return;
+      }
+
+      boolean canResetEstimate = enableFilter.getValue() && !tareProcessInProgress.getValue() && !holdParametersAtNominal.getValue();
+      if (estimateResetTrigger.update(motionActive, canResetEstimate))
+      {
+         handOnImposedEstimate();
          return;
       }
 
@@ -976,20 +994,36 @@ public class InertialParameterManager implements SCS2YoGraphicHolder
       for (int i = 0; i < 10; i++)
          pi.set(i, 0, bodyResetPi[i].getValue());
       filter.setBodyState(bodyResetIndex.getValue(), pi, bodyResetCovariance.getValue());
-      estimate.set(filter.getState());
-      filteredEstimate.set(estimate);
-      clearEstimateFilterMemory = true;
-      residual.zero();
-      baselineCalculator.resetRateLimiters();
+      handOnImposedEstimate();
       bodyResetCount.increment();
       LogTools.info("Body reset " + bodyResetCount.getValue() + ": body " + bodyResetIndex.getValue() + " set to m=" + pi.get(0, 0)
                     + " c=(" + pi.get(1, 0) / pi.get(0, 0) + ", " + pi.get(2, 0) / pi.get(0, 0) + ", " + pi.get(3, 0) / pi.get(0, 0) + ")"
                     + (bodyResetCovariance.getValue() ? ", covariance re-initialized" : ""));
    }
 
+   /** After the state of the filter was replaced: the smoothing and the rate limiters start over from it, so the controller gets it at once. */
+   private void handOnImposedEstimate()
+   {
+      estimate.set(filter.getState());
+      filteredEstimate.set(estimate);
+      clearEstimateFilterMemory = true;
+      residual.zero();
+      baselineCalculator.resetRateLimiters();
+   }
+
+   /**
+    * Tells the estimator whether the robot is following a motion (a streamed or replayed one), which starts and ends a schedule of estimate resets, see
+    * {@link InertialEstimateResetTrigger}. To be set every tick before {@link #update()}, never set means no motion.
+    */
+   public void setMotionActive(boolean motionActive)
+   {
+      this.motionActive = motionActive;
+   }
+
    private void resetEstimator()
    {
       filter.reset();
+      estimateResetTrigger.cancelAndForget();
 
       estimate.set(filter.getState());
       // Show the nominal re-seed immediately, and have the filter throw away its remembered output next tick.
