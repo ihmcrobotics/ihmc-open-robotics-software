@@ -33,8 +33,12 @@ import us.ihmc.robotics.partNames.NeckJointName;
 import us.ihmc.robotics.robotSide.RobotSide;
 import us.ihmc.tools.Timer;
 
+import java.util.function.DoubleSupplier;
+
 public class RDXHardwareControlStateManager
 {
+   protected static final double DEFAULT_POSE_TRAJECTORY_TIME = 3.0;
+   protected DoubleSupplier operatorTrajectoryTime = () -> DEFAULT_POSE_TRAJECTORY_TIME;
    protected final ImGuiUniqueLabelMap labels = new ImGuiUniqueLabelMap(getClass());
    protected final ROS2ControllerHelper controllerHelper;
    protected final Timer estopMasterGainStatusTimer = new Timer();
@@ -208,7 +212,7 @@ public class RDXHardwareControlStateManager
       ImGui.setCursorPosX(widgetStartX);
       if (ImGui.button(labels.get("Home Pose")))
       {
-         double trajectoryTime = 3.0;
+         double trajectoryTime = getPoseTrajectoryTime(robotModel, null);
 
          GoHomeMessage homeLeftArm = new GoHomeMessage();
          homeLeftArm.setHumanoidBodyPart(GoHomeMessage.HUMANOID_BODY_PART_ARM);
@@ -254,9 +258,21 @@ public class RDXHardwareControlStateManager
       }
    }
 
+   /** Gives the pose buttons access to the operator's trajectory time, used by the robots that override {@link #getPoseTrajectoryTime}. */
+   public void setOperatorTrajectoryTime(DoubleSupplier operatorTrajectoryTime)
+   {
+      this.operatorTrajectoryTime = operatorTrajectoryTime;
+   }
+
+   /** Duration of the pose buttons. {@code armConfiguration} is where the arms are sent, null for home. */
+   protected double getPoseTrajectoryTime(DRCRobotModel robotModel, PresetArmConfiguration armConfiguration)
+   {
+      return DEFAULT_POSE_TRAJECTORY_TIME;
+   }
+
    protected void goNPose(DRCRobotModel robotModel, HumanoidReferenceFrames referenceFrames, RDXArmManager armManager, double maxPelvisHeight)
    {
-      double trajectoryTime = 3.0;
+      double trajectoryTime = getPoseTrajectoryTime(robotModel, PresetArmConfiguration.N_POSE);
 
       for (RobotSide side : RobotSide.values)
          armManager.executeArmAngles(side, PresetArmConfiguration.N_POSE, trajectoryTime);

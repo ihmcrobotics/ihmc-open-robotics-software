@@ -190,6 +190,7 @@ public class RDXTeleoperationManager extends RDXPanel
       this.yoVariableClientHelper = yoVariableClientHelper;
 
       teleoperationParameters = new RDXTeleoperationParameters(robotModel.getSimpleRobotName());
+      hardwareControlStateManager.setOperatorTrajectoryTime(teleoperationParameters::getTrajectoryTime);
       teleoperationParameters.load();
 
       desiredRobot = new RDXDesiredRobot(robotModel);
