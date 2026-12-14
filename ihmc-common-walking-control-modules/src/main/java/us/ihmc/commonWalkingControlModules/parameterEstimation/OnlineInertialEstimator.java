@@ -34,6 +34,18 @@ public interface OnlineInertialEstimator
    default void setPriorScaleForBody(int bodyIndex, double scale) { }
 
    /**
+    * Fraction in [0, 1] of each tick's change that estimated body {@code bodyIndex} takes: 1 is the normal estimator, 0 freezes the body where it is,
+    * in between it follows proportionally slower. Acts at once, on everything that moves the estimate (measurement update and prior), and the covariance
+    * evolves as if it were 1, so that going back to 1 gives the normal gain at once.
+    *
+    * @return whether this estimator supports it.
+    */
+   default boolean setUpdateScaleForBody(int bodyIndex, double scale)
+   {
+      return false;
+   }
+
+   /**
     * Transient-test hook: moves every estimated body to a setpoint derived from its CURRENT estimate -- mass scaled by
     * {@code massScale}, CoM shifted by ({@code comShiftX}, {@code comShiftY}, {@code comShiftZ}) in the body frame, and
     * the rotational inertia about the CoM scaled by {@code massScale} -- and scales the covariance by

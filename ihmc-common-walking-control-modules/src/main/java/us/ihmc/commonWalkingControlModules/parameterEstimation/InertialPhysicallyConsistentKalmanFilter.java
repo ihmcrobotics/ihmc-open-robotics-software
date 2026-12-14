@@ -115,6 +115,10 @@ class InertialPhysicallyConsistentKalmanFilter extends ExtendedKalmanFilter impl
    private final SideDependentList<DMatrixRMaj> handContactWrenches = new SideDependentList<>();
 
    private int nBodies;
+   /** See {@link #setUpdateScaleForBody}, 1 unless an operator slows or freezes a body. */
+   private final double[] updateScales;
+   /** Theta of the slowed and frozen bodies at the start of the tick. */
+   private final DMatrixRMaj thetaBeforeUpdate;
    private final List<RigidBodyInertialParameters> inertialParameters = new ArrayList<>();
    private final List<YoMatrix> inertialParametersPiBasisWatchers = new ArrayList<>();
    private final List<YoMatrix> inertialParametersThetaBasisWatchers = new ArrayList<>();
@@ -311,6 +315,9 @@ class InertialPhysicallyConsistentKalmanFilter extends ExtendedKalmanFilter impl
          priorBodyScale = null;
          priorCovarianceDiag = new DMatrixRMaj(0, 0);
       }
+      updateScales = new double[nBodies];
+      java.util.Arrays.fill(updateScales, 1.0);
+      thetaBeforeUpdate = new DMatrixRMaj(stateSize, 1);
       priorInnovationCovariance = new DMatrixRMaj(stateSize, stateSize);
       priorInnovationCovarianceInv = new DMatrixRMaj(stateSize, stateSize);
       priorGain = new DMatrixRMaj(stateSize, stateSize);
@@ -604,6 +611,16 @@ class InertialPhysicallyConsistentKalmanFilter extends ExtendedKalmanFilter impl
    @Override
    public void preSolveHook()
    {
+      for (int b = 0; b < nBodies; b++)
+      {
+         if (updateScales[b] < 1.0)
+            MatrixMissingTools.setMatrixRows(thetaBeforeUpdate,
+                                             b * RigidBodyInertialParameters.PARAMETERS_PER_RIGID_BODY,
+                                             inertialParameters.get(b).getParameterVectorThetaBasis(),
+                                             0,
+                                             RigidBodyInertialParameters.PARAMETERS_PER_RIGID_BODY);
+      }
+
       if (payloadQVariance <= 0.0)
          return;
       int n = RigidBodyInertialParameters.PARAMETERS_PER_RIGID_BODY;
@@ -690,8 +707,46 @@ class InertialPhysicallyConsistentKalmanFilter extends ExtendedKalmanFilter impl
    {
       if (priorAvailable && tikhonovPriorEnabled.getValue() && !isParametersHeld())
          applyTikhonovPrior();
+      applyUpdateScales();
       updateWatchers();
       updateExcitationDiagnostics();
+   }
+
+   @Override
+   public boolean setUpdateScaleForBody(int bodyIndex, double scale)
+   {
+      if (bodyIndex < 0 || bodyIndex >= nBodies)
+         return false;
+      // Written so that a NaN freezes
+      updateScales[bodyIndex] = scale > 0.0 ? Math.min(scale, 1.0) : 0.0;
+      return true;
+   }
+
+   /**
+    * Takes back all (frozen) or part (slowed) of this tick's change of the estimate, after both the measurement update and the prior. Done in theta, where
+    * every value is a physically consistent body. The covariance is left as the normal update made it: it stays bounded however long a body is frozen, and
+    * on release the gain is the normal one.
+    */
+   private void applyUpdateScales()
+   {
+      if (isParametersHeld())
+         return; // nothing has moved
+      int n = RigidBodyInertialParameters.PARAMETERS_PER_RIGID_BODY;
+      for (int b = 0; b < nBodies; b++)
+      {
+         double scale = updateScales[b];
+         if (scale >= 1.0)
+            continue;
+         DMatrixRMaj theta = inertialParameters.get(b).getParameterVectorThetaBasis();
+         for (int i = 0; i < n; i++)
+         {
+            double before = thetaBeforeUpdate.get(b * n + i, 0);
+            parameterThetaBasisContainer.set(i, 0, scale > 0.0 ? before + scale * (theta.get(i, 0) - before) : before);
+         }
+         inertialParameters.get(b).setParameterVectorThetaBasis(parameterThetaBasisContainer);
+         inertialParameters.get(b).update();
+         MatrixMissingTools.setMatrixRows(state, b * n, inertialParameters.get(b).getParameterVectorPiBasis(), 0, n);
+      }
    }
 
    /** Logging only: diag(P), and the windowed information matrix of each body's theta block with its spectrum. */

@@ -79,6 +79,18 @@ public class InertialParameterManager implements SCS2YoGraphicHolder
    // load-up / other-arm-down. Pinning the idle limb to nominal removes the free variable it was being dumped into.
    // Behind an enable flag; default OFF keeps every limb ACTIVE (scales 1.0) == legacy behavior.
    public enum AdaptationState { ACTIVE, IDLE_NOMINAL, IDLE_HOLD }
+
+   /**
+    * Operator switch per arm ({@code <side>ArmEstimateMode}), independent of the grasp gate below: once a load is established, hold its estimate (FREEZE) or
+    * let it follow slowly (SLOW, at the fraction {@code armEstimateSlowScale} of the normal rate), so that model mismatch during a motion does not corrupt it.
+    * It never pulls an estimate to nominal. A tare or an estimator reset goes back to ADAPT. The RDX MPC Experiment panel uses the ordinals.
+    */
+   public enum UpdateMode { ADAPT, SLOW, FREEZE }
+   /** Requested by the operator. */
+   private final SideDependentList<YoEnum<UpdateMode>> armEstimateMode = new SideDependentList<>();
+   private final YoDouble armEstimateSlowScale;
+   /** What the filter does, null if it does not support the modes. */
+   private final YoEnum<UpdateMode>[] bodyUpdateMode;
    private final YoBoolean intentGatedAdaptation;
    /** Liveness of the grasp signal (Phase 2 heartbeat). True by default; when false, a limb that WAS grasping holds. */
    private final YoBoolean adaptationSignalAlive;
@@ -621,6 +633,19 @@ public class InertialParameterManager implements SCS2YoGraphicHolder
       bodyAdaptationState = new YoEnum[nEstimatedBodies];
       bodyAdaptationSide = new RobotSide[nEstimatedBodies];
       bodyHasGrasped = new boolean[nEstimatedBodies];
+      for (RobotSide side : RobotSide.values)
+      {
+         armEstimateMode.put(side, new YoEnum<>(side.getCamelCaseNameForStartOfExpression() + "ArmEstimateMode", registry, UpdateMode.class, false));
+         armEstimateMode.get(side).set(UpdateMode.ADAPT);
+      }
+      armEstimateSlowScale = new YoDouble("armEstimateSlowScale", registry);
+      armEstimateSlowScale.set(0.01);
+      bodyUpdateMode = new YoEnum[nEstimatedBodies];
+      for (int b = 0; b < nEstimatedBodies; b++)
+      {
+         bodyUpdateMode[b] = new YoEnum<>(covarianceHelper.getEstimatedBodyName(b) + "_updateMode", registry, UpdateMode.class, true);
+         bodyUpdateMode[b].set(UpdateMode.ADAPT);
+      }
       for (int b = 0; b < nEstimatedBodies; b++)
       {
          String bodyName = covarianceHelper.getEstimatedBodyName(b);
@@ -837,7 +862,10 @@ public class InertialParameterManager implements SCS2YoGraphicHolder
          return;
       }
 
-      boolean canResetEstimate = enableFilter.getValue() && !tareProcessInProgress.getValue() && !holdParametersAtNominal.getValue();
+      boolean anyFrozen = updateArmUpdateModes();
+
+      // Not while an arm is frozen either, it would keep the random body
+      boolean canResetEstimate = enableFilter.getValue() && !tareProcessInProgress.getValue() && !holdParametersAtNominal.getValue() && !anyFrozen;
       if (estimateResetTrigger.update(motionActive, canResetEstimate))
       {
          handOnImposedEstimate();
@@ -1049,6 +1077,13 @@ public class InertialParameterManager implements SCS2YoGraphicHolder
       // tare also re-arms it -- exactly the "IDLE_NOMINAL is the post-tare, pre-grasp state" behaviour.
       Arrays.fill(bodyHasGrasped, false);
 
+      // The estimate is back at nominal: freezing it there would leave a loaded arm without its load
+      for (RobotSide side : RobotSide.values)
+      {
+         armEstimateMode.get(side).set(UpdateMode.ADAPT);
+      }
+      updateArmUpdateModes();
+
       // Abort any in-flight process tare. Note this is safe to run during startTareProcess()'s own call to this
       // method, which re-arms these flags immediately afterwards -- but if an operator resets MID-tare, the filter
       // must not be left held forever with a half-filled bias window.
@@ -1225,6 +1260,23 @@ public class InertialParameterManager implements SCS2YoGraphicHolder
             boostedProcessCovariance.set(i, i, q + w * (target - q));
       }
       return boostedProcessCovariance;
+   }
+
+   /** Hands the requested mode of each arm to the filter, see {@link UpdateMode}. @return whether an estimated arm is frozen. */
+   private boolean updateArmUpdateModes()
+   {
+      boolean anyFrozen = false;
+      for (int b = 0; b < bodyUpdateMode.length; b++)
+      {
+         RobotSide side = bodyAdaptationSide[b];
+         UpdateMode mode = side == null ? UpdateMode.ADAPT : armEstimateMode.get(side).getEnumValue();
+         double scale = mode == UpdateMode.ADAPT ? 1.0 : mode == UpdateMode.FREEZE ? 0.0 : armEstimateSlowScale.getValue();
+         if (!filter.setUpdateScaleForBody(b, scale))
+            mode = null; // not supported by this estimator, shown as such
+         bodyUpdateMode[b].set(mode);
+         anyFrozen |= mode == UpdateMode.FREEZE;
+      }
+      return anyFrozen;
    }
 
    /**
