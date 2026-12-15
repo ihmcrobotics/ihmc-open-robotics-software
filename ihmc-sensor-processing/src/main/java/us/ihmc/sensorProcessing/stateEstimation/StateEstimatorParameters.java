@@ -231,6 +231,22 @@ public abstract class StateEstimatorParameters implements SensorProcessingConfig
 
    public abstract boolean getPelvisLinearStateUpdaterTrustImuWhenNoFeetAreInContact();
 
+   /**
+    * Longest time, in seconds, the pelvis linear state updater keeps integrating the IMU while no foot is trusted. After
+    * that it stops believing the integrated velocity and holds the pelvis linear velocity at zero until a foot is trusted
+    * again.
+    * <p>
+    * Without this limit, IMU drift during a long no-contact phase can make planted feet look like they are moving, and a
+    * foot switch that rejects contact on foot velocity will then never report contact again.
+    * </p>
+    *
+    * @return the time limit, or {@link Double#POSITIVE_INFINITY} to integrate the IMU for as long as no foot is trusted.
+    */
+   public double getPelvisLinearStateUpdaterMaxTimeWithNoTrustedFeet()
+   {
+      return Double.POSITIVE_INFINITY;
+   }
+
    public abstract boolean useGroundReactionForcesToComputeCenterOfMassVelocity();
 
    public boolean correctTrustedFeetPositions()

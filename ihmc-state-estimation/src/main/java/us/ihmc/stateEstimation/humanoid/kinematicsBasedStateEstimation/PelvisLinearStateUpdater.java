@@ -117,6 +117,9 @@ public class PelvisLinearStateUpdater implements SCS2YoGraphicHolder
    private final Map<RigidBodyBasics, ? extends ContactablePlaneBody> feetContactablePlaneBodies;
 
    private final BooleanProvider trustImuWhenNoFeetAreInContact;
+   private final DoubleProvider maxTimeWithNoTrustedFeet;
+   private final YoDouble timeWithNoTrustedFeet = new YoDouble("timeWithNoTrustedFeet", registry);
+   private final YoBoolean isImuVelocityTimedOut = new YoBoolean("isImuVelocityTimedOut", registry);
 
    private enum SlippageCompensatorMode
    {
@@ -210,6 +213,9 @@ public class PelvisLinearStateUpdater implements SCS2YoGraphicHolder
       trustImuWhenNoFeetAreInContact = new BooleanParameter("trustImuWhenNoFeetAreInContact",
                                                             registry,
                                                             stateEstimatorParameters.getPelvisLinearStateUpdaterTrustImuWhenNoFeetAreInContact());
+      maxTimeWithNoTrustedFeet = new DoubleParameter("maxTimeWithNoTrustedFeet",
+                                                     registry,
+                                                     stateEstimatorParameters.getPelvisLinearStateUpdaterMaxTimeWithNoTrustedFeet());
 
       slippageCompensatorMode.set(SlippageCompensatorMode.LOAD_THRESHOLD);
 
@@ -334,6 +340,8 @@ public class PelvisLinearStateUpdater implements SCS2YoGraphicHolder
       }
 
       rootJointVelocity.setToZero();
+      timeWithNoTrustedFeet.set(0.0);
+      isImuVelocityTimedOut.set(false);
       kinematicsBasedLinearStateCalculator.initialize(rootJointPosition);
 
       imuBasedLinearStateCalculator.initialize();
@@ -396,6 +404,8 @@ public class PelvisLinearStateUpdater implements SCS2YoGraphicHolder
       rootJoint.getJointTwist().setToZero();
       rootJoint.updateFramesRecursively();
       rootJointVelocity.setToZero();
+      timeWithNoTrustedFeet.set(0.0);
+      isImuVelocityTimedOut.set(false);
    }
 
    public void updateRootJointPositionAndLinearVelocity()
@@ -444,6 +454,12 @@ public class PelvisLinearStateUpdater implements SCS2YoGraphicHolder
             tempTwist.changeFrame(rootJointFrame);
             rootJointNewLinearVelocityEstimate.setMatchingFrame(tempTwist.getLinearPart());
             rootJointPositionEstimate.update(null, rootJointNewLinearVelocityEstimate);
+
+            timeWithNoTrustedFeet.add(estimatorDT);
+            isImuVelocityTimedOut.set(timeWithNoTrustedFeet.getValue() > maxTimeWithNoTrustedFeet.getValue());
+            if (isImuVelocityTimedOut.getValue())
+               holdLinearVelocityAtZero();
+
             kinematicsBasedLinearStateCalculator.updateNoTrustedFeet(rootJointPosition, rootJointVelocity);
          }
          else
@@ -451,6 +467,8 @@ public class PelvisLinearStateUpdater implements SCS2YoGraphicHolder
       }
       else if (numberOfEndEffectorsTrusted.getIntegerValue() > 0)
       {
+         timeWithNoTrustedFeet.set(0.0);
+         isImuVelocityTimedOut.set(false);
          updateTrustedFeetLists();
          kinematicsBasedLinearStateCalculator.estimatePelvisLinearState(listOfTrustedFeet, listOfUnTrustedFeet, rootJointPosition);
 
@@ -471,6 +489,28 @@ public class PelvisLinearStateUpdater implements SCS2YoGraphicHolder
       }
 
       updateRootJoint();
+   }
+
+   /**
+    * Drops the IMU-integrated linear velocity once no foot has been trusted for too long. The foot switches judge foot
+    * velocity in world, which includes this estimate, so a drifting estimate would otherwise keep planted feet from ever
+    * being detected as in contact. Zeroing {@link #rootJointVelocity} also restarts the IMU integration from zero on the
+    * next tick, since it starts from the root joint twist saved in {@link #updateRootJoint()}.
+    * <p>
+    * The fusing filters keep integrating the IMU on their own while no foot is trusted, and they take over again once a
+    * foot is trusted. Their velocity is zeroed and their position held at {@link #rootJointPosition} too, or the drift
+    * they accumulate would show up as a jump when contact comes back. Their bias estimates are kept.
+    * </p>
+    */
+   private void holdLinearVelocityAtZero()
+   {
+      rootJointVelocity.setToZero();
+      rootJointNewLinearVelocityEstimate.setToZero();
+      // The "position" of the velocity filter is the velocity estimate itself.
+      mainIMULinearVelocityEstimate.getPositionEstimation().setToZero();
+      rootJointPositionEstimate.getPositionEstimation().set(rootJointPosition);
+      // The "rate" of the position filter is its velocity estimate.
+      rootJointPositionEstimate.getRateEstimation().setToZero();
    }
 
    private void updateRootJoint()
