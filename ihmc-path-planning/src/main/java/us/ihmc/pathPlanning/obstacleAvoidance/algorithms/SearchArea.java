@@ -9,9 +9,9 @@ import us.ihmc.simulationConstructionSetTools.util.environments.gridEnvironments
 import java.util.HashMap;
 import java.util.HashSet;
 
-
 /**
  * Works on top of the grid to return values within the grid
+ *
  * @version 0.9
  */
 public class SearchArea
@@ -25,25 +25,28 @@ public class SearchArea
 
    HashSet<Integer> freeSpaceVals;
 
-
-
    public SearchArea(Grid grid, double resolution)
    {
       this.grid = grid;
       this.resolution = resolution;
       travellerSize = new Vector4D();
 
-      freeSpaceVals = new HashSet<>(){{add(0);}};
+      freeSpaceVals = new HashSet<>()
+      {{
+         add(0);
+      }};
    }
 
    public SearchArea(Grid grid, double resolution, Vector4D travellerSize)
    {
       this.grid = grid;
       this.resolution = resolution;
-      travellerSize.setAndScale(resolution,travellerSize);
+      travellerSize.setAndScale(resolution, travellerSize);
       this.travellerSize = travellerSize;
-      freeSpaceVals = new HashSet<>(){{add(0);}};
-
+      freeSpaceVals = new HashSet<>()
+      {{
+         add(0);
+      }};
    }
 
    public boolean isInGrid(double x, double y)
@@ -53,13 +56,13 @@ public class SearchArea
 
    public int getGridVal(double x, double y)
    {
-      return grid.getGridVal((int)(x), (int) (y));
+      return grid.getGridVal((int) (x), (int) (y));
    }
 
-   public boolean isInGridFreeSpace(int x, int y){
-      return  (isInGrid(x,y) && freeSpaceVals.contains(getGridVal(x,y)));
+   public boolean isInGridFreeSpace(int x, int y)
+   {
+      return (isInGrid(x, y) && freeSpaceVals.contains(getGridVal(x, y)));
    }
-
 
    public boolean isInGridFreeSpace(double x, double y)
    {
@@ -132,7 +135,6 @@ public class SearchArea
             int cx = gridX + dx;
             int cy = gridY + dy;
 
-
             if (!isInGrid(cx, cy) || getGridVal(cx, cy) != 0)
             {
                return false;
@@ -146,19 +148,19 @@ public class SearchArea
    public boolean isInGridFreeSpaceSafeArea(double x, double y)
    {
 
-      if (travellerSize.getY() == 0){
+      if (travellerSize.getY() == 0)
+      {
          if (travellerSize.getX() > 0)
          {
-           // return isCircleInFreeSpace(x, y);
+            // return isCircleInFreeSpace(x, y);
 
-            if(!checkAroundBlock(x,y)){
+            if (!checkAroundBlock(x, y))
+            {
                return false;
             }
          }
-
       }
-         return isInGridFreeSpace(x,y);
-
+      return isInGridFreeSpace(x, y);
    }
 
    private boolean isCircleInFreeSpace(double x, double y)
@@ -189,43 +191,34 @@ public class SearchArea
       return true;
    }
 
-
-
-
-
-
-   protected boolean checkAroundBlock(double x, double y){
-      if(travellerSize == null){
-         return !freeSpaceVals.contains(grid.getGridVal((int)x, (int) y));
+   protected boolean checkAroundBlock(double x, double y)
+   {
+      if (travellerSize == null)
+      {
+         return !freeSpaceVals.contains(grid.getGridVal((int) x, (int) y));
       }
 
-
-      for (int i = -1; i <=1; i++){
+      for (int i = -1; i <= 1; i++)
+      {
          for (int j = -1; j <= 1; j++)
          {
-            if (!isInGridFreeSpace(x + i/2, y + j/2))
+            if (!isInGridFreeSpace(x + i / 2, y + j / 2))
             {
                return false;
             }
          }
-
       }
-         return true;
-
-
+      return true;
    }
 
    public Grid getGrid()
    {
-      return  grid;
+      return grid;
    }
-
 
    //TODO
-   private void print(){
-
+   private void print()
+   {
 
    }
-
-
 }
