@@ -3,4 +3,4 @@
 # Large-capacity Float32MultiArray (1024 elements) for mask polygon data.
 
 std_msgs/MultiArrayLayout   layout        # specification of data layout
-float32[<=1024]             data          # array of data
+float32[]             data          # array of data
