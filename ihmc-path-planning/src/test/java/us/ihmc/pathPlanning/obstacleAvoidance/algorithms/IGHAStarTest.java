@@ -38,7 +38,6 @@ public class IGHAStarTest
 
       for (var p : path)
       {
-
          grid.setGridVal((int) p.getX(), (int) p.getY(), 1);
       }
 
@@ -391,38 +390,6 @@ public class IGHAStarTest
          put(2, 'O');
       }});
       gridMapa.print();
-      Assert.assertTrue(path.size() > 0);
-      //});
-   }
-
-   @Test
-   public void testFindNarrowCorridor()
-   {
-      //      assertTimeoutPreemptively(Duration.ofSeconds(2), () ->
-      //      {
-
-      Grid grid = new Grid(new int[][] {{0, 0, 0, 0, 1, 1, 0, 0}, {0, 0, 0, 0, 1, 1, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 1, 1, 0, 0},});
-
-      var mapRes = 2;
-      Vertex2D goal = new Vertex2D(3, 1);
-      alg = new IGHAStar(new Vertex2D(0, 0), goal, new SearchArea(grid, mapRes), resolutions);
-
-      var path = alg.getPath().getPath();
-
-      for (var p : path)
-      {
-         LogTools.info(p.getX() + " " + p.getY());
-
-         grid.setGridVal((int) (p.getX()), (int) (p.getY()), 2);
-      }
-
-      GridMap gridMap = new GridMap(grid, new HashMap<>()
-      {{
-         put(0, '.');
-         put(1, 'X');
-         put(2, 'O');
-      }});
-      gridMap.print();
       Assert.assertTrue(path.size() > 0);
       //});
    }

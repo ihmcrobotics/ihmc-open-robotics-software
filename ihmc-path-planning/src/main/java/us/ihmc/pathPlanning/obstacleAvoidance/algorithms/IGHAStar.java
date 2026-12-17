@@ -2,7 +2,6 @@ package us.ihmc.pathPlanning.obstacleAvoidance.algorithms;
 
 import us.ihmc.euclid.tuple2D.Vector2D;
 import us.ihmc.euclid.tuple4D.Vector4D;
-import us.ihmc.log.LogTools;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -11,9 +10,7 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.PriorityQueue;
-import java.util.Queue;
 import java.util.Set;
-import java.util.Stack;
 
 /**
  * Incremental Generalized Hybrid A*  alg
@@ -38,13 +35,19 @@ public class IGHAStar extends MultiResolutionHybridAStar
    private int level = 0;
    private int hysteresis = 0;
 
+
+   private float disToGoal = .5f;
+
+   private boolean greedy = false;
+
    private int hysteresis_threshold = 16;
 
    private boolean atLeastOneExpansion = false;
 
-   private final Set<Integer> levelsChecked = new HashSet<>();
+   private boolean addCorners = false;
 
-   public IGHAStar(Vertex2D startCell, Vertex2D goalCell, SearchArea searchArea, float[] resolutions)
+
+   public IGHAStar(Vertex2D startCell, Vertex2D goalCell, SearchArea searchArea, int[] resolutions)
    {
 
       super(startCell, goalCell, searchArea, resolutions);
@@ -153,8 +156,16 @@ public class IGHAStar extends MultiResolutionHybridAStar
 
       activeNodes.add(startNode);
 
-      if (!isInSearchArea(startCell) || !isInSearchArea(goalCell))
+      if (!isInSearchArea(startCell) )
       {
+
+
+         return null;
+      }
+
+      if (!isInSearchArea(goalCell) && generateNewGoal())
+      {
+
          return null;
       }
 
@@ -176,17 +187,19 @@ public class IGHAStar extends MultiResolutionHybridAStar
 
             var vg = Vertex2D.calcCenterOfGridCell(this.goalCell, resolutions[level]);
 
-            if (Vertex2D.calcDistance(peek.getVertex(), vg) < .5 * resolutions[level])
+            if (Vertex2D.calcDistance(peek.getVertex(), vg) < disToGoal * resolutions[level])
             {
 
                bestPath = emitPath(peek);
                bestCost = bestPath.getTotalCost();
+               if(greedy){
+                  return bestPath;
+               }
                break;
             }
 
             if (shift())
             {
-
                break;
             }
 
@@ -220,8 +233,17 @@ public class IGHAStar extends MultiResolutionHybridAStar
       return bestPath;
    }
 
+
+   //TODO implement
+   private boolean generateNewGoal()
+   {
+      return false;
+   }
+
    private Path emitPath(IGHANode u)
    {
+
+
       Path path = new Path();
 
       double resolution = resolutions[level];
@@ -250,26 +272,39 @@ public class IGHAStar extends MultiResolutionHybridAStar
       path.addToStart(waypoint);
 
       return path;
+
+
    }
 
+
+   // checks the one in front, only if this one is free then it checks the sides
+   // it is based on the general hybrid a* kinematic movement
    private List<IGHANode> getSuccessors(IGHANode u)
    {
 
       var successors = new ArrayList<IGHANode>();
-      IGHANode successor = addSuccessor(u, 1, 0);
-      if (successor != null)
+      IGHANode parent = addSuccessor(u, 1, 0);
+      if (parent != null)
       {
-         successors.add(successor);
+         successors.add(parent);
 
-         successor = addSuccessor(u, 1, 1);
+
+         var successor = addSuccessor(u, 1, 1);
          if (successor != null)
          {
+
+            if(addCorners)
+               successor.setParent(parent);
             successors.add(successor);
          }
 
          successor = addSuccessor(u, 1, -1);
          if (successor != null)
          {
+
+            if(addCorners)
+               successor.setParent(parent);
+
             successors.add(successor);
          }
       }
@@ -299,16 +334,17 @@ public class IGHAStar extends MultiResolutionHybridAStar
 
       var gridcc = Vertex2D.calcResSpaceToGridSpace(vertex, resolutions[level]);
 
-      if (!searchArea.isInGridFreeSpace(gridcc.x(), gridcc.y()))
+      if (!searchArea.isInGridFreeSpaceSafeArea(gridcc.x(), gridcc.y()))
       {
          return null;
       }
 
       var resolution = resolutions[level];
 
-      double h = Vertex2D.calcDistance(vertex, goalInResSpace);
+      double h = calcH(vertex);
 
-      double g = u.getG() + Vertex2D.calcDistance(u.getVertex(), vertex) / resolution;
+      double g= calcG(vertex,u,resolution);
+
 
       IGHANode successor = new IGHANode(u, vertex, g, h, g + h, yaw);
 
@@ -316,6 +352,15 @@ public class IGHAStar extends MultiResolutionHybridAStar
       successor.setDomLevel(level);
 
       return successor;
+   }
+
+
+   private double calcH(Vertex2D vertex){
+      return  Vertex2D.calcDistance(vertex, goalInResSpace);
+   }
+
+   private double calcG(Vertex2D vertex, IGHANode u, double resolution ){
+      return  u.getG() + Vertex2D.calcDistance(u.getVertex(), vertex) / resolution;
    }
 
    private void activate()
