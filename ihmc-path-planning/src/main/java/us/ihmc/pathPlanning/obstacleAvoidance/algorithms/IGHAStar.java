@@ -163,7 +163,7 @@ public class IGHAStar extends MultiResolutionHybridAStar
          return null;
       }
 
-      if (!isInSearchArea(goalCell) && generateNewGoal())
+      if (!isInSearchArea(goalCell) && !generateNewGoal())
       {
 
          return null;
