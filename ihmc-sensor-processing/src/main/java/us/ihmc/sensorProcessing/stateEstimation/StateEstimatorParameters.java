@@ -231,6 +231,30 @@ public abstract class StateEstimatorParameters implements SensorProcessingConfig
 
    public abstract boolean getPelvisLinearStateUpdaterTrustImuWhenNoFeetAreInContact();
 
+   /**
+    * Time, in seconds, with no trusted foot after which the pelvis linear velocity starts decaying toward zero. This keeps
+    * IMU drift from making planted feet look like they are moving, which velocity-gated foot switches would never
+    * recover from.
+    *
+    * @return the time limit, or {@link Double#POSITIVE_INFINITY} to never decay.
+    */
+   public double getPelvisLinearStateUpdaterMaxTimeWithNoTrustedFeet()
+   {
+      return Double.POSITIVE_INFINITY;
+   }
+
+   /**
+    * Time constant, in seconds, of the velocity decay that starts after
+    * {@link #getPelvisLinearStateUpdaterMaxTimeWithNoTrustedFeet()}. An accelerometer bias {@code b} then builds up at most
+    * about {@code b * timeConstant} of velocity error.
+    *
+    * @return the time constant, or 0 to zero the velocity at once.
+    */
+   public double getPelvisLinearStateUpdaterVelocityDecayTimeConstantWithNoTrustedFeet()
+   {
+      return 0.1;
+   }
+
    public abstract boolean useGroundReactionForcesToComputeCenterOfMassVelocity();
 
    public boolean correctTrustedFeetPositions()
