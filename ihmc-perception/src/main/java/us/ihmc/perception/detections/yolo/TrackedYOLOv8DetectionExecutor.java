@@ -40,6 +40,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.RejectedExecutionException;
+
+import static org.bytedeco.cuda.global.cudart.cudaDeviceSynchronize;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 
@@ -176,6 +180,44 @@ public class TrackedYOLOv8DetectionExecutor
       parameters.getModelsToRun().clear();
    }
 
+   /** Scalar snapshots of final temporal targets; no native image ownership escapes the executor. */
+   public record EvaluationTarget(int targetId, int botSortId, String objectClass, float score,
+                                  float x1, float y1, float x2, float y2)
+   {
+   }
+
+   public record EvaluationFrame(long sequenceNumber, java.time.Instant acquisitionTime, String modelName,
+                                 double processingMilliseconds, List<EvaluationTarget> targets,
+                                 List<EvaluationTarget> yoloDetections, List<EvaluationTarget> trackedDetections)
+   {
+      /** targets: final temporal targets. yoloDetections: raw YOLO output (ids -1). trackedDetections: after the depth filter and BoT-SORT (targetId -1). */
+      public EvaluationFrame
+      {
+         targets = List.copyOf(targets);
+         yoloDetections = List.copyOf(yoloDetections);
+         trackedDetections = List.copyOf(trackedDetections);
+      }
+   }
+
+   /**
+    * Offline evaluation entry point. Await this future before submitting the next frame.
+    * Use a fresh executor per sequence and do not mix this with live runNextModel submissions.
+    * Rejects invalid inputs/full queues rather than silently losing evaluation frames.
+    * Timing ends after final temporal targets are ready, before annotation/publishing/log serialization.
+    */
+   public CompletableFuture<EvaluationFrame> runForEvaluation(String modelName, RawImage colorImage, RawImage depthImage)
+   {
+      CompletableFuture<EvaluationFrame> completion = new CompletableFuture<>();
+      YOLOv8Model model = availableModels.get(modelName);
+      if (model == null || colorImage == null || depthImage == null)
+      {
+         completion.completeExceptionally(new IllegalArgumentException("Evaluation requires a known model and synchronized RGB/depth images"));
+         return completion;
+      }
+      runYOLODetection(model, colorImage, depthImage, completion);
+      return completion;
+   }
+
    public void runNextModel(RawImage colorImage, RawImage depthImage)
    {
       for (int i = 0; i < availableModels.size(); ++i)
@@ -209,8 +251,18 @@ public class TrackedYOLOv8DetectionExecutor
     */
    private void runYOLODetection(YOLOv8Model yoloModel, RawImage colorImage, RawImage depthImage)
    {
+      runYOLODetection(yoloModel, colorImage, depthImage, null);
+   }
+
+   private void runYOLODetection(YOLOv8Model yoloModel, RawImage colorImage, RawImage depthImage,
+                                 CompletableFuture<EvaluationFrame> completion)
+   {
       if (taskQueue.remainingCapacity() <= 0)
+      {
+         if (completion != null)
+            completion.completeExceptionally(new RejectedExecutionException("YOLO queue full; evaluation frame was not processed"));
          return;
+      }
 
       RawImage colorRef = colorImage.get();
       RawImage depthRef = depthImage.get();
@@ -221,15 +273,21 @@ public class TrackedYOLOv8DetectionExecutor
             colorRef.release();
          if (depthRef != null)
             depthRef.release();
+         if (completion != null)
+            completion.completeExceptionally(new IllegalStateException("Input image has been released"));
          return;
       }
 
-      taskQueue.add(() ->
+      boolean accepted = taskQueue.offer(() ->
                     {
                        RawImage bgrImage = null;
+                       EvaluationFrame evaluationFrame = null;
 
                        try
                        {
+                          if (completion != null && cudaDeviceSynchronize() != 0)
+                             throw new IllegalStateException("CUDA synchronization failed before evaluation");
+                          long processingStart = completion != null ? System.nanoTime() : 0;
                           GpuMat bgrMat = new GpuMat();
                           colorRef.getPixelFormat().convertToPixelFormat(colorRef.getGpuImageMat(), bgrMat, PixelFormat.BGR8);
                           bgrImage = colorRef.replaceImage(bgrMat, PixelFormat.BGR8);
@@ -240,6 +298,8 @@ public class TrackedYOLOv8DetectionExecutor
                           if (modelParameters == null)
                           {
                              yoloResults.destroy();
+                             if (completion != null)
+                                completion.completeExceptionally(new IllegalStateException("Missing model parameters"));
                              return;
                           }
 
@@ -247,8 +307,15 @@ public class TrackedYOLOv8DetectionExecutor
                           List<YOLOv8InstantDetection> trackableDetections = new ArrayList<>();
                           List<YOLOv8InstantDetection> newAnnotatedImageDetections = new ArrayList<>();
 
+                          List<EvaluationTarget> evaluationYOLODetections = new ArrayList<>();
                           for (YOLOv8Detection detection : yoloResults)
                           {
+                             if (completion != null)
+                                evaluationYOLODetections.add(new EvaluationTarget(-1, -1, detection.objectClass(), detection.confidence(),
+                                                                                  detection.boundingBoxX(), detection.boundingBoxY(),
+                                                                                  detection.boundingBoxX() + detection.boundingBoxWidth(),
+                                                                                  detection.boundingBoxY() + detection.boundingBoxHeight()));
+
                              RawImage objectMask = detection.mask();
 
                              int erosionKernelRadius = modelParameters.getErosionKernelRadii().getValueReadOnly(detection.objectClassID());
@@ -356,6 +423,31 @@ public class TrackedYOLOv8DetectionExecutor
 
                           List<Target2D> published = target2DTracker.update(frameW, frameH, obs);
 
+                          if (completion != null)
+                          {
+                             if (cudaDeviceSynchronize() != 0)
+                                throw new IllegalStateException("CUDA synchronization failed after evaluation");
+                             double processingMilliseconds = (System.nanoTime() - processingStart) * 1.0e-6;
+                             List<EvaluationTarget> targets = new ArrayList<>();
+                             for (Target2D target : published)
+                             {
+                                float[] box = target.latestBbox;
+                                if (box != null)
+                                   targets.add(new EvaluationTarget(target.targetId, target.lastTrackId, target.name, target.score,
+                                                                    box[0], box[1], box[2], box[3]));
+                             }
+                             List<EvaluationTarget> trackedDetections = new ArrayList<>();
+                             for (YOLOv8InstantDetection detection : trackableDetections)
+                             {
+                                BoundingBox2DReadOnly box = detection.getBoundingBox();
+                                trackedDetections.add(new EvaluationTarget(-1, detection.getTrackId(), detection.getObjectClass(), (float) detection.getConfidence(),
+                                                                           (float) box.getMinX(), (float) box.getMinY(), (float) box.getMaxX(), (float) box.getMaxY()));
+                             }
+                             evaluationFrame = new EvaluationFrame(colorRef.getSequenceNumber(), colorRef.getAcquisitionTime(),
+                                                                   yoloModel.getName(), processingMilliseconds, targets,
+                                                                   evaluationYOLODetections, trackedDetections);
+                          }
+
                           List<AnnotatedTarget2D> newAnnotatedTargets = new ArrayList<>(published.size());
                           for (Target2D t : published)
                           {
@@ -401,6 +493,8 @@ public class TrackedYOLOv8DetectionExecutor
                        }
                        catch (Throwable t)
                        {
+                          if (completion != null)
+                             completion.completeExceptionally(t);
                           LogTools.error("YOLO task crashed", t);
                        }
                        finally
@@ -410,8 +504,22 @@ public class TrackedYOLOv8DetectionExecutor
 
                           colorRef.release();
                           depthRef.release();
+                          if (completion != null && !completion.isDone())
+                          {
+                             if (evaluationFrame == null)
+                                completion.completeExceptionally(new IllegalStateException("No evaluation result produced"));
+                             else
+                                completion.complete(evaluationFrame);
+                          }
                        }
                     });
+      if (!accepted)
+      {
+         colorRef.release();
+         depthRef.release();
+         if (completion != null)
+            completion.completeExceptionally(new RejectedExecutionException("YOLO queue filled during submission"));
+      }
    }
 
    private void executeTasks()
@@ -489,6 +597,17 @@ public class TrackedYOLOv8DetectionExecutor
       {
          colorImage.release();
       }
+   }
+
+   /** Applies the synced per-model parameters now, so an offline evaluation does not race the 10 Hz updater. */
+   public void applyModelParametersNow()
+   {
+      parameters.getModelParameters().forEach((modelName, modelParameters) ->
+                                              {
+                                                 YOLOv8Model model = availableModels.get(modelName);
+                                                 if (model != null)
+                                                    modelParameters.applyToModel(model);
+                                              });
    }
 
    private void update()
