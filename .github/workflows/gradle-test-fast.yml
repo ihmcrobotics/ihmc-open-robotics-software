@@ -19,10 +19,6 @@ jobs:
     with:
       subproject: 'zulu'
       test-category: 'fast'
-      requires-self-hosted: true
-      cpus: 8
-      refresh-dependencies: false
-      max-parallel-forks: 2
   zulu-controller-api:
     uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@main
     secrets:
@@ -30,10 +26,6 @@ jobs:
     with:
       subproject: 'zulu'
       test-category: 'controller-api'
-      requires-self-hosted: true
-      cpus: 8
-      refresh-dependencies: false
-      max-parallel-forks: 2
   zulu-controller-api-2:
     uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@main
     secrets:
@@ -41,10 +33,6 @@ jobs:
     with:
       subproject: 'zulu'
       test-category: 'controller-api-2'
-      requires-self-hosted: true
-      cpus: 8
-      refresh-dependencies: false
-      max-parallel-forks: 2
   zulu-humanoid-behaviors:
     uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@main
     secrets:
@@ -52,10 +40,6 @@ jobs:
     with:
       subproject: 'zulu'
       test-category: 'humanoid-behaviors'
-      requires-self-hosted: true
-      cpus: 8
-      refresh-dependencies: false
-      max-parallel-forks: 2
   zulu-humanoid-flat-ground:
     uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@main
     secrets:
@@ -63,10 +47,6 @@ jobs:
     with:
       subproject: 'zulu'
       test-category: 'humanoid-flat-ground'
-      requires-self-hosted: true
-      cpus: 8
-      refresh-dependencies: false
-      max-parallel-forks: 2
   zulu-humanoid-obstacle:
     uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@main
     secrets:
@@ -74,10 +54,6 @@ jobs:
     with:
       subproject: 'zulu'
       test-category: 'humanoid-obstacle'
-      requires-self-hosted: true
-      cpus: 8
-      refresh-dependencies: false
-      max-parallel-forks: 2
   zulu-humanoid-obstacle-2:
     uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@main
     secrets:
@@ -86,9 +62,6 @@ jobs:
       subproject: 'zulu'
       test-category: 'humanoid-obstacle-2'
       requires-self-hosted: true
-      cpus: 8
-      refresh-dependencies: false
-      max-parallel-forks: 2
   zulu-humanoid-push-recovery:
     uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@main
     secrets:
@@ -96,10 +69,6 @@ jobs:
     with:
       subproject: 'zulu'
       test-category: 'humanoid-push-recovery'
-      requires-self-hosted: true
-      cpus: 8
-      refresh-dependencies: false
-      max-parallel-forks: 2
   zulu-humanoid-rough-terrain:
     uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@main
     secrets:
@@ -107,10 +76,6 @@ jobs:
     with:
       subproject: 'zulu'
       test-category: 'humanoid-rough-terrain'
-      requires-self-hosted: true
-      cpus: 8
-      refresh-dependencies: false
-      max-parallel-forks: 2
   zulu-humanoid-toolbox:
     uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@main
     secrets:
@@ -118,10 +83,6 @@ jobs:
     with:
       subproject: 'zulu'
       test-category: 'humanoid-toolbox'
-      requires-self-hosted: true
-      cpus: 8
-      refresh-dependencies: false
-      max-parallel-forks: 2
   example-simulations:
     uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@main
     secrets:
@@ -129,9 +90,6 @@ jobs:
     with:
       subproject: 'example-simulations'
       test-category: 'fast'
-      requires-self-hosted: true
-      cpus: 4
-      refresh-dependencies: false
   ihmc-avatar-interfaces:
     uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@main
     secrets:
@@ -139,9 +97,6 @@ jobs:
     with:
       subproject: 'ihmc-avatar-interfaces'
       test-category: 'fast'
-      requires-self-hosted: true
-      cpus: 4
-      refresh-dependencies: false
   ihmc-common-walking-control-modules:
     uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@main
     secrets:
@@ -149,9 +104,6 @@ jobs:
     with:
       subproject: 'ihmc-common-walking-control-modules'
       test-category: 'fast'
-      requires-self-hosted: true
-      cpus: 4
-      refresh-dependencies: false
   ihmc-communication:
     uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@main
     secrets:
@@ -159,9 +111,6 @@ jobs:
     with:
       subproject: 'ihmc-communication'
       test-category: 'fast'
-      requires-self-hosted: true
-      cpus: 4
-      refresh-dependencies: false
   ihmc-footstep-planning:
     uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@main
     secrets:
@@ -170,8 +119,6 @@ jobs:
       subproject: 'ihmc-footstep-planning'
       test-category: 'fast'
       requires-self-hosted: true
-      cpus: 4
-      refresh-dependencies: false
   ihmc-graphics:
     uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@main
     secrets:
@@ -179,9 +126,6 @@ jobs:
     with:
       subproject: 'ihmc-graphics'
       test-category: 'fast'
-      requires-self-hosted: true
-      cpus: 4
-      refresh-dependencies: false
   ihmc-high-level-behaviors:
     uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@main
     secrets:
@@ -189,9 +133,6 @@ jobs:
     with:
       subproject: 'ihmc-high-level-behaviors'
       test-category: 'fast'
-      requires-self-hosted: true
-      cpus: 4
-      refresh-dependencies: false
   ihmc-interfaces-jros2:
     uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@main
     secrets:
@@ -199,9 +140,6 @@ jobs:
     with:
       subproject: 'ihmc-interfaces-jros2'
       test-category: 'fast'
-      requires-self-hosted: true
-      cpus: 4
-      refresh-dependencies: false
   ihmc-java-toolkit:
     uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@main
     secrets:
@@ -209,9 +147,6 @@ jobs:
     with:
       subproject: 'ihmc-java-toolkit'
       test-category: 'fast'
-      requires-self-hosted: true
-      cpus: 4
-      refresh-dependencies: false
   ihmc-manipulation-planning:
     uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@main
     secrets:
@@ -219,9 +154,6 @@ jobs:
     with:
       subproject: 'ihmc-manipulation-planning'
       test-category: 'fast'
-      requires-self-hosted: true
-      cpus: 4
-      refresh-dependencies: false
   ihmc-model-file-loader:
     uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@main
     secrets:
@@ -229,9 +161,6 @@ jobs:
     with:
       subproject: 'ihmc-model-file-loader'
       test-category: 'fast'
-      requires-self-hosted: true
-      cpus: 4
-      refresh-dependencies: false
   ihmc-parameter-estimation:
     uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@main
     secrets:
@@ -239,9 +168,6 @@ jobs:
     with:
       subproject: 'ihmc-parameter-estimation'
       test-category: 'fast'
-      requires-self-hosted: true
-      cpus: 4
-      refresh-dependencies: false
   ihmc-parameter-optimization:
     uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@main
     secrets:
@@ -249,9 +175,6 @@ jobs:
     with:
       subproject: 'ihmc-parameter-optimization'
       test-category: 'fast'
-      requires-self-hosted: true
-      cpus: 4
-      refresh-dependencies: false
   ihmc-path-planning:
     uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@main
     secrets:
@@ -259,9 +182,6 @@ jobs:
     with:
       subproject: 'ihmc-path-planning'
       test-category: 'fast'
-      requires-self-hosted: true
-      cpus: 4
-      refresh-dependencies: false
   ihmc-perception:
     uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@main
     secrets:
@@ -270,8 +190,6 @@ jobs:
       subproject: 'ihmc-perception'
       test-category: 'fast'
       requires-self-hosted: true
-      cpus: 4
-      refresh-dependencies: false
   ihmc-robot-models:
     uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@main
     secrets:
@@ -279,9 +197,6 @@ jobs:
     with:
       subproject: 'ihmc-robot-models'
       test-category: 'fast'
-      requires-self-hosted: true
-      cpus: 4
-      refresh-dependencies: false
   ihmc-robotics-toolkit:
     uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@main
     secrets:
@@ -289,9 +204,6 @@ jobs:
     with:
       subproject: 'ihmc-robotics-toolkit'
       test-category: 'fast'
-      requires-self-hosted: true
-      cpus: 4
-      refresh-dependencies: false
   ihmc-sensor-processing:
     uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@main
     secrets:
@@ -299,9 +211,6 @@ jobs:
     with:
       subproject: 'ihmc-sensor-processing'
       test-category: 'fast'
-      requires-self-hosted: true
-      cpus: 4
-      refresh-dependencies: false
   ihmc-simulation-toolkit:
     uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@main
     secrets:
@@ -309,9 +218,6 @@ jobs:
     with:
       subproject: 'ihmc-simulation-toolkit'
       test-category: 'fast'
-      requires-self-hosted: true
-      cpus: 4
-      refresh-dependencies: false
   ihmc-state-estimation:
     uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@main
     secrets:
@@ -319,9 +225,6 @@ jobs:
     with:
       subproject: 'ihmc-state-estimation'
       test-category: 'fast'
-      requires-self-hosted: true
-      cpus: 4
-      refresh-dependencies: false
   ihmc-system-identification:
     uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@main
     secrets:
@@ -329,9 +232,6 @@ jobs:
     with:
       subproject: 'ihmc-system-identification'
       test-category: 'fast'
-      requires-self-hosted: true
-      cpus: 4
-      refresh-dependencies: false
   ihmc-whole-body-controller:
     uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@main
     secrets:
@@ -339,9 +239,6 @@ jobs:
     with:
       subproject: 'ihmc-whole-body-controller'
       test-category: 'fast'
-      requires-self-hosted: true
-      cpus: 4
-      refresh-dependencies: false
   simulation-construction-set-tools:
     uses: ihmcrobotics/ihmc-actions/.github/workflows/gradle-test.yml@main
     secrets:
@@ -349,6 +246,3 @@ jobs:
     with:
       subproject: 'simulation-construction-set-tools'
       test-category: 'fast'
-      requires-self-hosted: true
-      cpus: 4
-      refresh-dependencies: false
