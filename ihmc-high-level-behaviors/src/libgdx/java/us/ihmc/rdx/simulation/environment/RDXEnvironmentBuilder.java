@@ -354,29 +354,35 @@ public class RDXEnvironmentBuilder extends RDXPanel
       JSONFileTools.saveToClasspath("ihmc-open-robotics-software",
                                     "ihmc-high-level-behaviors/src/libgdx/resources",
                                     "environments/" + fileName,
-      rootNode ->
-      {
-         rootNode.put("ambientLight", ambientLightAmount.get());
-         ArrayNode objectsArrayNode = rootNode.putArray("objects");
-         for (RDXEnvironmentObject object : allObjects)
-         {
-            ObjectNode objectNode = objectsArrayNode.addObject();
-            objectNode.put("type", object.getClass().getSimpleName());
-            tempTransform.set(object.getObjectTransform());
-            tempTranslation.set(tempTransform.getTranslation());
-            tempOrientation.set(tempTransform.getRotation());
-            objectNode.put("x", tempTranslation.getX());
-            objectNode.put("y", tempTranslation.getY());
-            objectNode.put("z", tempTranslation.getZ());
-            objectNode.put("qx", tempOrientation.getX());
-            objectNode.put("qy", tempOrientation.getY());
-            objectNode.put("qz", tempOrientation.getZ());
-            objectNode.put("qs", tempOrientation.getS());
-            if (object instanceof RDXProceduralTerrainObject terrainObject)
-               terrainObject.saveParameters(objectNode);
-         }
-      });
+                                    this::writeEnvironment);
       reindexScripts();
+   }
+
+   /**
+    * Writes the objects and the light, as an environment file has them, for keeping the environment elsewhere, such as
+    * with a UI layout.
+    */
+   public void writeEnvironment(ObjectNode rootNode)
+   {
+      rootNode.put("ambientLight", ambientLightAmount.get());
+      ArrayNode objectsArrayNode = rootNode.putArray("objects");
+      for (RDXEnvironmentObject object : allObjects)
+      {
+         ObjectNode objectNode = objectsArrayNode.addObject();
+         objectNode.put("type", object.getClass().getSimpleName());
+         tempTransform.set(object.getObjectTransform());
+         tempTranslation.set(tempTransform.getTranslation());
+         tempOrientation.set(tempTransform.getRotation());
+         objectNode.put("x", tempTranslation.getX());
+         objectNode.put("y", tempTranslation.getY());
+         objectNode.put("z", tempTranslation.getZ());
+         objectNode.put("qx", tempOrientation.getX());
+         objectNode.put("qy", tempOrientation.getY());
+         objectNode.put("qz", tempOrientation.getZ());
+         objectNode.put("qs", tempOrientation.getS());
+         if (object instanceof RDXProceduralTerrainObject terrainObject)
+            terrainObject.saveParameters(objectNode);
+      }
    }
 
    /** {@code ~/.ihmc/isaacSimExports}, one folder per environment. */
@@ -594,12 +600,24 @@ public class RDXEnvironmentBuilder extends RDXPanel
 
    private void loadEnvironmentInternal(String environmentFileName)
    {
+      JSONFileTools.load(new WorkspaceResourceFile(environmentFilesDirectory, environmentFileName),
+                         node -> readEnvironment(node, environmentFileName));
+   }
+
+   /**
+    * Replaces the environment with one {@link #writeEnvironment} wrote.
+    *
+    * @param environmentFileName the environment file to show as loaded, or null for none
+    */
+   public void readEnvironment(JsonNode node, String environmentFileName)
+   {
+      // Marked loaded so the first frame does not load the file over this; the file list still needs indexing
+      if (!loadedFilesOnce)
+         reindexScripts();
       loadedFilesOnce = true;
       selectedEnvironmentFile = environmentFileName;
       removeAllObjects();
 
-      JSONFileTools.load(new WorkspaceResourceFile(environmentFilesDirectory, selectedEnvironmentFile),
-      node ->
       {
          JsonNode ambientLightNode = node.get("ambientLight");
          if (ambientLightNode != null)
@@ -633,7 +651,7 @@ public class RDXEnvironmentBuilder extends RDXPanel
                LogTools.warn("Skipping loading object: {}", objectTypeName);
             }
          });
-      });
+      }
       updateProceduralGround();
    }
 
@@ -651,6 +669,12 @@ public class RDXEnvironmentBuilder extends RDXPanel
          if (object instanceof RDXProceduralGroundObject groundObject)
             groundObject.updateHoles(proceduralTerrainObjects);
       }
+   }
+
+   /** The environment file last loaded, or null. */
+   public String getLoadedEnvironmentFile()
+   {
+      return selectedEnvironmentFile;
    }
 
    public void removeAllObjects()

@@ -15,7 +15,9 @@ import java.nio.file.FileVisitResult;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
+import java.util.SortedSet;
 import java.util.TreeSet;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -38,7 +40,9 @@ public class RDXImGuiLayoutManager
    private final ImString versionControlLayoutNameToSave = new ImString(100);
    private final TreeSet<String> userHomeLayouts = new TreeSet<>(Comparator.comparing(String::toString));
    private final TreeSet<String> versionControlLayouts = new TreeSet<>(Comparator.comparing(String::toString));
-   private String currentLayoutName = "Main";
+   /** The layout kept at the top of the configuration directory rather than in a {@code <Name>Layout} folder. */
+   private String mainLayoutName = "Main";
+   private String currentLayoutName = mainLayoutName;
    private ImGuiConfigurationLocation currentConfigurationLocation;
 
    public RDXImGuiLayoutManager(Class<?> classForLoading, String configurationExtraPath, HybridResourceDirectory configurationBaseDirectory)
@@ -82,9 +86,9 @@ public class RDXImGuiLayoutManager
       if (firstIndex)
       {
          firstIndex = false;
-         if (versionControlLayouts.contains("Main"))
+         if (versionControlLayouts.contains(mainLayoutName))
             currentConfigurationLocation = ImGuiConfigurationLocation.VERSION_CONTROL;
-         if (userHomeLayouts.contains("Main")) // This being second makes user home the default if it exists
+         if (userHomeLayouts.contains(mainLayoutName)) // This being second makes user home the default if it exists
             currentConfigurationLocation = ImGuiConfigurationLocation.USER_HOME;
       }
    }
@@ -93,7 +97,7 @@ public class RDXImGuiLayoutManager
    {
       layouts.clear();
       if (addMainEvenIfItsNotThere)
-         layouts.add("Main");
+         layouts.add(mainLayoutName);
       TreeSet<String> fileNames = new TreeSet<>();
       TreeSet<String> directoryNames = new TreeSet<>();
       if (resourceMode == HybridResourceMode.WORKSPACE)
@@ -131,7 +135,7 @@ public class RDXImGuiLayoutManager
       {
          if (fileName.equals(RDXImGuiWindowAndDockSystem.IMGUI_SETTINGS_INI_FILE_NAME))
          {
-            layouts.add("Main");
+            layouts.add(mainLayoutName);
          }
       }
       for (String directoryName : directoryNames)
@@ -223,7 +227,7 @@ public class RDXImGuiLayoutManager
    {
       layoutDirectory = new HybridResourceDirectory(dotIHMCDirectory, classForLoading, "/");
       layoutDirectory = layoutDirectory.resolve(configurationExtraPath);
-      if (!currentLayoutName.equals("Main"))
+      if (!currentLayoutName.equals(mainLayoutName))
          layoutDirectory = layoutDirectory.resolve(currentLayoutName + "Layout");
       for (Consumer<HybridResourceDirectory> layoutDirectoryUpdatedListener : layoutDirectoryUpdatedListeners)
       {
@@ -261,6 +265,40 @@ public class RDXImGuiLayoutManager
    {
       applyLayoutDirectory();
       loadConfiguration(currentConfigurationLocation);
+   }
+
+   /**
+    * Names the layout kept at the top of the configuration directory, "Main" unless set. It is still the one a UI starts
+    * with. Call before the first frame.
+    */
+   public void setMainLayoutName(String mainLayoutName)
+   {
+      if (currentLayoutName.equals(this.mainLayoutName))
+         currentLayoutName = mainLayoutName;
+      this.mainLayoutName = mainLayoutName;
+      indexLayouts();
+   }
+
+   /**
+    * Picks the layout to start with, in place of the main one. Call before the first frame; afterwards the Layout menu switches
+    * layouts. A layout that does not exist starts with nothing loaded.
+    */
+   public void setLayout(String layoutName, ImGuiConfigurationLocation configurationLocation)
+   {
+      currentLayoutName = layoutName;
+      currentConfigurationLocation = configurationLocation;
+      applyLayoutDirectory();
+   }
+
+   /** The layouts found in that location, sorted, as the Layout menu lists them. */
+   public SortedSet<String> getLayouts(ImGuiConfigurationLocation configurationLocation)
+   {
+      return Collections.unmodifiableSortedSet(configurationLocation.isUserHome() ? userHomeLayouts : versionControlLayouts);
+   }
+
+   public String getCurrentLayoutName()
+   {
+      return currentLayoutName;
    }
 
    public ImGuiConfigurationLocation getCurrentConfigurationLocation()

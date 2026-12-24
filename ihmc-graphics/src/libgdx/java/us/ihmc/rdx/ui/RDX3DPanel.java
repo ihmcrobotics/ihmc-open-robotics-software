@@ -407,7 +407,7 @@ public class RDX3DPanel extends RDXPanel
    public void removeImGuiOverlayAddition(Object ownerKey)
    {
       Runnable item = imGuiOverlayAdditionOwnerKeyMap.remove(ownerKey);
-      imGuiOverlayAdditionOwnerKeyMap.remove(item);
+      imGuiOverlayAdditions.remove(item);
    }
 
    public RDX3DScene getScene()

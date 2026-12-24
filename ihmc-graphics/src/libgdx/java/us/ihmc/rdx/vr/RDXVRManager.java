@@ -31,7 +31,7 @@ public class RDXVRManager
    private final RDXVRContext context = new RDXVRContext();
    private boolean contextInitialized = false;
    private boolean failedInitialization = false;
-   private boolean headsetlessTestMode = false;
+   private volatile boolean headsetlessTestMode = false;
    private boolean skipHeadset = false;
    private final ImBoolean showScenePoseGizmo = new ImBoolean(false);
    private RDXPose3DGizmo scenePoseGizmo;
@@ -318,5 +318,46 @@ public class RDXVRManager
    public void setHeadsetlessTestMode(boolean enable)
    {
       headsetlessTestMode = enable;
+   }
+
+   public boolean isHeadsetlessTestMode()
+   {
+      return headsetlessTestMode;
+   }
+
+   /**
+    * Switches between a real headset and the headsetless test mode while running. Connecting a headset falls back to the
+    * headsetless test mode when none is ready after a few seconds.
+    */
+   public void useHeadset(boolean useHeadset)
+   {
+      if (!useHeadset)
+      {
+         vrEnabled.set(false);
+         headsetlessTestMode = true;
+         RDXBaseUI.pushNotification("Running VR without a headset");
+         return;
+      }
+
+      headsetlessTestMode = false;
+      failedInitialization = false;
+      vrEnabled.set(true);
+      RDXBaseUI.pushNotification("Connecting the VR headset...");
+      ThreadTools.startAThread(() ->
+      {
+         ThreadTools.sleep(5000);
+         if (headsetlessTestMode)
+            return;
+         if (isVRReady())
+         {
+            RDXBaseUI.pushNotification("VR headset connected");
+         }
+         else
+         {
+            RDXBaseUI.pushNotification("No VR headset: running without one. Start SteamVR and turn on the controllers first.");
+            vrEnabled.set(false);
+            headsetlessTestMode = true;
+         }
+      }, getClass().getName() + "HeadsetMonitor");
    }
 }
