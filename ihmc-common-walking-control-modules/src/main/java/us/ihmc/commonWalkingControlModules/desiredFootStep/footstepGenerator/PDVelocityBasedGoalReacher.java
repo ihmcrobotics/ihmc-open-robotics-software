@@ -34,6 +34,7 @@ import us.ihmc.yoVariables.registry.YoRegistry;
 import us.ihmc.yoVariables.variable.YoBoolean;
 import us.ihmc.yoVariables.variable.YoDouble;
 import us.ihmc.yoVariables.variable.YoEnum;
+import us.ihmc.yoVariables.variable.YoInteger;
 
 /**
  * Class uses a clamped PD controller that aligns headings to reach a goal.
@@ -44,6 +45,8 @@ public class PDVelocityBasedGoalReacher implements Updatable, SCS2YoGraphicHolde
    private static final double GOAL_POSITION_Z_OFFSET_FOR_VISUALIZATION = 0.1;
 
    // TODO extract these in to a parameter file.
+   private static final double DEFAULT_STEP_DURATION = 0.6;
+   private static final int DEFAULT_STEPS_TO_STOP = 2;
    private static final double DEFAULT_MAX_RADIAL_ACCELERATION = 1.0;
    private static final double DEFAULT_MAX_HEADING_RATE = Math.PI / 2.0;
 
@@ -53,13 +56,6 @@ public class PDVelocityBasedGoalReacher implements Updatable, SCS2YoGraphicHolde
    private static final double DEFAULT_MAX_TURNING_SPEED = 0.5;
    private static final double DEFAULT_MIN_SPEED = 0.1;
    private static final double DEFAULT_MIN_TURNING_SPEED = 0.15;
-   /**
-    * Below this translation scale a yaw command is treated as a pivot. The walking policy falls on
-    * {@code walk=true} with little forward speed, so those commands become a walking arc.
-    */
-   private static final double DEFAULT_MIN_TRANSLATION_SCALE_WHILE_TURNING = 0.70;
-   /** Body-frame forward speed used for a walking turn. */
-   private static final double DEFAULT_MIN_FORWARD_SPEED_WHILE_TURNING = 0.25;
    /**
     * Tightest curve commanded while turning. At {@link #DEFAULT_MIN_FORWARD_SPEED_WHILE_TURNING} this
     * caps yaw at about 0.21 rad/s, what the walking policy can track without locking the knees.
@@ -130,6 +126,8 @@ public class PDVelocityBasedGoalReacher implements Updatable, SCS2YoGraphicHolde
 
    // control parameters
    private double lastTickTime = Double.NaN;
+   private final YoDouble stepDuration = new YoDouble("stepDuration", registry);
+   private final YoInteger stepsToStop = new YoInteger("stepsToStop", registry);
    private final YoDouble maxRadialAcceleration = new YoDouble("maxRadialAcceleration", registry);
    private final YoDouble maxHeadingRate = new YoDouble("maxHeadingRate", registry);
    private double computedDt;
@@ -152,8 +150,6 @@ public class PDVelocityBasedGoalReacher implements Updatable, SCS2YoGraphicHolde
    private final YoDouble goalMaxTurningSpeed = new YoDouble("goalMaxTurningSpeed", registry);
    private final YoDouble minSpeed = new YoDouble("minSpeed", registry);
    private final YoDouble minTurningSpeed = new YoDouble("minTurningSpeed", registry);
-   private final YoDouble minTranslationScaleWhileTurning = new YoDouble("minTranslationScaleWhileTurning", registry);
-   private final YoDouble minForwardSpeedWhileTurning = new YoDouble("minForwardSpeedWhileTurning", registry);
    private final YoDouble minTurnRadiusWhileWalking = new YoDouble("minTurnRadiusWhileWalking", registry);
 
    private final YoDouble kAngle = new YoDouble("kAngle", registry);
@@ -230,6 +226,8 @@ public class PDVelocityBasedGoalReacher implements Updatable, SCS2YoGraphicHolde
       normalizedRadialSpeed = new YoDouble("normalizedRadialSpeed", registry);
       rateLimitedNormalizedRadialSpeed = new YoDouble("rateLimitedNormalizedRadialSpeed", registry);
 
+      stepDuration.set(DEFAULT_STEP_DURATION);
+      stepsToStop.set(DEFAULT_STEPS_TO_STOP);
       maxRadialAcceleration.set(DEFAULT_MAX_RADIAL_ACCELERATION);
       maxHeadingRate.set(DEFAULT_MAX_HEADING_RATE);
 
@@ -241,8 +239,6 @@ public class PDVelocityBasedGoalReacher implements Updatable, SCS2YoGraphicHolde
       goalMaxTurningSpeed.set(DEFAULT_MAX_TURNING_SPEED);
       minSpeed.set(DEFAULT_MIN_SPEED);
       minTurningSpeed.set(DEFAULT_MIN_TURNING_SPEED);
-      minTranslationScaleWhileTurning.set(DEFAULT_MIN_TRANSLATION_SCALE_WHILE_TURNING);
-      minForwardSpeedWhileTurning.set(DEFAULT_MIN_FORWARD_SPEED_WHILE_TURNING);
       minTurnRadiusWhileWalking.set(DEFAULT_MIN_TURN_RADIUS_WHILE_WALKING);
 
       kAngle.set(DEFAULT_K_ANGLE);
@@ -695,7 +691,7 @@ public class PDVelocityBasedGoalReacher implements Updatable, SCS2YoGraphicHolde
       rateLimitedAngleToHeading.set(headingError);
       // Keep turning until inside the orientation proximity, even when that is tighter than the deadband.
       double deadband = Math.min(angleDeadband.getValue(), 0.5 * angleToGoalThresholdToStop.getValue());
-      double turningVelocity = clampTurningVelocity(kAngle.getValue() * DeadbandTools.applyDeadband(deadband, headingError));
+      double turningVelocity = clampTurningVelocity(kAngle.getValue() * DeadbandTools.applyDeadband(deadband, headingError), 0.0);
 
       normalizedRadialSpeed.set(0.0);
       rateLimitedNormalizedRadialSpeed.set(0.0);
@@ -721,10 +717,11 @@ public class PDVelocityBasedGoalReacher implements Updatable, SCS2YoGraphicHolde
       currentPose.getOrientation().transform(desiredLinearVelocity);
    }
 
-   private double clampTurningVelocity(double turningVelocity)
+   private double clampTurningVelocity(double turningVelocity, double desiredSpeed)
    {
+      double minSpeed = desiredSpeed >= this.minSpeed.getValue() ? 0.0 : minTurningSpeed.getDoubleValue();
       turningVelocity = MathTools.clamp(turningVelocity, goalMaxTurningSpeed.getDoubleValue());
-      if (Math.abs(turningVelocity) > 0.0 && Math.abs(turningVelocity) < minTurningSpeed.getValue())
+      if (Math.abs(turningVelocity) > 0.0 && Math.abs(turningVelocity) < minSpeed)
          turningVelocity = Math.signum(turningVelocity) * minTurningSpeed.getValue();
       return turningVelocity;
    }
@@ -740,7 +737,8 @@ public class PDVelocityBasedGoalReacher implements Updatable, SCS2YoGraphicHolde
       angleChangeFromPrevious = MathTools.clamp(angleChangeFromPrevious, maxHeadingRate.getValue() * computedDt);
       rateLimitedAngleToHeading.set(AngleTools.trimAngleMinusPiToPi(rateLimitedAngleToHeading.getDoubleValue() + angleChangeFromPrevious));
 
-      double distanceForMaxSpeed = 0.5 * MathTools.square(goalMaxForwardSpeed.getDoubleValue()) / maxRadialAcceleration.getDoubleValue();
+      double maxRadialAcceleration = Math.min(goalMaxForwardSpeed.getDoubleValue() / (stepsToStop.getIntegerValue() * stepDuration.getValue()), this.maxRadialAcceleration.getDoubleValue());
+      double distanceForMaxSpeed = 0.5 * MathTools.square(goalMaxForwardSpeed.getDoubleValue()) / maxRadialAcceleration;
       // Acceleration limited controller on distance.
       if (distanceToGoal >= distanceForMaxSpeed)
       {
@@ -748,11 +746,11 @@ public class PDVelocityBasedGoalReacher implements Updatable, SCS2YoGraphicHolde
       }
       else
       {
-         double speedForDeccel = Math.sqrt(2.0 * maxRadialAcceleration.getDoubleValue() * distanceToGoal);
+         double speedForDeccel = Math.sqrt(2.0 * maxRadialAcceleration * distanceToGoal);
          normalizedRadialSpeed.set(Math.max(speedForDeccel / goalMaxForwardSpeed.getDoubleValue(), waypointThroughputSpeedScalar.getDoubleValue()));
       }
       // Acceleration-limit the ramp-up so speed increases gradually
-      double maxAllowedSpeed = rateLimitedNormalizedRadialSpeed.getDoubleValue() + computedDt * maxRadialAcceleration.getValue();
+      double maxAllowedSpeed = rateLimitedNormalizedRadialSpeed.getDoubleValue() + computedDt * maxRadialAcceleration;
       rateLimitedNormalizedRadialSpeed.set(MathTools.clamp(normalizedRadialSpeed.getValue(), 0.0, maxAllowedSpeed));
 
       // Walk toward the goal, or for turn-walk-turn toward a point ahead on the start-to-goal line.
@@ -769,15 +767,6 @@ public class PDVelocityBasedGoalReacher implements Updatable, SCS2YoGraphicHolde
       double speedLimit = 1.0 / Math.sqrt(MathTools.square(cosine / xSpeedLimit) + MathTools.square(sine / (goalSpeedScale * maxLateralSpeed.getValue())));
       desiredVelocity.set(speed * speedLimit * cosine, speed * speedLimit * sine);
 
-      // P-controller on heading. The walking policy tracks a gentle walking arc but locks the knees on a hard yaw with
-      // little forward speed, so cap yaw to v / radius, or to a slow turn when not walking forward. Large heading
-      // changes are made by the turn in place phases instead.
-      double turningVelocity = clampTurningVelocity(kAngle.getValue() * DeadbandTools.applyDeadband(angleDeadband.getDoubleValue(),
-                                                                                                      rateLimitedAngleToHeading.getDoubleValue()));
-      double radius = Math.max(minTurnRadiusWhileWalking.getValue(), 1.0e-3);
-      double maxTurn = Math.max(Math.max(0.0, desiredVelocity.getX()) / radius, maxTurningSpeedWhileWalkingSlowly.getValue());
-      desiredAngularVelocity.set(0.0, 0.0, MathTools.clamp(turningVelocity, maxTurn));
-
       double desiredSpeed = desiredVelocity.norm();
       if (desiredSpeed < minSpeed.getValue() && desiredSpeed > 1e-3)
       {
@@ -785,6 +774,18 @@ public class PDVelocityBasedGoalReacher implements Updatable, SCS2YoGraphicHolde
          desiredSpeed = minSpeed.getDoubleValue();
       }
       this.desiredSpeed.set(desiredSpeed);
+
+      // P-controller on heading. The walking policy tracks a gentle walking arc but locks the knees on a hard yaw with
+      // little forward speed, so cap yaw to v / radius, or to a slow turn when not walking forward. Large heading
+      // changes are made by the turn in place phases instead.
+      double turningVelocity = clampTurningVelocity(kAngle.getValue() * DeadbandTools.applyDeadband(angleDeadband.getDoubleValue(),
+                                                                                                      rateLimitedAngleToHeading.getDoubleValue()),
+                                                    desiredSpeed);
+      double radius = Math.max(minTurnRadiusWhileWalking.getValue(), 1.0e-3);
+      double maxTurn = Math.max(Math.max(0.0, desiredVelocity.getX()) / radius, maxTurningSpeedWhileWalkingSlowly.getValue());
+      desiredAngularVelocity.set(0.0, 0.0, MathTools.clamp(turningVelocity, maxTurn));
+
+
 
       desiredLinearVelocity.set(desiredVelocity);
       currentPose.getOrientation().transform(desiredLinearVelocity);
