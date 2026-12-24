@@ -24,9 +24,15 @@ public abstract class RDXROS2ImageVisualizer<T extends ROS2Message<T>> extends R
 
    public RDXROS2ImageVisualizer(String title, String panelName, boolean flipY)
    {
+      this(title, panelName, panelName, flipY);
+   }
+
+   /** See {@link RDXImageVisualizer#RDXImageVisualizer(String, String, String, boolean)} */
+   public RDXROS2ImageVisualizer(String title, String panelTitle, String panelId, boolean flipY)
+   {
       super(title);
 
-      imageVisualizer = new RDXImageVisualizer(title, panelName, flipY);
+      imageVisualizer = new RDXImageVisualizer(title, panelTitle, panelId, flipY);
       imageUpdateThread.startRepeating();
    }
 
@@ -39,7 +45,19 @@ public abstract class RDXROS2ImageVisualizer<T extends ROS2Message<T>> extends R
    @Override
    public void renderImGuiWidgetsPost()
    {
-      ImGuiTools.smallCheckbox(labels.get("Subscription only"), subscriptionOnly);
+      if (ImGuiTools.smallCheckbox(labels.get("Subscription only"), subscriptionOnly))
+         syncPanelShowing();
+   }
+
+   /**
+    * Shows the image window while on, unless only subscribing. Only when either changes, not every frame, so closing the
+    * window is not undone and turns the visualizer off (see {@link #updatePanelLinkAndHeartbeat()}).
+    */
+   private void syncPanelShowing()
+   {
+      RDXPanel panel = imageVisualizer == null ? null : imageVisualizer.getPanel();
+      if (panel != null)
+         panel.getIsShowing().set(isActive() && !subscriptionOnly.get());
    }
 
    @Override
@@ -47,17 +65,18 @@ public abstract class RDXROS2ImageVisualizer<T extends ROS2Message<T>> extends R
    {
       super.update();
       imageVisualizer.update();
-
-      RDXPanel panel = imageVisualizer.getPanel();
-      if (panel != null)
-         panel.getIsShowing().set(isActive() && !subscriptionOnly.get());
    }
 
    @Override
    public void setActive(boolean active)
    {
+      boolean changed = active != isActive();
       super.setActive(active);
-      imageVisualizer.setActive(active);
+      if (imageVisualizer != null)
+         imageVisualizer.setActive(active);
+      // Some owners call this every frame, so only on a change, or a closed window would open again
+      if (changed)
+         syncPanelShowing();
    }
 
    @Override

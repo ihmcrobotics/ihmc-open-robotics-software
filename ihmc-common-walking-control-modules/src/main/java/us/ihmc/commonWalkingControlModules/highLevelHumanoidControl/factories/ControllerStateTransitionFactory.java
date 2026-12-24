@@ -20,4 +20,14 @@ public interface ControllerStateTransitionFactory<E extends Enum<E>>
     * The state in which this transition is to be checked.
     */
    E getStateToAttachEnum();
+
+   /**
+    * The state this transition goes to when an operator requests it, or {@code null} if this transition does not answer a
+    * request (it fires when a state finishes or fails, for example). Lets the controller tell a UI which states it can be
+    * asked for from {@link #getStateToAttachEnum()}.
+    */
+   default E getRequestableNextState()
+   {
+      return null;
+   }
 }

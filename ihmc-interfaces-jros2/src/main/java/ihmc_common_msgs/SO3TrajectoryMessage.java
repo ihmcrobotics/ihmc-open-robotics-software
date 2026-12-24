@@ -24,7 +24,7 @@ To execute a single straight "line" trajectory to reach a desired orientation, s
 uint64 sequence_id
 
 # List of trajectory points (in taskpsace) to go through while executing the trajectory.
-ihmc_common_msgs/SO3TrajectoryPointMessage[<=50] taskspace_trajectory_points
+ihmc_common_msgs/SO3TrajectoryPointMessage[<=10000] taskspace_trajectory_points
 # The selection matrix for each axis of this trajectory.
 ihmc_common_msgs/SelectionMatrix3DMessage selection_matrix
 # Frame information for this message.
@@ -79,7 +79,7 @@ public class SO3TrajectoryMessage implements ROS2Message<SO3TrajectoryMessage>
 
    public SO3TrajectoryMessage()
    {
-      taskspace_trajectory_points_ = new IDLObjectSequence<ihmc_common_msgs.SO3TrajectoryPointMessage>(0, 50, ihmc_common_msgs.SO3TrajectoryPointMessage.class);
+      taskspace_trajectory_points_ = new IDLObjectSequence<ihmc_common_msgs.SO3TrajectoryPointMessage>(0, 10000, ihmc_common_msgs.SO3TrajectoryPointMessage.class);
       selection_matrix_ = new ihmc_common_msgs.SelectionMatrix3DMessage();
       frame_information_ = new ihmc_common_msgs.FrameInformation();
       weight_matrix_ = new ihmc_common_msgs.WeightMatrix3DMessage();

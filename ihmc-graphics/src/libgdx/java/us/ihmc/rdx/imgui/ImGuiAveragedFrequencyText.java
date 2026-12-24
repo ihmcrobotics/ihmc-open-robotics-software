@@ -8,6 +8,7 @@ public class ImGuiAveragedFrequencyText
    private final FrequencyCalculator averagedFrequencyCalculator = new FrequencyCalculator();
    private long lastQueryTimeMs;
    private String text;
+   private double frequency;
 
    public void ping()
    {
@@ -21,14 +22,26 @@ public class ImGuiAveragedFrequencyText
 
    public String getText()
    {
+      refresh();
+      return text;
+   }
+
+   /** @return the averaged message rate in Hz, refreshed at most twice a second like {@link #getText()} */
+   public double getFrequencyHz()
+   {
+      refresh();
+      return frequency;
+   }
+
+   private void refresh()
+   {
       long now = System.currentTimeMillis();
 
-      if (now - lastQueryTimeMs > 500)
+      if (text == null || now - lastQueryTimeMs > 500)
       {
-         text = "%3d Hz".formatted((int) averagedFrequencyCalculator.getFrequencyDecaying());
+         frequency = averagedFrequencyCalculator.getFrequencyDecaying();
+         text = "%3d Hz".formatted((int) frequency);
          lastQueryTimeMs = now;
       }
-
-      return text;
    }
 }

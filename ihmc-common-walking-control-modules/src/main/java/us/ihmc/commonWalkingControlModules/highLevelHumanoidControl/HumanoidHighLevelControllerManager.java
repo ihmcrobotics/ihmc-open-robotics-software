@@ -54,6 +54,7 @@ import us.ihmc.yoVariables.variable.YoEnum;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.List;
 
 public class HumanoidHighLevelControllerManager implements RobotController, SCS2YoGraphicHolder
@@ -81,6 +82,14 @@ public class HumanoidHighLevelControllerManager implements RobotController, SCS2
    private final List<HighLevelHumanoidControllerPlugin> controllerPlugins = new ArrayList<>();
 
    private final HighLevelStateChangeStatusMessage highLevelStateChangeStatusMessage = new HighLevelStateChangeStatusMessage();
+   /**
+    * Period of the report of the state the controller is in, sent besides the report of each transition so clients stay in
+    * sync when they miss a transition or start after it. Low enough not to load the main status topic.
+    */
+   private static final double HIGH_LEVEL_STATE_REPORT_PERIOD = 0.2;
+   private final YoDouble lastHighLevelStateReportTime = new YoDouble("lastHighLevelStateReportTime", registry);
+   /** For each state, the states an operator can request from it, sent with every state report so a UI can disable the rest. */
+   private final EnumMap<HighLevelControllerName, EnumSet<HighLevelControllerName>> requestableStates = new EnumMap<>(HighLevelControllerName.class);
 
    private final ExecutionTimer highLevelControllerTimer = new ExecutionTimer("activeHighLevelControllerTimer", 1.0, registry);
    private final DoubleProvider controlDT;
@@ -231,6 +240,7 @@ public class HumanoidHighLevelControllerManager implements RobotController, SCS2
                {
                   highLevelStateChangeStatusMessage.setInitialHighLevelControllerName(currentState.toByte());
                   highLevelStateChangeStatusMessage.setEndHighLevelControllerName(currentState.toByte());
+                  setRequestableStates(currentState);
                   statusMessageOutputManager.reportStatusMessage(highLevelStateChangeStatusMessage);
                }
             }
@@ -272,12 +282,43 @@ public class HumanoidHighLevelControllerManager implements RobotController, SCS2
 
       highLevelControllerTimer.stopMeasurement();
 
+      reportCurrentHighLevelStatePeriodically();
       copyJointDesiredsToJoints();
       reportDesiredCenterOfPressureForEstimator();
       reportRobotDesiredConfigurationData();
 
       if (inertialParameterManager != null)
          inertialParameterManager.update();
+   }
+
+   /** Reports the current state, as a state change from and to that state, every {@link #HIGH_LEVEL_STATE_REPORT_PERIOD}. */
+   private void reportCurrentHighLevelStatePeriodically()
+   {
+      HighLevelControllerName currentState = getCurrentHighLevelControlState();
+      if (currentState == null)
+         return;
+
+      double time = controllerToolbox.getYoTime().getValue();
+      double timeSinceLastReport = time - lastHighLevelStateReportTime.getValue();
+      // Time going backwards means the controller was reset: report right away
+      if (timeSinceLastReport >= 0.0 && timeSinceLastReport < HIGH_LEVEL_STATE_REPORT_PERIOD)
+         return;
+
+      lastHighLevelStateReportTime.set(time);
+      highLevelStateChangeStatusMessage.setInitialHighLevelControllerName(currentState.toByte());
+      highLevelStateChangeStatusMessage.setEndHighLevelControllerName(currentState.toByte());
+      setRequestableStates(currentState);
+      statusMessageOutputManager.reportStatusMessage(highLevelStateChangeStatusMessage);
+   }
+
+   private void setRequestableStates(HighLevelControllerName state)
+   {
+      highLevelStateChangeStatusMessage.getRequestableHighLevelControllerNames().clear();
+      EnumSet<HighLevelControllerName> requestable = state == null ? null : requestableStates.get(state);
+      if (requestable == null)
+         return;
+      for (HighLevelControllerName requestableState : requestable)
+         highLevelStateChangeStatusMessage.getRequestableHighLevelControllerNames().add(requestableState.toByte());
    }
 
    @Override
@@ -336,6 +377,11 @@ public class HumanoidHighLevelControllerManager implements RobotController, SCS2
                                                                                                                                 registry);
          HighLevelControllerName stateToAttachEnum = controllerStateTransitionFactory.getStateToAttachEnum();
          factory.addTransition(stateToAttachEnum, stateTransition);
+
+         HighLevelControllerName requestableNextState = controllerStateTransitionFactory.getRequestableNextState();
+         if (requestableNextState != null && highLevelControllerStates.containsKey(stateToAttachEnum)
+             && highLevelControllerStates.containsKey(requestableNextState))
+            requestableStates.computeIfAbsent(stateToAttachEnum, state -> EnumSet.noneOf(HighLevelControllerName.class)).add(requestableNextState);
       }
 
       factory.addStateChangedListener(new StateChangedListener<HighLevelControllerName>()
@@ -347,6 +393,7 @@ public class HumanoidHighLevelControllerManager implements RobotController, SCS2
             byte toByte = to == null ? -1 : to.toByte();
             highLevelStateChangeStatusMessage.setInitialHighLevelControllerName(fromByte);
             highLevelStateChangeStatusMessage.setEndHighLevelControllerName(toByte);
+            setRequestableStates(to);
             statusMessageOutputManager.reportStatusMessage(highLevelStateChangeStatusMessage);
             controllerToolbox.reportControllerStateChangeToListeners(from, to);
          }

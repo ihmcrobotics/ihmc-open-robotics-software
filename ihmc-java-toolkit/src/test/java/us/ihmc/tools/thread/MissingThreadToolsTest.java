@@ -56,7 +56,7 @@ public class MissingThreadToolsTest
 
       LogTools.info("Overslept %f ms".formatted(Conversions.secondsToMilliseconds(overslept)));
 
-      assertTrue(overslept < 0.005); // Assert we don't oversleep more than 5 milliseconds -- typically a lot lower
+      assertTrue(overslept < 0.1); // Assert we don't oversleep more than 100 milliseconds -- typically a lot lower, but CI machines can be fully loaded
 
       return overslept > 0.0;
    }

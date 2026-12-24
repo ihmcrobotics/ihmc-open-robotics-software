@@ -117,6 +117,10 @@ public class PelvisLinearStateUpdater implements SCS2YoGraphicHolder
    private final Map<RigidBodyBasics, ? extends ContactablePlaneBody> feetContactablePlaneBodies;
 
    private final BooleanProvider trustImuWhenNoFeetAreInContact;
+   private final DoubleProvider maxTimeWithNoTrustedFeet;
+   private final DoubleProvider velocityDecayTimeConstantWithNoTrustedFeet;
+   private final YoDouble timeWithNoTrustedFeet = new YoDouble("timeWithNoTrustedFeet", registry);
+   private final YoBoolean isImuVelocityTimedOut = new YoBoolean("isImuVelocityTimedOut", registry);
 
    private enum SlippageCompensatorMode
    {
@@ -210,6 +214,12 @@ public class PelvisLinearStateUpdater implements SCS2YoGraphicHolder
       trustImuWhenNoFeetAreInContact = new BooleanParameter("trustImuWhenNoFeetAreInContact",
                                                             registry,
                                                             stateEstimatorParameters.getPelvisLinearStateUpdaterTrustImuWhenNoFeetAreInContact());
+      maxTimeWithNoTrustedFeet = new DoubleParameter("maxTimeWithNoTrustedFeet",
+                                                     registry,
+                                                     stateEstimatorParameters.getPelvisLinearStateUpdaterMaxTimeWithNoTrustedFeet());
+      velocityDecayTimeConstantWithNoTrustedFeet = new DoubleParameter("velocityDecayTimeConstantWithNoTrustedFeet",
+                                                                       registry,
+                                                                       stateEstimatorParameters.getPelvisLinearStateUpdaterVelocityDecayTimeConstantWithNoTrustedFeet());
 
       slippageCompensatorMode.set(SlippageCompensatorMode.LOAD_THRESHOLD);
 
@@ -334,6 +344,8 @@ public class PelvisLinearStateUpdater implements SCS2YoGraphicHolder
       }
 
       rootJointVelocity.setToZero();
+      timeWithNoTrustedFeet.set(0.0);
+      isImuVelocityTimedOut.set(false);
       kinematicsBasedLinearStateCalculator.initialize(rootJointPosition);
 
       imuBasedLinearStateCalculator.initialize();
@@ -396,6 +408,8 @@ public class PelvisLinearStateUpdater implements SCS2YoGraphicHolder
       rootJoint.getJointTwist().setToZero();
       rootJoint.updateFramesRecursively();
       rootJointVelocity.setToZero();
+      timeWithNoTrustedFeet.set(0.0);
+      isImuVelocityTimedOut.set(false);
    }
 
    public void updateRootJointPositionAndLinearVelocity()
@@ -431,6 +445,9 @@ public class PelvisLinearStateUpdater implements SCS2YoGraphicHolder
 
       if (numberOfEndEffectorsTrusted.getIntegerValue() == 0)
       {
+         // Other estimators read the trusted feet from these lists, so they must not keep the feet from before contact was lost.
+         updateTrustedFeetLists();
+
          if (trustImuWhenNoFeetAreInContact.getValue())
          {
             FixedFrameVector3DBasics estimatedRootJointAngularVelocity = rootJoint.getJointTwist().getAngularPart();
@@ -444,6 +461,12 @@ public class PelvisLinearStateUpdater implements SCS2YoGraphicHolder
             tempTwist.changeFrame(rootJointFrame);
             rootJointNewLinearVelocityEstimate.setMatchingFrame(tempTwist.getLinearPart());
             rootJointPositionEstimate.update(null, rootJointNewLinearVelocityEstimate);
+
+            timeWithNoTrustedFeet.add(estimatorDT);
+            isImuVelocityTimedOut.set(timeWithNoTrustedFeet.getValue() > maxTimeWithNoTrustedFeet.getValue());
+            if (isImuVelocityTimedOut.getValue())
+               decayLinearVelocity();
+
             kinematicsBasedLinearStateCalculator.updateNoTrustedFeet(rootJointPosition, rootJointVelocity);
          }
          else
@@ -451,6 +474,8 @@ public class PelvisLinearStateUpdater implements SCS2YoGraphicHolder
       }
       else if (numberOfEndEffectorsTrusted.getIntegerValue() > 0)
       {
+         timeWithNoTrustedFeet.set(0.0);
+         isImuVelocityTimedOut.set(false);
          updateTrustedFeetLists();
          kinematicsBasedLinearStateCalculator.estimatePelvisLinearState(listOfTrustedFeet, listOfUnTrustedFeet, rootJointPosition);
 
@@ -471,6 +496,28 @@ public class PelvisLinearStateUpdater implements SCS2YoGraphicHolder
       }
 
       updateRootJoint();
+   }
+
+   /**
+    * Decays the IMU-integrated linear velocity toward zero, making the integration leaky. The foot switches include this
+    * velocity in the foot velocity, so unbounded drift would keep planted feet from ever being detected.
+    * <p>
+    * The fusing filters are decayed too, and their position held at {@link #rootJointPosition}, so nothing jumps when
+    * they take over again on contact.
+    * </p>
+    */
+   private void decayLinearVelocity()
+   {
+      double timeConstant = velocityDecayTimeConstantWithNoTrustedFeet.getValue();
+      double decayFactor = timeConstant > 0.0 ? Math.exp(-estimatorDT / timeConstant) : 0.0;
+
+      rootJointVelocity.scale(decayFactor);
+      rootJointNewLinearVelocityEstimate.scale(decayFactor);
+      // The "position" of the velocity filter is the velocity estimate itself.
+      mainIMULinearVelocityEstimate.getPositionEstimation().scale(decayFactor);
+      rootJointPositionEstimate.getPositionEstimation().set(rootJointPosition);
+      // The "rate" of the position filter is its velocity estimate.
+      rootJointPositionEstimate.getRateEstimation().scale(decayFactor);
    }
 
    private void updateRootJoint()

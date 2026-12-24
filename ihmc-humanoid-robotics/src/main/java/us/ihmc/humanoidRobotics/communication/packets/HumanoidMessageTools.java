@@ -1726,6 +1726,15 @@ public class HumanoidMessageTools
       return createFootstepDataMessage(robotSide, location, orientation, predictedContactPoints, TrajectoryType.DEFAULT, 0.0);
    }
 
+
+   public static FootstepDataMessage createFootstepDataMessage(RobotSide robotSide,
+                                                               Pose3DReadOnly pose,
+                                                               TrajectoryType trajectoryType,
+                                                               double swingHeight)
+   {
+      return createFootstepDataMessage(robotSide, pose.getPosition(), pose.getRotation(), null, trajectoryType, swingHeight);
+   }
+
    public static FootstepDataMessage createFootstepDataMessage(RobotSide robotSide,
                                                                Point3DReadOnly location,
                                                                Orientation3DReadOnly orientation,

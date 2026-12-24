@@ -7,7 +7,7 @@
 uint64 sequence_id
 
 # List of trajectory points (in taskpsace) to go through while executing the trajectory.
-ihmc_common_msgs/SO3TrajectoryPointMessage[<=50] taskspace_trajectory_points
+ihmc_common_msgs/SO3TrajectoryPointMessage[<=10000] taskspace_trajectory_points
 # The selection matrix for each axis of this trajectory.
 ihmc_common_msgs/SelectionMatrix3DMessage selection_matrix
 # Frame information for this message.

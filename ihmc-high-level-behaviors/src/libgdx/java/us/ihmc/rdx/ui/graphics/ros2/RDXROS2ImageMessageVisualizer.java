@@ -33,7 +33,16 @@ public class RDXROS2ImageMessageVisualizer extends RDXROS2ImageVisualizer<ImageM
 
    public RDXROS2ImageMessageVisualizer(String title, ROS2Node ros2Node, ROS2Topic<ImageMessage> topic, String panelName)
    {
-      super(title, panelName, false);
+      this(title, ros2Node, topic, panelName, panelName);
+   }
+
+   /**
+    * @param panelTitle the image window's title, in operator words
+    * @param panelId    what saved layouts know the window by, e.g. the topic name it used to be titled with
+    */
+   public RDXROS2ImageMessageVisualizer(String title, ROS2Node ros2Node, ROS2Topic<ImageMessage> topic, String panelTitle, String panelId)
+   {
+      super(title, panelTitle, panelId, false);
       this.topic = topic;
       this.ros2Node = ros2Node;
 

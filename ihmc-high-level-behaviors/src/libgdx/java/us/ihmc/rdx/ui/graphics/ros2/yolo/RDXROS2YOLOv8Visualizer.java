@@ -31,6 +31,7 @@ public class RDXROS2YOLOv8Visualizer extends RDXROS2MultiTopicVisualizer
    private final ROS2Heartbeat demandYOLO;
 
    private final RDXROS2YOLOv8Settings settings;
+   private static final String ANNOTATED_IMAGE_PANEL_ID = "/yolo/annotated_image";
 
    public RDXROS2YOLOv8Visualizer(String title,
                                   ROS2Node ros2Node,
@@ -46,11 +47,25 @@ public class RDXROS2YOLOv8Visualizer extends RDXROS2MultiTopicVisualizer
                                   ROS2PeerClockOffsetEstimator ros2ClockOffsetEstimator,
                                   ROS2Topic<ImageMessage> colorImageTopic)
    {
+      this(title, ros2Node, intraProcessNode, ros2ClockOffsetEstimator, colorImageTopic, ANNOTATED_IMAGE_PANEL_ID);
+   }
+
+   /**
+    * @param imagePanelTitle the title of the annotated image window, in operator words; saved layouts know the window by
+    *                        {@link #ANNOTATED_IMAGE_PANEL_ID} whatever its title
+    */
+   public RDXROS2YOLOv8Visualizer(String title,
+                                  ROS2Node ros2Node,
+                                  ROS2Node intraProcessNode,
+                                  ROS2PeerClockOffsetEstimator ros2ClockOffsetEstimator,
+                                  ROS2Topic<ImageMessage> colorImageTopic,
+                                  String imagePanelTitle)
+   {
       super(title);
 
       this.ros2Node = ros2Node;
       this.colorImageTopic = colorImageTopic;
-      imageMessageVisualizer = new RDXROS2ImageMessageVisualizer(title, intraProcessNode, colorImageTopic, "/yolo/annotated_image")
+      imageMessageVisualizer = new RDXROS2ImageMessageVisualizer(title, intraProcessNode, colorImageTopic, imagePanelTitle, ANNOTATED_IMAGE_PANEL_ID)
       {
          @Override
          protected void setImage(RDXImageVisualizer imageVisualizer, Mat image, PixelFormat pixelFormat)

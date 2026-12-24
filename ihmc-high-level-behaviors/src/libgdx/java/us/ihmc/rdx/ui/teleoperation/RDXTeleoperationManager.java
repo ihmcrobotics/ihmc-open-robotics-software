@@ -4,7 +4,9 @@ import com.badlogic.gdx.graphics.g3d.Renderable;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.Pool;
 import controller_msgs.StopAllTrajectoryMessage;
+import com.badlogic.gdx.graphics.Color;
 import imgui.ImGui;
+import imgui.flag.ImGuiCol;
 import imgui.flag.ImGuiInputTextFlags;
 import imgui.type.ImBoolean;
 import imgui.type.ImDouble;
@@ -12,6 +14,7 @@ import imgui.type.ImString;
 import us.ihmc.avatar.drcRobot.DRCRobotModel;
 import us.ihmc.avatar.drcRobot.ROS2SyncedRobotModel;
 import us.ihmc.avatar.ros2.ROS2ControllerHelper;
+import us.ihmc.behaviors.tools.WholeBodyCommandLimits;
 import us.ihmc.behaviors.tools.interfaces.LogToolsLogger;
 import us.ihmc.euclid.geometry.interfaces.Pose3DReadOnly;
 import us.ihmc.log.LogTools;
@@ -22,6 +25,7 @@ import us.ihmc.behaviors.tools.yo.YoVariableClientHelper;
 import us.ihmc.commons.FormattingTools;
 import us.ihmc.commons.MathTools;
 import us.ihmc.euclid.referenceFrame.FramePose3D;
+import us.ihmc.euclid.referenceFrame.FrameQuaternion;
 import us.ihmc.euclid.referenceFrame.ReferenceFrame;
 import us.ihmc.euclid.transform.RigidBodyTransform;
 import us.ihmc.footstepPlanning.LocomotionParameters;
@@ -44,7 +48,8 @@ import us.ihmc.rdx.ui.collidables.RDXRobotCollisionModel;
 import us.ihmc.rdx.ui.hands.RDXHandInterface.HandAction;
 import us.ihmc.rdx.ui.hands.RDXHandManager;
 import us.ihmc.rdx.ui.interactable.RDXHumanoidDoFsWidgets;
-import us.ihmc.rdx.ui.interactable.RDXPelvisHeightSlider;
+import us.ihmc.rdx.ui.interactable.RDXPelvisAndTorsoSliders;
+import us.ihmc.robotics.referenceFrames.MutableReferenceFrame;
 import us.ihmc.rdx.ui.teleoperation.locomotion.RDXLocomotionManager;
 import us.ihmc.rdx.vr.RDXVRContext;
 import us.ihmc.robotModels.FullHumanoidRobotModel;
@@ -58,6 +63,7 @@ import us.ihmc.scs2.definition.robot.RobotDefinition;
 import us.ihmc.tools.gui.YoAppearanceTools;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -103,8 +109,18 @@ public class RDXTeleoperationManager extends RDXPanel
    private final ImBoolean showGraphics = new ImBoolean(true);
    private final RDXTeleoperationParameters teleoperationParameters;
    private final RDXHardwareControlStateManager hardwareControlStateManager;
+   // Red: the color for stop and errors only
+   private static final int STOP_ALL_COLOR = new Color(0.80f, 0.08f, 0.08f, 1.0f).toIntBits();
+   private static final int STOP_ALL_HOVERED_COLOR = new Color(0.95f, 0.15f, 0.15f, 1.0f).toIntBits();
+   private static final int STOP_ALL_ACTIVE_COLOR = new Color(0.60f, 0.05f, 0.05f, 1.0f).toIntBits();
+   private final List<Consumer<String>> stopAllListeners = new ArrayList<>();
+   private String stopAllDescription = "Stops walking, mimic and arm motions.";
 
-   private final RDXPelvisHeightSlider pelvisHeightSlider;
+   /** The pelvis height and torso orientation the robot's whole-body policy was trained for */
+   private final WholeBodyCommandLimits wholeBodyCommandLimits;
+   private final RDXPelvisAndTorsoSliders pelvisAndTorsoSliders;
+   /** The chest interactable's pose with its orientation clamped to the torso limits */
+   private final MutableReferenceFrame clampedChestFrame = new MutableReferenceFrame("clampedChestCommand", ReferenceFrame.getWorldFrame());
    private final RDXHumanoidDoFsWidgets dofsWidgets;
    private final RDXDesiredRobot desiredRobot;
    private RDXRobotCollisionModel avoidanceCollisionModel;
@@ -182,6 +198,7 @@ public class RDXTeleoperationManager extends RDXPanel
 
       teleoperationParameters = new RDXTeleoperationParameters(robotModel.getSimpleRobotName());
       teleoperationParameters.load();
+      wholeBodyCommandLimits = WholeBodyCommandLimits.forRobot(robotModel.getSimpleRobotName());
 
       desiredRobot = new RDXDesiredRobot(robotModel);
       desiredRobot.setSceneLevels(RDXSceneLevel.VIRTUAL);
@@ -189,6 +206,7 @@ public class RDXTeleoperationManager extends RDXPanel
       controllerStatusTracker = new ControllerStatusTracker(logToolsLogger, ros2Helper.getROS2Node(), syncedRobot);
 
       locomotionManager = new RDXLocomotionManager(robotModel, controllerHelper, syncedRobot, controllerStatusTracker);
+      locomotionManager.setHighLevelStateSupplier(hardwareControlStateManager::getCurrentHighLevelState);
 
       interactablesAvailable = robotSelfCollisionModel != null;
       if (interactablesAvailable)
@@ -208,7 +226,13 @@ public class RDXTeleoperationManager extends RDXPanel
                                      interactableHands,
                                      wholeBodyIKManager::getEnabled);
 
-      pelvisHeightSlider = new RDXPelvisHeightSlider(syncedRobot, ros2Helper, teleoperationParameters);
+      pelvisAndTorsoSliders = new RDXPelvisAndTorsoSliders(syncedRobot, ros2Helper, teleoperationParameters, wholeBodyCommandLimits);
+      // The sliders also hear home commands on the controller topic; this covers the Home button even if a node does not hear its own messages
+      hardwareControlStateManager.setHomePoseSentListener(() ->
+      {
+         pelvisAndTorsoSliders.homePelvisHeight();
+         pelvisAndTorsoSliders.homeTorso();
+      });
       dofsWidgets = new RDXHumanoidDoFsWidgets(syncedRobot, ros2Helper, teleoperationParameters);
 
       RDXBaseUI.getInstance().getKeyBindings().register("Delete all Interactables", "Escape");
@@ -219,7 +243,7 @@ public class RDXTeleoperationManager extends RDXPanel
       this.baseUI = baseUI;
       desiredRobot.create();
       dofsWidgets.getDesiredRobot().create();
-      pelvisHeightSlider.create();
+      pelvisAndTorsoSliders.create();
 
       locomotionManager.create(baseUI);
 
@@ -255,6 +279,8 @@ public class RDXTeleoperationManager extends RDXPanel
                                                             processChestCommand();
                                                          }
                                                       });
+                  // The gizmo cannot leave the torso orientations the policy was trained for
+                  interactableChest.setPoseConstraint(this::constrainChestPose);
                   allInteractableRobotLinks.add(interactableChest);
                }
                else
@@ -275,6 +301,8 @@ public class RDXTeleoperationManager extends RDXPanel
                                                              processPelvis6DCommand();
                                                           }
                                                        });
+                  // The gizmo cannot leave the pelvis heights the policy was trained for
+                  interactablePelvis.setPoseConstraint(this::constrainPelvisPose);
                   allInteractableRobotLinks.add(interactablePelvis);
                }
                else
@@ -423,7 +451,7 @@ public class RDXTeleoperationManager extends RDXPanel
       hardwareControlStateManager.update();
       desiredRobot.update();
       dofsWidgets.getDesiredRobot().update();
-      pelvisHeightSlider.update();
+      pelvisAndTorsoSliders.update();
 
       locomotionManager.update();
       armManager.update(interactablesEnabled.get());
@@ -526,8 +554,27 @@ public class RDXTeleoperationManager extends RDXPanel
    private void processPelvis6DCommand()
    {
       RDXBaseUI.pushNotification("Commanding pelvis  trajectory...");
-      ros2Helper.publishToController(HumanoidMessageTools.createPelvisTrajectoryMessage(teleoperationParameters.getTrajectoryTime(),
-                                                                                        interactablePelvis.getPose()));
+      // The gizmo is kept within the limits, but the robot may have moved since
+      FramePose3D desiredPelvisPose = new FramePose3D(interactablePelvis.getPose());
+      desiredPelvisPose.changeFrame(ReferenceFrame.getWorldFrame());
+      wholeBodyCommandLimits.clampPelvisHeight(desiredPelvisPose, syncedRobot.getReferenceFrames().getMidFeetUnderPelvisFrame());
+      ros2Helper.publishToController(HumanoidMessageTools.createPelvisTrajectoryMessage(teleoperationParameters.getTrajectoryTime(), desiredPelvisPose));
+   }
+
+   /** Keeps the pelvis gizmo, given as its transform to world, within the height limits in the walking frame */
+   private void constrainPelvisPose(RigidBodyTransform pelvisToWorld)
+   {
+      FramePose3D pelvisPose = new FramePose3D(ReferenceFrame.getWorldFrame(), pelvisToWorld);
+      if (wholeBodyCommandLimits.clampPelvisHeight(pelvisPose, syncedRobot.getReferenceFrames().getMidFeetUnderPelvisFrame()))
+         pelvisPose.get(pelvisToWorld);
+   }
+
+   /** Keeps the chest gizmo, given as its transform to world, within the torso orientation limits in the walking frame */
+   private void constrainChestPose(RigidBodyTransform chestToWorld)
+   {
+      FrameQuaternion chestOrientation = new FrameQuaternion(ReferenceFrame.getWorldFrame(), chestToWorld.getRotation());
+      if (wholeBodyCommandLimits.clampTorsoOrientation(chestOrientation, syncedRobot.getReferenceFrames().getMidFeetUnderPelvisFrame()))
+         chestToWorld.getRotation().set(chestOrientation);
    }
 
    private void processChestCommand()
@@ -536,7 +583,15 @@ public class RDXTeleoperationManager extends RDXPanel
       SpineJointName[] spineJointNamesArray = syncedRobot.getRobotModel().getJointMap().getSpineJointNames();
       double[] desiredSpineJointValues = new double[spineJointNamesArray.length];
 
-      FramePose3D chestInPelvisFrame = new FramePose3D(interactableChest.getPose());
+      // The gizmo is kept within the limits, but the robot may have moved since
+      FramePose3D desiredChestPose = new FramePose3D(interactableChest.getPose());
+      desiredChestPose.changeFrame(ReferenceFrame.getWorldFrame());
+      FrameQuaternion desiredChestOrientation = new FrameQuaternion(desiredChestPose.getOrientation());
+      wholeBodyCommandLimits.clampTorsoOrientation(desiredChestOrientation, syncedRobot.getReferenceFrames().getMidFeetUnderPelvisFrame());
+      desiredChestPose.getOrientation().set(desiredChestOrientation);
+      clampedChestFrame.update(transformToWorld -> desiredChestPose.get(transformToWorld));
+
+      FramePose3D chestInPelvisFrame = new FramePose3D(clampedChestFrame.getReferenceFrame());
       chestInPelvisFrame.changeFrame(syncedRobot.getReferenceFrames().getPelvisFrame());
 
       double desiredYaw = chestInPelvisFrame.getYaw();
@@ -560,7 +615,7 @@ public class RDXTeleoperationManager extends RDXPanel
                desiredSpineJointValues[i] = 0.0; // fallback
          }
       }
-      ros2Helper.publishToController(HumanoidMessageTools.createChestHybridTrajectoryMessage(interactableChest.getPoseGizmo().getGizmoFrame(),
+      ros2Helper.publishToController(HumanoidMessageTools.createChestHybridTrajectoryMessage(clampedChestFrame.getReferenceFrame(),
                                                                                              syncedRobot.getReferenceFrames().getPelvisFrame(),
                                                                                              desiredSpineJointValues,
                                                                                              teleoperationParameters.getTrajectoryTime()));
@@ -652,10 +707,57 @@ public class RDXTeleoperationManager extends RDXPanel
 
    public void renderImGuiWidgets()
    {
+      renderStopAllButton();
       hardwareControlStateManager.renderImGuiWidgets();
       renderWholeBodyWidgets();
       locomotionManager.renderImGuiWidgets();
+      hardwareControlStateManager.renderSectionsAfterLocomotion();
       armManager.renderImGuiWidgets();
+   }
+
+   private void renderStopAllButton()
+   {
+      ImGui.pushStyleColor(ImGuiCol.Button, STOP_ALL_COLOR);
+      ImGui.pushStyleColor(ImGuiCol.ButtonHovered, STOP_ALL_HOVERED_COLOR);
+      ImGui.pushStyleColor(ImGuiCol.ButtonActive, STOP_ALL_ACTIVE_COLOR);
+      ImGui.pushStyleColor(ImGuiCol.Text, ImGuiTools.WHITE);
+      float height = 2.0f * ImGui.getFrameHeight();
+      boolean stopAll = ImGui.button(labels.get("STOP ALL"), ImGuiTools.calcTextSizeX("STOP ALL") + 6.0f * ImGui.getStyle().getFramePaddingX(), height);
+      ImGui.popStyleColor(4);
+      if (stopAll)
+         stopAll("STOP ALL");
+
+      ImGui.sameLine();
+      float textStartY = ImGui.getCursorPosY();
+      ImGui.textDisabled(stopAllDescription);
+      ImGui.setCursorPosY(Math.max(ImGui.getCursorPosY(), textStartY + height + ImGui.getStyle().getItemSpacingY()));
+   }
+
+   /**
+    * Stops everything the robot was asked to do from here: velocity walking, footsteps and waypoints, arm, chest, pelvis and
+    * head trajectories, a mimic, and what the listeners add (behaviors, following and chat commands in apps that have them).
+    *
+    * @param reason shown in the notification and passed to the listeners
+    */
+   public void stopAll(String reason)
+   {
+      RDXBaseUI.pushNotification("Stopping all: " + reason);
+      locomotionManager.stopWalking();
+      ros2Helper.publishToController(new StopAllTrajectoryMessage());
+      hardwareControlStateManager.stopAll();
+      for (Consumer<String> stopAllListener : stopAllListeners)
+         stopAllListener.accept(reason);
+   }
+
+   /**
+    * Adds what STOP ALL also stops in this app, such as behaviors, following or chat commands. The listener gets the reason.
+    *
+    * @param description replaces the text next to the button, which lists what STOP ALL stops
+    */
+   public void addStopAllListener(Consumer<String> stopAllListener, String description)
+   {
+      stopAllListeners.add(stopAllListener);
+      stopAllDescription = description;
    }
 
    private void renderResetSimulationOverlay()
@@ -678,7 +780,7 @@ public class RDXTeleoperationManager extends RDXPanel
 
    private void renderWholeBodyWidgets()
    {
-      if (ImGui.collapsingHeader(labels.get("Whole-Body")))
+      if (ImGuiTools.collapsingHeaderWithSummary(labels.get("Whole-Body Control"), "trajectory time, pelvis, torso, joints"))
       {
          float widgetStartX = 168.0f;
          ImGui.text("Trajectory Duration:");
@@ -697,12 +799,6 @@ public class RDXTeleoperationManager extends RDXPanel
             teleoperationParameters.set(RDXTeleoperationParameters.trajectoryTime, MathTools.clamp(trajectoryDuration.get(), lowerBound, upperBound));
          }
 
-         ImGui.setCursorPosX(widgetStartX);
-         if (ImGui.button(labels.get("Stop All Trajectories")))
-         {
-            RDXBaseUI.pushNotification("Commanding stop all trajectories...");
-            ros2Helper.publishToController(new StopAllTrajectoryMessage());
-         }
 
          ImGui.spacing();
          ImGui.separator();
@@ -720,11 +816,7 @@ public class RDXTeleoperationManager extends RDXPanel
          ImGui.spacing();
          ImGui.separator();
          ImGui.spacing();
-         ImGui.text("Pelvis Height:");
-         ImGui.sameLine();
-         ImGui.setCursorPosX(widgetStartX);
-         ImGui.setNextItemWidth(-1);
-         pelvisHeightSlider.renderImGuiWidgets();
+         pelvisAndTorsoSliders.renderImGuiWidgets(widgetStartX);
       }
    }
 
@@ -804,7 +896,7 @@ public class RDXTeleoperationManager extends RDXPanel
       {
          desiredRobot.getRenderables(renderables, pool, sceneLevels);
          dofsWidgets.getDesiredRobot().getRenderables(renderables, pool, sceneLevels);
-         pelvisHeightSlider.getRenderables(renderables, pool, sceneLevels);
+         pelvisAndTorsoSliders.getRenderables(renderables, pool, sceneLevels);
 
          if (showGraphics.get())
          {
@@ -828,7 +920,7 @@ public class RDXTeleoperationManager extends RDXPanel
    {
       locomotionManager.deleteAll();
       dofsWidgets.reset();
-      pelvisHeightSlider.disablePreview();
+      pelvisAndTorsoSliders.disablePreview();
 
       for (RDXInteractableRobotLink robotPartInteractable : allInteractableRobotLinks)
          robotPartInteractable.delete();
@@ -841,7 +933,7 @@ public class RDXTeleoperationManager extends RDXPanel
       locomotionManager.destroy();
       armManager.destroy();
       dofsWidgets.destroy();
-      pelvisHeightSlider.destroy();
+      pelvisAndTorsoSliders.destroy();
    }
 
    public ImBoolean getInteractablesEnabled()

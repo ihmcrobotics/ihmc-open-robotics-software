@@ -200,6 +200,8 @@ public class RDXROS2HeightMapVisualizer extends RDXROS2MultiTopicVisualizer
    public void setActive(boolean active)
    {
       super.setActive(active);
+      // Nothing is drawn unless the height map is requested, so turning the visualizer on requests it, and off stops it
+      setRequestHeightMap(active);
       if (!active)
       {
          executorService.clearTaskQueue();

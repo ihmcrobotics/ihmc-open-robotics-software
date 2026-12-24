@@ -19,13 +19,18 @@ This message is used to request an initialization fo the state estimator.
 bool request_reinitialize
 # When true (with request_reinitialize), reinitialize so mid-feet is at world origin.
 # Corresponds to the reinitializeStateEstimatorToWorldOrigin YoVariable.
-bool reinitialize_to_world_origin}</pre>
+bool reinitialize_to_world_origin
+}</pre>
 */
 public class ReinitializeStateEstimatorMessage implements ROS2Message<ReinitializeStateEstimatorMessage>
 {
    public static final java.lang.String name = "controller_msgs::msg::dds_::ReinitializeStateEstimatorMessage_";
 
    private boolean request_reinitialize_;
+   /**
+      When true (with request_reinitialize), reinitialize so mid-feet is at world origin.
+      Corresponds to the reinitializeStateEstimatorToWorldOrigin YoVariable.
+   */
    private boolean reinitialize_to_world_origin_;
 
    public ReinitializeStateEstimatorMessage()
@@ -104,7 +109,6 @@ public class ReinitializeStateEstimatorMessage implements ROS2Message<Reinitiali
       builder.append("ReinitializeStateEstimatorMessage {");
       builder.append("request_reinitialize_=");
       builder.append(request_reinitialize_);
-      builder.append(", ");
       builder.append("reinitialize_to_world_origin_=");
       builder.append(reinitialize_to_world_origin_);
 

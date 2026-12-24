@@ -24,7 +24,7 @@ To execute a single straight line trajectory to reach a desired pose, set only o
 uint64 sequence_id
 
 # List of trajectory points (in taskpsace) to go through while executing the trajectory.
-ihmc_common_msgs/SE3TrajectoryPointMessage[<=50] taskspace_trajectory_points
+ihmc_common_msgs/SE3TrajectoryPointMessage[<=10000] taskspace_trajectory_points
 # The selection matrix for each axis of the angular part of this trajectory.
 ihmc_common_msgs/SelectionMatrix3DMessage angular_selection_matrix
 # The selection matrix for each axis of the linear part of this trajectory.
@@ -91,7 +91,7 @@ public class SE3TrajectoryMessage implements ROS2Message<SE3TrajectoryMessage>
 
    public SE3TrajectoryMessage()
    {
-      taskspace_trajectory_points_ = new IDLObjectSequence<ihmc_common_msgs.SE3TrajectoryPointMessage>(0, 50, ihmc_common_msgs.SE3TrajectoryPointMessage.class);
+      taskspace_trajectory_points_ = new IDLObjectSequence<ihmc_common_msgs.SE3TrajectoryPointMessage>(0, 10000, ihmc_common_msgs.SE3TrajectoryPointMessage.class);
       angular_selection_matrix_ = new ihmc_common_msgs.SelectionMatrix3DMessage();
       linear_selection_matrix_ = new ihmc_common_msgs.SelectionMatrix3DMessage();
       frame_information_ = new ihmc_common_msgs.FrameInformation();

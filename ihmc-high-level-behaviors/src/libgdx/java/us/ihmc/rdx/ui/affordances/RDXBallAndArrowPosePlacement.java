@@ -210,6 +210,15 @@ public class RDXBallAndArrowPosePlacement implements RenderableProvider
 
    public boolean renderPlaceGoalButton()
    {
+      return renderPlaceGoalButton(true);
+   }
+
+   /**
+    * @param includeClearButton whether to draw the clear button after the place button, for panels that clear the goal
+    *                           with their own button
+    */
+   public boolean renderPlaceGoalButton(boolean includeClearButton)
+   {
       boolean placementStarted = false;
 
       boolean pushedFlags = false;
@@ -233,13 +242,16 @@ public class RDXBallAndArrowPosePlacement implements RenderableProvider
       {
          ImGui.setTooltip("Hold Ctrl and scroll the mouse wheel while placing to adjust Z.");
       }
-      ImGui.sameLine();
-      ImGui.beginDisabled(!isPlaced());
-      if (ImGui.button(labels.get(stopPlacementButtonText)))
+      if (includeClearButton)
       {
-         clear();
+         ImGui.sameLine();
+         ImGui.beginDisabled(!isPlaced());
+         if (ImGui.button(labels.get(stopPlacementButtonText)))
+         {
+            clear();
+         }
+         ImGui.endDisabled();
       }
-      ImGui.endDisabled();
 
       if ((isPlacingGoal() || isPlacingPosition()) && ImGui.isKeyPressed(ImGuiTools.getEscapeKey()))
          clear();
