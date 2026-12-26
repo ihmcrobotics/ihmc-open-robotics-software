@@ -60,9 +60,14 @@ public class QueueableMessage implements ROS2Message<QueueableMessage>
 {
    public static final java.lang.String name = "ihmc_common_msgs::msg::dds_::QueueableMessage_";
 
-   public static final byte EXECUTION_MODE_OVERRIDE = 0;
-   public static final byte EXECUTION_MODE_QUEUE = 1;
-   public static final byte EXECUTION_MODE_STREAM = 2;
+   /**
+    * RIHS01 type description hash (REP-2011) of ihmc_common_msgs/msg/QueueableMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_f84bd65c0df85e896659acc2b994f48c3c5605f7282bd43438edd7a01c355838";
+
+   public static final byte EXECUTION_MODE_OVERRIDE = (byte) 0;
+   public static final byte EXECUTION_MODE_QUEUE = (byte) 1;
+   public static final byte EXECUTION_MODE_STREAM = (byte) 2;
    /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
@@ -115,10 +120,9 @@ public class QueueableMessage implements ROS2Message<QueueableMessage>
    public QueueableMessage()
    {
       execution_mode_ = (byte) 0;
-      message_id_ = (long) -1;
-      previous_message_id_ = (long) 0;
-      stream_integration_duration_ = (double) 0;
-
+      message_id_ = -1L;
+      previous_message_id_ = 0L;
+      stream_integration_duration_ = 0.0;
    }
 
    public QueueableMessage(QueueableMessage from)
@@ -132,13 +136,13 @@ public class QueueableMessage implements ROS2Message<QueueableMessage>
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // execution_mode_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // message_id_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // previous_message_id_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // execution_delay_time_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // stream_integration_duration_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // timestamp_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // execution_mode_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // message_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // previous_message_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // execution_delay_time_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // stream_integration_duration_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // timestamp_
 
       return currentAlignment - initialAlignment;
    }
@@ -153,7 +157,6 @@ public class QueueableMessage implements ROS2Message<QueueableMessage>
       buffer.writeDouble(execution_delay_time_);
       buffer.writeDouble(stream_integration_duration_);
       buffer.writeLong(timestamp_);
-
    }
 
    @Override
@@ -166,12 +169,16 @@ public class QueueableMessage implements ROS2Message<QueueableMessage>
       execution_delay_time_ = buffer.readDouble();
       stream_integration_duration_ = buffer.readDouble();
       timestamp_ = buffer.readLong();
-
    }
 
    @Override
    public void set(QueueableMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       execution_mode_ = from.execution_mode_;
       message_id_ = from.message_id_;
@@ -179,7 +186,6 @@ public class QueueableMessage implements ROS2Message<QueueableMessage>
       execution_delay_time_ = from.execution_delay_time_;
       stream_integration_duration_ = from.stream_integration_duration_;
       timestamp_ = from.timestamp_;
-
    }
 
    public long getSequenceId()
@@ -252,7 +258,6 @@ public class QueueableMessage implements ROS2Message<QueueableMessage>
       this.timestamp_ = timestamp_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -279,7 +284,7 @@ public class QueueableMessage implements ROS2Message<QueueableMessage>
       builder.append("timestamp_=");
       builder.append(timestamp_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

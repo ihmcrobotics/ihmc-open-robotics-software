@@ -37,6 +37,11 @@ public class PeerClockOffsetEstimatorPingMessage implements ROS2Message<PeerCloc
    public static final java.lang.String name = "ihmc_common_msgs::msg::dds_::PeerClockOffsetEstimatorPingMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of ihmc_common_msgs/msg/PeerClockOffsetEstimatorPingMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_7aa3e8db819c87f4503aa2cd17f39af48cb0ad7c0d61060093ac8691882a73a5";
+
+   /**
       If this is a request message, else it's a reply message
    */
    private boolean is_request_;
@@ -59,12 +64,10 @@ public class PeerClockOffsetEstimatorPingMessage implements ROS2Message<PeerCloc
 
    public PeerClockOffsetEstimatorPingMessage()
    {
-      is_request_ = (boolean) false;
       request_target_ = new ihmc_common_msgs.GuidMessage();
       reply_target_ = new ihmc_common_msgs.GuidMessage();
       request_send_time_ = new ihmc_common_msgs.InstantMessage();
       reply_send_time_ = new ihmc_common_msgs.InstantMessage();
-
    }
 
    public PeerClockOffsetEstimatorPingMessage(PeerClockOffsetEstimatorPingMessage from)
@@ -78,7 +81,7 @@ public class PeerClockOffsetEstimatorPingMessage implements ROS2Message<PeerCloc
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // is_request_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // is_request_
       currentAlignment += request_target_.calculateSizeBytes(currentAlignment);
       currentAlignment += reply_target_.calculateSizeBytes(currentAlignment);
       currentAlignment += request_send_time_.calculateSizeBytes(currentAlignment);
@@ -95,7 +98,6 @@ public class PeerClockOffsetEstimatorPingMessage implements ROS2Message<PeerCloc
       reply_target_.serialize(buffer);
       request_send_time_.serialize(buffer);
       reply_send_time_.serialize(buffer);
-
    }
 
    @Override
@@ -106,18 +108,21 @@ public class PeerClockOffsetEstimatorPingMessage implements ROS2Message<PeerCloc
       reply_target_.deserialize(buffer);
       request_send_time_.deserialize(buffer);
       reply_send_time_.deserialize(buffer);
-
    }
 
    @Override
    public void set(PeerClockOffsetEstimatorPingMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       is_request_ = from.is_request_;
       request_target_.set(from.request_target_);
       reply_target_.set(from.reply_target_);
       request_send_time_.set(from.request_send_time_);
       reply_send_time_.set(from.reply_send_time_);
-
    }
 
    public boolean getIsRequest()
@@ -150,7 +155,6 @@ public class PeerClockOffsetEstimatorPingMessage implements ROS2Message<PeerCloc
       return reply_send_time_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -167,7 +171,7 @@ public class PeerClockOffsetEstimatorPingMessage implements ROS2Message<PeerCloc
       builder.append("reply_send_time_=");
       builder.append(reply_send_time_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

@@ -33,6 +33,11 @@ public class MultiContactTrajectoryMessage implements ROS2Message<MultiContactTr
    public static final java.lang.String name = "controller_msgs::msg::dds_::MultiContactTrajectoryMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/MultiContactTrajectoryMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_deeebb9e2e29c2e1fdd550e51fd175b2e15a74cf2ee003b1dcf21ecd72afb1ac";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -43,6 +48,7 @@ public class MultiContactTrajectoryMessage implements ROS2Message<MultiContactTr
    /**
       Target joint angles of the trajectory
    */
+   // Bounded sequence: at most 50 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLDoubleSequence joint_angles_;
    /**
       Terminal root joint pose in world frame
@@ -57,7 +63,6 @@ public class MultiContactTrajectoryMessage implements ROS2Message<MultiContactTr
    {
       joint_angles_ = new IDLDoubleSequence(0, 50);
       root_joint_pose_ = new us.ihmc.euclid.jros2.messages.EuclidPose3DMessage();
-
    }
 
    public MultiContactTrajectoryMessage(MultiContactTrajectoryMessage from)
@@ -71,11 +76,11 @@ public class MultiContactTrajectoryMessage implements ROS2Message<MultiContactTr
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // trajectory_duration_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // trajectory_duration_
       currentAlignment += joint_angles_.calculateSizeBytes(currentAlignment);
       currentAlignment += root_joint_pose_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // joint_name_hash_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // joint_name_hash_
 
       return currentAlignment - initialAlignment;
    }
@@ -88,7 +93,6 @@ public class MultiContactTrajectoryMessage implements ROS2Message<MultiContactTr
       joint_angles_.serialize(buffer);
       root_joint_pose_.serialize(buffer);
       buffer.writeInt(joint_name_hash_);
-
    }
 
    @Override
@@ -99,18 +103,21 @@ public class MultiContactTrajectoryMessage implements ROS2Message<MultiContactTr
       joint_angles_.deserialize(buffer);
       root_joint_pose_.deserialize(buffer);
       joint_name_hash_ = buffer.readInt();
-
    }
 
    @Override
    public void set(MultiContactTrajectoryMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       trajectory_duration_ = from.trajectory_duration_;
       joint_angles_.set(from.joint_angles_);
       root_joint_pose_.set(from.root_joint_pose_);
       joint_name_hash_ = from.joint_name_hash_;
-
    }
 
    public long getSequenceId()
@@ -153,7 +160,6 @@ public class MultiContactTrajectoryMessage implements ROS2Message<MultiContactTr
       this.joint_name_hash_ = joint_name_hash_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -170,7 +176,7 @@ public class MultiContactTrajectoryMessage implements ROS2Message<MultiContactTr
       builder.append("joint_name_hash_=");
       builder.append(joint_name_hash_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

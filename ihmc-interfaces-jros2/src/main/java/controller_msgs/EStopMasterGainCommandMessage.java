@@ -57,6 +57,11 @@ public class EStopMasterGainCommandMessage implements ROS2Message<EStopMasterGai
    public static final java.lang.String name = "controller_msgs::msg::dds_::EStopMasterGainCommandMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/EStopMasterGainCommandMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_69e2e17f8b0c7f773b9a718653dd4c56a8c1cdf0d43440a2bdb6b0915a32bfdd";
+
+   /**
       Auto startup and shutdown
    */
    private boolean request_startup_;
@@ -106,25 +111,6 @@ public class EStopMasterGainCommandMessage implements ROS2Message<EStopMasterGai
 
    public EStopMasterGainCommandMessage()
    {
-      request_startup_ = (boolean) false;
-      request_shutdown_ = (boolean) false;
-      execute_startup_shutdown_ = (boolean) false;
-      estop_ = (boolean) false;
-      execute_estop_ = (boolean) false;
-      execute_master_gain_ = (boolean) false;
-      servo_robot_ = (boolean) false;
-      execute_servo_robot_ = (boolean) false;
-      unservo_quickly_ = (boolean) false;
-      execute_unservo_quickly_ = (boolean) false;
-      enable_publishing_to_robot_ = (boolean) false;
-      execute_enable_publishing_to_robot_ = (boolean) false;
-      clear_faults_ = (boolean) false;
-      execute_clear_faults_ = (boolean) false;
-      calibrate_robot_ = (boolean) false;
-      execute_calibrate_robot_ = (boolean) false;
-      enable_actuators_ = (boolean) false;
-      execute_enable_actuators_ = (boolean) false;
-
    }
 
    public EStopMasterGainCommandMessage(EStopMasterGainCommandMessage from)
@@ -138,25 +124,25 @@ public class EStopMasterGainCommandMessage implements ROS2Message<EStopMasterGai
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // request_startup_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // request_shutdown_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // execute_startup_shutdown_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // estop_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // execute_estop_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // desired_master_gain_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // execute_master_gain_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // servo_robot_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // execute_servo_robot_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // unservo_quickly_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // execute_unservo_quickly_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // enable_publishing_to_robot_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // execute_enable_publishing_to_robot_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // clear_faults_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // execute_clear_faults_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // calibrate_robot_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // execute_calibrate_robot_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // enable_actuators_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // execute_enable_actuators_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // request_startup_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // request_shutdown_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // execute_startup_shutdown_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // estop_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // execute_estop_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // desired_master_gain_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // execute_master_gain_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // servo_robot_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // execute_servo_robot_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // unservo_quickly_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // execute_unservo_quickly_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // enable_publishing_to_robot_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // execute_enable_publishing_to_robot_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // clear_faults_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // execute_clear_faults_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // calibrate_robot_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // execute_calibrate_robot_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // enable_actuators_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // execute_enable_actuators_
 
       return currentAlignment - initialAlignment;
    }
@@ -183,7 +169,6 @@ public class EStopMasterGainCommandMessage implements ROS2Message<EStopMasterGai
       buffer.writeBoolean(execute_calibrate_robot_);
       buffer.writeBoolean(enable_actuators_);
       buffer.writeBoolean(execute_enable_actuators_);
-
    }
 
    @Override
@@ -208,12 +193,16 @@ public class EStopMasterGainCommandMessage implements ROS2Message<EStopMasterGai
       execute_calibrate_robot_ = buffer.readBoolean();
       enable_actuators_ = buffer.readBoolean();
       execute_enable_actuators_ = buffer.readBoolean();
-
    }
 
    @Override
    public void set(EStopMasterGainCommandMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       request_startup_ = from.request_startup_;
       request_shutdown_ = from.request_shutdown_;
       execute_startup_shutdown_ = from.execute_startup_shutdown_;
@@ -233,7 +222,6 @@ public class EStopMasterGainCommandMessage implements ROS2Message<EStopMasterGai
       execute_calibrate_robot_ = from.execute_calibrate_robot_;
       enable_actuators_ = from.enable_actuators_;
       execute_enable_actuators_ = from.execute_enable_actuators_;
-
    }
 
    public boolean getRequestStartup()
@@ -426,7 +414,6 @@ public class EStopMasterGainCommandMessage implements ROS2Message<EStopMasterGai
       this.execute_enable_actuators_ = execute_enable_actuators_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -471,7 +458,7 @@ public class EStopMasterGainCommandMessage implements ROS2Message<EStopMasterGai
       builder.append("execute_enable_actuators_=");
       builder.append(execute_enable_actuators_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

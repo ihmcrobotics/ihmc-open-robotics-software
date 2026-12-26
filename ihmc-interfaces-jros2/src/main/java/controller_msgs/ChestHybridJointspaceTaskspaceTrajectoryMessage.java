@@ -32,6 +32,11 @@ public class ChestHybridJointspaceTaskspaceTrajectoryMessage implements ROS2Mess
    public static final java.lang.String name = "controller_msgs::msg::dds_::ChestHybridJointspaceTaskspaceTrajectoryMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/ChestHybridJointspaceTaskspaceTrajectoryMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_37456383d9a1af1b42e1fbe65d26feaf3a83215d7882ea63c814aaae37f7ae2a";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -49,7 +54,6 @@ public class ChestHybridJointspaceTaskspaceTrajectoryMessage implements ROS2Mess
    {
       taskspace_trajectory_message_ = new ihmc_common_msgs.SO3TrajectoryMessage();
       jointspace_trajectory_message_ = new controller_msgs.JointspaceTrajectoryMessage();
-
    }
 
    public ChestHybridJointspaceTaskspaceTrajectoryMessage(ChestHybridJointspaceTaskspaceTrajectoryMessage from)
@@ -63,7 +67,7 @@ public class ChestHybridJointspaceTaskspaceTrajectoryMessage implements ROS2Mess
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
       currentAlignment += taskspace_trajectory_message_.calculateSizeBytes(currentAlignment);
       currentAlignment += jointspace_trajectory_message_.calculateSizeBytes(currentAlignment);
 
@@ -76,7 +80,6 @@ public class ChestHybridJointspaceTaskspaceTrajectoryMessage implements ROS2Mess
       buffer.writeLong(sequence_id_);
       taskspace_trajectory_message_.serialize(buffer);
       jointspace_trajectory_message_.serialize(buffer);
-
    }
 
    @Override
@@ -85,16 +88,19 @@ public class ChestHybridJointspaceTaskspaceTrajectoryMessage implements ROS2Mess
       sequence_id_ = buffer.readLong();
       taskspace_trajectory_message_.deserialize(buffer);
       jointspace_trajectory_message_.deserialize(buffer);
-
    }
 
    @Override
    public void set(ChestHybridJointspaceTaskspaceTrajectoryMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       taskspace_trajectory_message_.set(from.taskspace_trajectory_message_);
       jointspace_trajectory_message_.set(from.jointspace_trajectory_message_);
-
    }
 
    public long getSequenceId()
@@ -117,7 +123,6 @@ public class ChestHybridJointspaceTaskspaceTrajectoryMessage implements ROS2Mess
       return jointspace_trajectory_message_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -130,7 +135,7 @@ public class ChestHybridJointspaceTaskspaceTrajectoryMessage implements ROS2Mess
       builder.append("jointspace_trajectory_message_=");
       builder.append(jointspace_trajectory_message_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

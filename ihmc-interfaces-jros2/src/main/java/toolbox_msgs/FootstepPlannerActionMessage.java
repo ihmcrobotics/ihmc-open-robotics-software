@@ -26,19 +26,23 @@ public class FootstepPlannerActionMessage implements ROS2Message<FootstepPlanner
    public static final java.lang.String name = "toolbox_msgs::msg::dds_::FootstepPlannerActionMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of toolbox_msgs/msg/FootstepPlannerActionMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_89e9362852aa0685ba3e91dc74fe477c2ffe6097758197d964c11ae927c57b75";
+
+   /**
       Halts the footstep planner
    */
-   public static final byte FOOTSTEP_PLANNER_REQUESTED_ACTION_HALT = 0;
+   public static final byte FOOTSTEP_PLANNER_REQUESTED_ACTION_HALT = (byte) 0;
    /**
       Planner will publish it's current parameters
    */
-   public static final byte FOOTSTEP_PLANNER_REQUESTED_ACTION_PUBLISH_PARAMETERS = 1;
+   public static final byte FOOTSTEP_PLANNER_REQUESTED_ACTION_PUBLISH_PARAMETERS = (byte) 1;
    private byte requested_action_;
 
    public FootstepPlannerActionMessage()
    {
       requested_action_ = (byte) 255;
-
    }
 
    public FootstepPlannerActionMessage(FootstepPlannerActionMessage from)
@@ -52,7 +56,7 @@ public class FootstepPlannerActionMessage implements ROS2Message<FootstepPlanner
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // requested_action_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // requested_action_
 
       return currentAlignment - initialAlignment;
    }
@@ -61,21 +65,23 @@ public class FootstepPlannerActionMessage implements ROS2Message<FootstepPlanner
    public void serialize(CDRBuffer buffer)
    {
       buffer.writeByte(requested_action_);
-
    }
 
    @Override
    public void deserialize(CDRBuffer buffer)
    {
       requested_action_ = buffer.readByte();
-
    }
 
    @Override
    public void set(FootstepPlannerActionMessage from)
    {
-      requested_action_ = from.requested_action_;
+      if (from == this)
+      {
+         return;
+      }
 
+      requested_action_ = from.requested_action_;
    }
 
    public byte getRequestedAction()
@@ -87,7 +93,6 @@ public class FootstepPlannerActionMessage implements ROS2Message<FootstepPlanner
    {
       this.requested_action_ = requested_action_;
    }
-
 
    @Override
    public java.lang.String toString()
@@ -101,7 +106,7 @@ public class FootstepPlannerActionMessage implements ROS2Message<FootstepPlanner
       builder.append("requested_action_=");
       builder.append(requested_action_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

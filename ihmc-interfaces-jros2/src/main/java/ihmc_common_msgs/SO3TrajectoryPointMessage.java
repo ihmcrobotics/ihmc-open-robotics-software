@@ -35,6 +35,11 @@ public class SO3TrajectoryPointMessage implements ROS2Message<SO3TrajectoryPoint
    public static final java.lang.String name = "ihmc_common_msgs::msg::dds_::SO3TrajectoryPointMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of ihmc_common_msgs/msg/SO3TrajectoryPointMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_56d7c90c1384d6791288f3e9a6a0483bc7fcbb07a6235160791f20f99eb44ae7";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -55,7 +60,6 @@ public class SO3TrajectoryPointMessage implements ROS2Message<SO3TrajectoryPoint
    {
       orientation_ = new us.ihmc.euclid.jros2.messages.EuclidQuaternionMessage();
       angular_velocity_ = new us.ihmc.euclid.jros2.messages.EuclidVector3DMessage();
-
    }
 
    public SO3TrajectoryPointMessage(SO3TrajectoryPointMessage from)
@@ -69,8 +73,8 @@ public class SO3TrajectoryPointMessage implements ROS2Message<SO3TrajectoryPoint
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // time_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // time_
       currentAlignment += orientation_.calculateSizeBytes(currentAlignment);
       currentAlignment += angular_velocity_.calculateSizeBytes(currentAlignment);
 
@@ -84,7 +88,6 @@ public class SO3TrajectoryPointMessage implements ROS2Message<SO3TrajectoryPoint
       buffer.writeDouble(time_);
       orientation_.serialize(buffer);
       angular_velocity_.serialize(buffer);
-
    }
 
    @Override
@@ -94,17 +97,20 @@ public class SO3TrajectoryPointMessage implements ROS2Message<SO3TrajectoryPoint
       time_ = buffer.readDouble();
       orientation_.deserialize(buffer);
       angular_velocity_.deserialize(buffer);
-
    }
 
    @Override
    public void set(SO3TrajectoryPointMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       time_ = from.time_;
       orientation_.set(from.orientation_);
       angular_velocity_.set(from.angular_velocity_);
-
    }
 
    public long getSequenceId()
@@ -137,7 +143,6 @@ public class SO3TrajectoryPointMessage implements ROS2Message<SO3TrajectoryPoint
       return angular_velocity_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -152,7 +157,7 @@ public class SO3TrajectoryPointMessage implements ROS2Message<SO3TrajectoryPoint
       builder.append("angular_velocity_=");
       builder.append(angular_velocity_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

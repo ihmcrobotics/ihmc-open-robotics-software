@@ -86,6 +86,11 @@ public class AStarBodyPathPlannerParametersPacket implements ROS2Message<AStarBo
 {
    public static final java.lang.String name = "toolbox_msgs::msg::dds_::AStarBodyPathPlannerParametersPacket_";
 
+   /**
+    * RIHS01 type description hash (REP-2011) of toolbox_msgs/msg/AStarBodyPathPlannerParametersPacket, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_910d23f5d41a48757b3097d34e16e2471e9b193db9d1e39119e14b38e5074a84";
+
    public static final double DEFAULT_NO_VALUE = -11.1;
    /**
       Unique ID used to identify this message.
@@ -174,9 +179,6 @@ public class AStarBodyPathPlannerParametersPacket implements ROS2Message<AStarBo
 
    public AStarBodyPathPlannerParametersPacket()
    {
-      check_for_collisions_ = (boolean) false;
-      perform_smoothing_ = (boolean) false;
-
    }
 
    public AStarBodyPathPlannerParametersPacket(AStarBodyPathPlannerParametersPacket from)
@@ -190,27 +192,27 @@ public class AStarBodyPathPlannerParametersPacket implements ROS2Message<AStarBo
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // check_for_collisions_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // perform_smoothing_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // snap_radius_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // min_snap_height_threshold_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // incline_cost_weight_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // incline_cost_deadband_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // max_incline_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // collision_box_size_y_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // collision_box_size_x_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // collision_box_ground_clearance_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // smoother_collision_weight_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // smoother_smoothness_weight_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // smoother_turn_point_smoothness_discount_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // smoother_min_curvature_to_penalize_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // smoother_equal_spacing_weight_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // smoother_displacement_weight_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // smoother_hill_climb_gain_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // smoother_gradient_threshold_to_terminate_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // collision_start_tolerance_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // obstacle_clearance_cost_weight_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // check_for_collisions_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // perform_smoothing_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // snap_radius_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // min_snap_height_threshold_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // incline_cost_weight_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // incline_cost_deadband_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // max_incline_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // collision_box_size_y_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // collision_box_size_x_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // collision_box_ground_clearance_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // smoother_collision_weight_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // smoother_smoothness_weight_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // smoother_turn_point_smoothness_discount_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // smoother_min_curvature_to_penalize_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // smoother_equal_spacing_weight_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // smoother_displacement_weight_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // smoother_hill_climb_gain_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // smoother_gradient_threshold_to_terminate_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // collision_start_tolerance_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // obstacle_clearance_cost_weight_
 
       return currentAlignment - initialAlignment;
    }
@@ -239,7 +241,6 @@ public class AStarBodyPathPlannerParametersPacket implements ROS2Message<AStarBo
       buffer.writeDouble(smoother_gradient_threshold_to_terminate_);
       buffer.writeDouble(collision_start_tolerance_);
       buffer.writeDouble(obstacle_clearance_cost_weight_);
-
    }
 
    @Override
@@ -266,12 +267,16 @@ public class AStarBodyPathPlannerParametersPacket implements ROS2Message<AStarBo
       smoother_gradient_threshold_to_terminate_ = buffer.readDouble();
       collision_start_tolerance_ = buffer.readDouble();
       obstacle_clearance_cost_weight_ = buffer.readDouble();
-
    }
 
    @Override
    public void set(AStarBodyPathPlannerParametersPacket from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       check_for_collisions_ = from.check_for_collisions_;
       perform_smoothing_ = from.perform_smoothing_;
@@ -293,7 +298,6 @@ public class AStarBodyPathPlannerParametersPacket implements ROS2Message<AStarBo
       smoother_gradient_threshold_to_terminate_ = from.smoother_gradient_threshold_to_terminate_;
       collision_start_tolerance_ = from.collision_start_tolerance_;
       obstacle_clearance_cost_weight_ = from.obstacle_clearance_cost_weight_;
-
    }
 
    public long getSequenceId()
@@ -506,7 +510,6 @@ public class AStarBodyPathPlannerParametersPacket implements ROS2Message<AStarBo
       this.obstacle_clearance_cost_weight_ = obstacle_clearance_cost_weight_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -557,7 +560,7 @@ public class AStarBodyPathPlannerParametersPacket implements ROS2Message<AStarBo
       builder.append("obstacle_clearance_cost_weight_=");
       builder.append(obstacle_clearance_cost_weight_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

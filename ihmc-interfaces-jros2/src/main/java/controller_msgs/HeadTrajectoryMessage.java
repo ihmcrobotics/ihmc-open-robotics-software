@@ -31,6 +31,11 @@ public class HeadTrajectoryMessage implements ROS2Message<HeadTrajectoryMessage>
    public static final java.lang.String name = "controller_msgs::msg::dds_::HeadTrajectoryMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/HeadTrajectoryMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_2065c64decd3ceec4b0419047d2e6eafe4af22c28cc12d164a43fc7e034c5ac0";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -42,7 +47,6 @@ public class HeadTrajectoryMessage implements ROS2Message<HeadTrajectoryMessage>
    public HeadTrajectoryMessage()
    {
       so3_trajectory_ = new ihmc_common_msgs.SO3TrajectoryMessage();
-
    }
 
    public HeadTrajectoryMessage(HeadTrajectoryMessage from)
@@ -56,7 +60,7 @@ public class HeadTrajectoryMessage implements ROS2Message<HeadTrajectoryMessage>
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
       currentAlignment += so3_trajectory_.calculateSizeBytes(currentAlignment);
 
       return currentAlignment - initialAlignment;
@@ -67,7 +71,6 @@ public class HeadTrajectoryMessage implements ROS2Message<HeadTrajectoryMessage>
    {
       buffer.writeLong(sequence_id_);
       so3_trajectory_.serialize(buffer);
-
    }
 
    @Override
@@ -75,15 +78,18 @@ public class HeadTrajectoryMessage implements ROS2Message<HeadTrajectoryMessage>
    {
       sequence_id_ = buffer.readLong();
       so3_trajectory_.deserialize(buffer);
-
    }
 
    @Override
    public void set(HeadTrajectoryMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       so3_trajectory_.set(from.so3_trajectory_);
-
    }
 
    public long getSequenceId()
@@ -101,7 +107,6 @@ public class HeadTrajectoryMessage implements ROS2Message<HeadTrajectoryMessage>
       return so3_trajectory_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -112,7 +117,7 @@ public class HeadTrajectoryMessage implements ROS2Message<HeadTrajectoryMessage>
       builder.append("so3_trajectory_=");
       builder.append(so3_trajectory_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

@@ -40,15 +40,20 @@ public class BodyPathPlanMessage implements ROS2Message<BodyPathPlanMessage>
    public static final java.lang.String name = "toolbox_msgs::msg::dds_::BodyPathPlanMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of toolbox_msgs/msg/BodyPathPlanMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_0b005f7e3c214382b828603aca951207ea914415af91ac59017d6a391a3292db";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
-   public static final byte FOOTSTEP_PLANNING_RESULT_OPTIMAL_SOLUTION = 0;
-   public static final byte FOOTSTEP_PLANNING_RESULT_SUB_OPTIMAL_SOLUTION = 1;
-   public static final byte FOOTSTEP_PLANNING_RESULT_TIMED_OUT_BEFORE_SOLUTION = 2;
-   public static final byte FOOTSTEP_PLANNING_RESULT_NO_PATH_EXISTS = 3;
-   public static final byte FOOTSTEP_PLANNING_RESULT_SNAPPING_FAILED = 4;
-   public static final byte FOOTSTEP_PLANNING_RESULT_PLANNER_FAILED = 5;
+   public static final byte FOOTSTEP_PLANNING_RESULT_OPTIMAL_SOLUTION = (byte) 0;
+   public static final byte FOOTSTEP_PLANNING_RESULT_SUB_OPTIMAL_SOLUTION = (byte) 1;
+   public static final byte FOOTSTEP_PLANNING_RESULT_TIMED_OUT_BEFORE_SOLUTION = (byte) 2;
+   public static final byte FOOTSTEP_PLANNING_RESULT_NO_PATH_EXISTS = (byte) 3;
+   public static final byte FOOTSTEP_PLANNING_RESULT_SNAPPING_FAILED = (byte) 4;
+   public static final byte FOOTSTEP_PLANNING_RESULT_PLANNER_FAILED = (byte) 5;
    public static final int NO_PLAN_ID = -1;
    private byte footstep_planning_result_;
    private int plan_id_;
@@ -60,12 +65,11 @@ public class BodyPathPlanMessage implements ROS2Message<BodyPathPlanMessage>
    public BodyPathPlanMessage()
    {
       footstep_planning_result_ = (byte) 255;
-      plan_id_ = (int) -1;
+      plan_id_ = -1;
       planar_regions_list_ = new perception_msgs.PlanarRegionsListMessage();
       body_path_ = new IDLObjectSequence<us.ihmc.euclid.jros2.messages.EuclidPose3DMessage>(us.ihmc.euclid.jros2.messages.EuclidPose3DMessage.class);
       path_planner_start_pose_ = new geometry_msgs.Pose2D();
       path_planner_goal_pose_ = new geometry_msgs.Pose2D();
-
    }
 
    public BodyPathPlanMessage(BodyPathPlanMessage from)
@@ -79,9 +83,9 @@ public class BodyPathPlanMessage implements ROS2Message<BodyPathPlanMessage>
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // footstep_planning_result_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // plan_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // footstep_planning_result_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // plan_id_
       currentAlignment += planar_regions_list_.calculateSizeBytes(currentAlignment);
       currentAlignment += body_path_.calculateSizeBytes(currentAlignment);
       currentAlignment += path_planner_start_pose_.calculateSizeBytes(currentAlignment);
@@ -100,7 +104,6 @@ public class BodyPathPlanMessage implements ROS2Message<BodyPathPlanMessage>
       body_path_.serialize(buffer);
       path_planner_start_pose_.serialize(buffer);
       path_planner_goal_pose_.serialize(buffer);
-
    }
 
    @Override
@@ -113,20 +116,23 @@ public class BodyPathPlanMessage implements ROS2Message<BodyPathPlanMessage>
       body_path_.deserialize(buffer);
       path_planner_start_pose_.deserialize(buffer);
       path_planner_goal_pose_.deserialize(buffer);
-
    }
 
    @Override
    public void set(BodyPathPlanMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       footstep_planning_result_ = from.footstep_planning_result_;
       plan_id_ = from.plan_id_;
       planar_regions_list_.set(from.planar_regions_list_);
-      body_path_.set(from.body_path_);
+      body_path_.set(from.body_path_, us.ihmc.euclid.jros2.messages.EuclidPose3DMessage::set); // copies the elements, never shares them
       path_planner_start_pose_.set(from.path_planner_start_pose_);
       path_planner_goal_pose_.set(from.path_planner_goal_pose_);
-
    }
 
    public long getSequenceId()
@@ -179,7 +185,6 @@ public class BodyPathPlanMessage implements ROS2Message<BodyPathPlanMessage>
       return path_planner_goal_pose_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -214,7 +219,7 @@ public class BodyPathPlanMessage implements ROS2Message<BodyPathPlanMessage>
       builder.append("path_planner_goal_pose_=");
       builder.append(path_planner_goal_pose_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

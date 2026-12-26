@@ -32,6 +32,11 @@ public class MessageCollection implements ROS2Message<MessageCollection>
    public static final java.lang.String name = "ihmc_common_msgs::msg::dds_::MessageCollection_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of ihmc_common_msgs/msg/MessageCollection, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_02ee06f06e376bbe6f2cf6345af93b17a510b195c7fd8fc5d3a9507a3f1f6216";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -43,7 +48,6 @@ public class MessageCollection implements ROS2Message<MessageCollection>
    public MessageCollection()
    {
       sequences_ = new IDLIntSequence();
-
    }
 
    public MessageCollection(MessageCollection from)
@@ -57,7 +61,7 @@ public class MessageCollection implements ROS2Message<MessageCollection>
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
       currentAlignment += sequences_.calculateSizeBytes(currentAlignment);
 
       return currentAlignment - initialAlignment;
@@ -68,7 +72,6 @@ public class MessageCollection implements ROS2Message<MessageCollection>
    {
       buffer.writeLong(sequence_id_);
       sequences_.serialize(buffer);
-
    }
 
    @Override
@@ -76,15 +79,18 @@ public class MessageCollection implements ROS2Message<MessageCollection>
    {
       sequence_id_ = buffer.readLong();
       sequences_.deserialize(buffer);
-
    }
 
    @Override
    public void set(MessageCollection from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       sequences_.set(from.sequences_);
-
    }
 
    public long getSequenceId()
@@ -102,7 +108,6 @@ public class MessageCollection implements ROS2Message<MessageCollection>
       return sequences_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -113,7 +118,7 @@ public class MessageCollection implements ROS2Message<MessageCollection>
       builder.append("sequences_=");
       builder.append(sequences_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

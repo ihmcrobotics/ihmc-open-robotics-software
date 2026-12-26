@@ -35,8 +35,13 @@ public class FootTrajectoryMessage implements ROS2Message<FootTrajectoryMessage>
 {
    public static final java.lang.String name = "controller_msgs::msg::dds_::FootTrajectoryMessage_";
 
-   public static final byte ROBOT_SIDE_LEFT = 0;
-   public static final byte ROBOT_SIDE_RIGHT = 1;
+   /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/FootTrajectoryMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_277b5bf2df1522a3fb93d571c555b5f29e2f9d2f2cd53618200c9c184808a518";
+
+   public static final byte ROBOT_SIDE_LEFT = (byte) 0;
+   public static final byte ROBOT_SIDE_RIGHT = (byte) 1;
    /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
@@ -54,7 +59,6 @@ public class FootTrajectoryMessage implements ROS2Message<FootTrajectoryMessage>
    {
       robot_side_ = (byte) 255;
       se3_trajectory_ = new ihmc_common_msgs.SE3TrajectoryMessage();
-
    }
 
    public FootTrajectoryMessage(FootTrajectoryMessage from)
@@ -68,8 +72,8 @@ public class FootTrajectoryMessage implements ROS2Message<FootTrajectoryMessage>
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // robot_side_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // robot_side_
       currentAlignment += se3_trajectory_.calculateSizeBytes(currentAlignment);
 
       return currentAlignment - initialAlignment;
@@ -81,7 +85,6 @@ public class FootTrajectoryMessage implements ROS2Message<FootTrajectoryMessage>
       buffer.writeLong(sequence_id_);
       buffer.writeByte(robot_side_);
       se3_trajectory_.serialize(buffer);
-
    }
 
    @Override
@@ -90,16 +93,19 @@ public class FootTrajectoryMessage implements ROS2Message<FootTrajectoryMessage>
       sequence_id_ = buffer.readLong();
       robot_side_ = buffer.readByte();
       se3_trajectory_.deserialize(buffer);
-
    }
 
    @Override
    public void set(FootTrajectoryMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       robot_side_ = from.robot_side_;
       se3_trajectory_.set(from.se3_trajectory_);
-
    }
 
    public long getSequenceId()
@@ -127,7 +133,6 @@ public class FootTrajectoryMessage implements ROS2Message<FootTrajectoryMessage>
       return se3_trajectory_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -144,7 +149,7 @@ public class FootTrajectoryMessage implements ROS2Message<FootTrajectoryMessage>
       builder.append("se3_trajectory_=");
       builder.append(se3_trajectory_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

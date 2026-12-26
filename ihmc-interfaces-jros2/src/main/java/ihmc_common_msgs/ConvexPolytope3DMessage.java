@@ -22,14 +22,19 @@ public class ConvexPolytope3DMessage implements ROS2Message<ConvexPolytope3DMess
    public static final java.lang.String name = "ihmc_common_msgs::msg::dds_::ConvexPolytope3DMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of ihmc_common_msgs/msg/ConvexPolytope3DMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_ab17d244d69814964ca97f7fc9266e2ee0fb2a87e88c8cf1bee3c98273a644fa";
+
+   /**
       Vertices of the polytope, see ConvexPolytope3D.
    */
+   // Bounded sequence: at most 50 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLObjectSequence<us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage> vertices_;
 
    public ConvexPolytope3DMessage()
    {
       vertices_ = new IDLObjectSequence<us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage>(0, 50, us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage.class);
-
    }
 
    public ConvexPolytope3DMessage(ConvexPolytope3DMessage from)
@@ -52,28 +57,29 @@ public class ConvexPolytope3DMessage implements ROS2Message<ConvexPolytope3DMess
    public void serialize(CDRBuffer buffer)
    {
       vertices_.serialize(buffer);
-
    }
 
    @Override
    public void deserialize(CDRBuffer buffer)
    {
       vertices_.deserialize(buffer);
-
    }
 
    @Override
    public void set(ConvexPolytope3DMessage from)
    {
-      vertices_.set(from.vertices_);
+      if (from == this)
+      {
+         return;
+      }
 
+      vertices_.set(from.vertices_, us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage::set); // copies the elements, never shares them
    }
 
    public IDLObjectSequence<us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage> getVertices()
    {
       return vertices_;
    }
-
 
    @Override
    public java.lang.String toString()
@@ -83,7 +89,7 @@ public class ConvexPolytope3DMessage implements ROS2Message<ConvexPolytope3DMess
       builder.append("vertices_=");
       builder.append(vertices_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

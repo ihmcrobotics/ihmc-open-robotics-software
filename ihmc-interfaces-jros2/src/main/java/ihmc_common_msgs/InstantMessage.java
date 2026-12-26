@@ -28,6 +28,11 @@ public class InstantMessage implements ROS2Message<InstantMessage>
    public static final java.lang.String name = "ihmc_common_msgs::msg::dds_::InstantMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of ihmc_common_msgs/msg/InstantMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_d37e4d86db94c1afbcf5ad95fb3871249b263bc23e6ef062ebe45f7d8db9a750";
+
+   /**
       Seconds elapsed since the standard Java epoch of 1970-01-01T00:00:00Z
    */
    private long seconds_since_epoch_;
@@ -51,8 +56,8 @@ public class InstantMessage implements ROS2Message<InstantMessage>
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // seconds_since_epoch_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // additional_nanos_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // seconds_since_epoch_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // additional_nanos_
 
       return currentAlignment - initialAlignment;
    }
@@ -62,7 +67,6 @@ public class InstantMessage implements ROS2Message<InstantMessage>
    {
       buffer.writeLong(seconds_since_epoch_);
       buffer.writeLong(additional_nanos_);
-
    }
 
    @Override
@@ -70,15 +74,18 @@ public class InstantMessage implements ROS2Message<InstantMessage>
    {
       seconds_since_epoch_ = buffer.readLong();
       additional_nanos_ = buffer.readLong();
-
    }
 
    @Override
    public void set(InstantMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       seconds_since_epoch_ = from.seconds_since_epoch_;
       additional_nanos_ = from.additional_nanos_;
-
    }
 
    public long getSecondsSinceEpoch()
@@ -101,7 +108,6 @@ public class InstantMessage implements ROS2Message<InstantMessage>
       this.additional_nanos_ = additional_nanos_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -112,7 +118,7 @@ public class InstantMessage implements ROS2Message<InstantMessage>
       builder.append("additional_nanos_=");
       builder.append(additional_nanos_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

@@ -21,6 +21,7 @@ public class EuclidTransformMessage implements ROS2Message<EuclidTransformMessag
     * ROS 2 type name - REQUIRED by jros2
     */
    public static final String name = "geometry_msgs::msg::dds_::Transform_";
+   public static final String typeHash = geometry_msgs.Transform.typeHash;
 
    private final RigidBodyTransform transform;
 

@@ -51,6 +51,11 @@ public class SystemResourceUsageMessage implements ROS2Message<SystemResourceUsa
 {
    public static final java.lang.String name = "system_monitor_msgs::msg::dds_::SystemResourceUsageMessage_";
 
+   /**
+    * RIHS01 type description hash (REP-2011) of system_monitor_msgs/msg/SystemResourceUsageMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_3faf46b69f65220eb3c724fa09d756e6229f36f5116e9a5fdacbdfbc8231c1be";
+
    private final StringBuilder uptime_;
    /**
       ======== System memory statistics ========
@@ -112,7 +117,7 @@ public class SystemResourceUsageMessage implements ROS2Message<SystemResourceUsa
 
    public SystemResourceUsageMessage()
    {
-      uptime_ = new StringBuilder();
+      uptime_ = new StringBuilder(16);
       cpu_usages_ = new IDLFloatSequence();
       cpu_temps_ = new IDLFloatSequence();
       iface_names_ = new IDLStringSequence();
@@ -123,7 +128,6 @@ public class SystemResourceUsageMessage implements ROS2Message<SystemResourceUsa
       nvidia_gpu_memory_total_ = new IDLFloatSequence();
       nvidia_gpu_utilization_ = new IDLFloatSequence();
       nvidia_gpu_temps_ = new IDLFloatSequence();
-
    }
 
    public SystemResourceUsageMessage(SystemResourceUsageMessage from)
@@ -137,17 +141,17 @@ public class SystemResourceUsageMessage implements ROS2Message<SystemResourceUsa
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4) + (1 * uptime_.length()) + 1; // uptime_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // memory_used_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // memory_total_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // cpu_count_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4 + CDRBuffer.utf8Length(uptime_) + 1; // uptime_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // memory_used_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // memory_total_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // cpu_count_
       currentAlignment += cpu_usages_.calculateSizeBytes(currentAlignment);
       currentAlignment += cpu_temps_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // iface_count_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // iface_count_
       currentAlignment += iface_names_.calculateSizeBytes(currentAlignment);
       currentAlignment += iface_rx_kbps_.calculateSizeBytes(currentAlignment);
       currentAlignment += iface_tx_kbps_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // nvidia_gpu_count_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // nvidia_gpu_count_
       currentAlignment += nvidia_gpu_models_.calculateSizeBytes(currentAlignment);
       currentAlignment += nvidia_gpu_memory_used_.calculateSizeBytes(currentAlignment);
       currentAlignment += nvidia_gpu_memory_total_.calculateSizeBytes(currentAlignment);
@@ -176,7 +180,6 @@ public class SystemResourceUsageMessage implements ROS2Message<SystemResourceUsa
       nvidia_gpu_memory_total_.serialize(buffer);
       nvidia_gpu_utilization_.serialize(buffer);
       nvidia_gpu_temps_.serialize(buffer);
-
    }
 
    @Override
@@ -198,14 +201,18 @@ public class SystemResourceUsageMessage implements ROS2Message<SystemResourceUsa
       nvidia_gpu_memory_total_.deserialize(buffer);
       nvidia_gpu_utilization_.deserialize(buffer);
       nvidia_gpu_temps_.deserialize(buffer);
-
    }
 
    @Override
    public void set(SystemResourceUsageMessage from)
    {
-      uptime_.delete(0, uptime_.length());
-      uptime_.insert(0, from.uptime_);
+      if (from == this)
+      {
+         return;
+      }
+
+      uptime_.setLength(0);
+      uptime_.append(from.uptime_);
       memory_used_ = from.memory_used_;
       memory_total_ = from.memory_total_;
       cpu_count_ = from.cpu_count_;
@@ -221,7 +228,6 @@ public class SystemResourceUsageMessage implements ROS2Message<SystemResourceUsa
       nvidia_gpu_memory_total_.set(from.nvidia_gpu_memory_total_);
       nvidia_gpu_utilization_.set(from.nvidia_gpu_utilization_);
       nvidia_gpu_temps_.set(from.nvidia_gpu_temps_);
-
    }
 
    public StringBuilder getUptime()
@@ -229,15 +235,35 @@ public class SystemResourceUsageMessage implements ROS2Message<SystemResourceUsa
       return uptime_;
    }
 
+   /**
+    * Returns a new {@link java.lang.String} with the content of uptime (allocates). {@link #getUptime()} gives
+    * allocation-free access to the {@link java.lang.StringBuilder} itself.
+    */
    public java.lang.String getUptimeAsString()
    {
       return uptime_.toString();
    }
 
+   /**
+    * Replaces the content of uptime with {@code s}. Allocation-free while {@code s} fits in the capacity of the field.
+    */
    public void setUptime(java.lang.String s)
    {
-      this.uptime_.delete(0, this.uptime_.length());
-      this.uptime_.insert(0, s);
+      this.uptime_.setLength(0);
+      this.uptime_.append(s);
+   }
+
+   /**
+    * Replaces the content of uptime with {@code s}, for example a reused {@link java.lang.StringBuilder}. Allocation-free while
+    * {@code s} fits in the capacity of the field.
+    */
+   public void setUptime(java.lang.CharSequence s)
+   {
+      if (s != this.uptime_)
+      {
+         this.uptime_.setLength(0);
+         this.uptime_.append(s);
+      }
    }
    public float getMemoryUsed()
    {
@@ -339,7 +365,6 @@ public class SystemResourceUsageMessage implements ROS2Message<SystemResourceUsa
       return nvidia_gpu_temps_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -378,7 +403,7 @@ public class SystemResourceUsageMessage implements ROS2Message<SystemResourceUsa
       builder.append("nvidia_gpu_temps_=");
       builder.append(nvidia_gpu_temps_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

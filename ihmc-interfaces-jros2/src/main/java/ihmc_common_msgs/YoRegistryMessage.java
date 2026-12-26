@@ -19,14 +19,19 @@ public class YoRegistryMessage implements ROS2Message<YoRegistryMessage>
    public static final java.lang.String name = "ihmc_common_msgs::msg::dds_::YoRegistryMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of ihmc_common_msgs/msg/YoRegistryMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_f8a5933700b2c87b0d8854e01b7925dca3ccf49947242194332547682db3f18b";
+
+   /**
       Depth first ordered uncompressed long bits variables
    */
+   // Bounded sequence: at most 10000 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLByteSequence data_;
 
    public YoRegistryMessage()
    {
       data_ = new IDLByteSequence(0, 10000);
-
    }
 
    public YoRegistryMessage(YoRegistryMessage from)
@@ -49,28 +54,29 @@ public class YoRegistryMessage implements ROS2Message<YoRegistryMessage>
    public void serialize(CDRBuffer buffer)
    {
       data_.serialize(buffer);
-
    }
 
    @Override
    public void deserialize(CDRBuffer buffer)
    {
       data_.deserialize(buffer);
-
    }
 
    @Override
    public void set(YoRegistryMessage from)
    {
-      data_.set(from.data_);
+      if (from == this)
+      {
+         return;
+      }
 
+      data_.set(from.data_);
    }
 
    public IDLByteSequence getData()
    {
       return data_;
    }
-
 
    @Override
    public java.lang.String toString()
@@ -80,7 +86,7 @@ public class YoRegistryMessage implements ROS2Message<YoRegistryMessage>
       builder.append("data_=");
       builder.append(data_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

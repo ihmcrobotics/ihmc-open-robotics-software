@@ -26,6 +26,11 @@ public class GuidMessage implements ROS2Message<GuidMessage>
    public static final java.lang.String name = "ihmc_common_msgs::msg::dds_::GuidMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of ihmc_common_msgs/msg/GuidMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_b8d40b1a7981cb3624aaa5c6d346dcc3fe8a6ca8b21a21f8ba217717478fe2a6";
+
+   /**
       Prefix
    */
    private final byte[] prefix_;
@@ -38,7 +43,6 @@ public class GuidMessage implements ROS2Message<GuidMessage>
    {
       prefix_ = new byte[12];
       entity_ = new byte[4];
-
    }
 
    public GuidMessage(GuidMessage from)
@@ -52,8 +56,8 @@ public class GuidMessage implements ROS2Message<GuidMessage>
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += (12 * 1) + CDRBuffer.alignment(currentAlignment, (12 * 1)); // prefix_
-      currentAlignment += (4 * 1) + CDRBuffer.alignment(currentAlignment, (4 * 1)); // entity_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + (12 * 1); // prefix_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + (4 * 1); // entity_
 
       return currentAlignment - initialAlignment;
    }
@@ -61,43 +65,27 @@ public class GuidMessage implements ROS2Message<GuidMessage>
    @Override
    public void serialize(CDRBuffer buffer)
    {
-      for (int i = 0; i < prefix_.length; ++i)
-      {
-         buffer.writeByte(prefix_[i]);
-      }
-      for (int i = 0; i < entity_.length; ++i)
-      {
-         buffer.writeByte(entity_[i]);
-      }
-
+      buffer.writeByteArray(prefix_);
+      buffer.writeByteArray(entity_);
    }
 
    @Override
    public void deserialize(CDRBuffer buffer)
    {
-      for (int i = 0; i < prefix_.length; ++i)
-      {
-         prefix_[i] = buffer.readByte();
-      }
-      for (int i = 0; i < entity_.length; ++i)
-      {
-         entity_[i] = buffer.readByte();
-      }
-
+      buffer.readByteArray(prefix_);
+      buffer.readByteArray(entity_);
    }
 
    @Override
    public void set(GuidMessage from)
    {
-      for (int i = 0; i < prefix_.length; ++i)
+      if (from == this)
       {
-         prefix_[i] = from.prefix_[i];
-      }
-      for (int i = 0; i < entity_.length; ++i)
-      {
-         entity_[i] = from.entity_[i];
+         return;
       }
 
+      System.arraycopy(from.prefix_, 0, prefix_, 0, prefix_.length);
+      System.arraycopy(from.entity_, 0, entity_, 0, entity_.length);
    }
 
    public byte[] getPrefix()
@@ -110,7 +98,6 @@ public class GuidMessage implements ROS2Message<GuidMessage>
       return entity_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -121,7 +108,7 @@ public class GuidMessage implements ROS2Message<GuidMessage>
       builder.append("entity_=");
       builder.append(java.util.Arrays.toString(entity_));
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

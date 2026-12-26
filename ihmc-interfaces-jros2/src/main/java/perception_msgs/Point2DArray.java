@@ -20,6 +20,11 @@ public class Point2DArray implements ROS2Message<Point2DArray>
    public static final java.lang.String name = "perception_msgs::msg::dds_::Point2DArray_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of perception_msgs/msg/Point2DArray, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_99da9d169a5643ca2f4c6af2dec2d602adf5010dcc7e72e96a68eb3e266e7325";
+
+   /**
       Array of 2D points
    */
    private final IDLObjectSequence<vision_msgs.Point2D> points_;
@@ -27,7 +32,6 @@ public class Point2DArray implements ROS2Message<Point2DArray>
    public Point2DArray()
    {
       points_ = new IDLObjectSequence<vision_msgs.Point2D>(vision_msgs.Point2D.class);
-
    }
 
    public Point2DArray(Point2DArray from)
@@ -50,28 +54,29 @@ public class Point2DArray implements ROS2Message<Point2DArray>
    public void serialize(CDRBuffer buffer)
    {
       points_.serialize(buffer);
-
    }
 
    @Override
    public void deserialize(CDRBuffer buffer)
    {
       points_.deserialize(buffer);
-
    }
 
    @Override
    public void set(Point2DArray from)
    {
-      points_.set(from.points_);
+      if (from == this)
+      {
+         return;
+      }
 
+      points_.set(from.points_, vision_msgs.Point2D::set); // copies the elements, never shares them
    }
 
    public IDLObjectSequence<vision_msgs.Point2D> getPoints()
    {
       return points_;
    }
-
 
    @Override
    public java.lang.String toString()
@@ -81,7 +86,7 @@ public class Point2DArray implements ROS2Message<Point2DArray>
       builder.append("points_=");
       builder.append(points_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

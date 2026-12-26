@@ -38,6 +38,11 @@ public class FramePlanarRegionsListMessage implements ROS2Message<FramePlanarReg
    public static final java.lang.String name = "perception_msgs::msg::dds_::FramePlanarRegionsListMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of perception_msgs/msg/FramePlanarRegionsListMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_5ea2d0b5f590a536f9b196a0cf2d5fe0ee9412752afc401c0eb9716ea4ab7b37";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -59,7 +64,6 @@ public class FramePlanarRegionsListMessage implements ROS2Message<FramePlanarReg
       sensor_position_ = new us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage();
       sensor_orientation_ = new us.ihmc.euclid.jros2.messages.EuclidQuaternionMessage();
       planar_regions_ = new perception_msgs.PlanarRegionsListMessage();
-
    }
 
    public FramePlanarRegionsListMessage(FramePlanarRegionsListMessage from)
@@ -73,7 +77,7 @@ public class FramePlanarRegionsListMessage implements ROS2Message<FramePlanarReg
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
       currentAlignment += sensor_position_.calculateSizeBytes(currentAlignment);
       currentAlignment += sensor_orientation_.calculateSizeBytes(currentAlignment);
       currentAlignment += planar_regions_.calculateSizeBytes(currentAlignment);
@@ -88,7 +92,6 @@ public class FramePlanarRegionsListMessage implements ROS2Message<FramePlanarReg
       sensor_position_.serialize(buffer);
       sensor_orientation_.serialize(buffer);
       planar_regions_.serialize(buffer);
-
    }
 
    @Override
@@ -98,17 +101,20 @@ public class FramePlanarRegionsListMessage implements ROS2Message<FramePlanarReg
       sensor_position_.deserialize(buffer);
       sensor_orientation_.deserialize(buffer);
       planar_regions_.deserialize(buffer);
-
    }
 
    @Override
    public void set(FramePlanarRegionsListMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       sensor_position_.set(from.sensor_position_);
       sensor_orientation_.set(from.sensor_orientation_);
       planar_regions_.set(from.planar_regions_);
-
    }
 
    public long getSequenceId()
@@ -136,7 +142,6 @@ public class FramePlanarRegionsListMessage implements ROS2Message<FramePlanarReg
       return planar_regions_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -151,7 +156,7 @@ public class FramePlanarRegionsListMessage implements ROS2Message<FramePlanarReg
       builder.append("planar_regions_=");
       builder.append(planar_regions_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

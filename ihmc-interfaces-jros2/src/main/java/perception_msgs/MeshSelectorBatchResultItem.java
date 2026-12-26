@@ -32,6 +32,11 @@ public class MeshSelectorBatchResultItem implements ROS2Message<MeshSelectorBatc
    public static final java.lang.String name = "perception_msgs::msg::dds_::MeshSelectorBatchResultItem_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of perception_msgs/msg/MeshSelectorBatchResultItem, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_5ee8d69f8680bab39a944c89bd36abe667304da52c15dacd7b27595439e8140a";
+
+   /**
       Object category from the detector
    */
    private final StringBuilder category_;
@@ -50,9 +55,8 @@ public class MeshSelectorBatchResultItem implements ROS2Message<MeshSelectorBatc
 
    public MeshSelectorBatchResultItem()
    {
-      category_ = new StringBuilder();
-      selected_instance_ = new StringBuilder();
-
+      category_ = new StringBuilder(16);
+      selected_instance_ = new StringBuilder(16);
    }
 
    public MeshSelectorBatchResultItem(MeshSelectorBatchResultItem from)
@@ -66,10 +70,10 @@ public class MeshSelectorBatchResultItem implements ROS2Message<MeshSelectorBatc
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4) + (1 * category_.length()) + 1; // category_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // track_id_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4) + (1 * selected_instance_.length()) + 1; // selected_instance_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // score_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4 + CDRBuffer.utf8Length(category_) + 1; // category_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // track_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4 + CDRBuffer.utf8Length(selected_instance_) + 1; // selected_instance_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // score_
 
       return currentAlignment - initialAlignment;
    }
@@ -81,7 +85,6 @@ public class MeshSelectorBatchResultItem implements ROS2Message<MeshSelectorBatc
       buffer.writeInt(track_id_);
       buffer.writeString(selected_instance_);
       buffer.writeFloat(score_);
-
    }
 
    @Override
@@ -91,19 +94,22 @@ public class MeshSelectorBatchResultItem implements ROS2Message<MeshSelectorBatc
       track_id_ = buffer.readInt();
       buffer.readString(selected_instance_);
       score_ = buffer.readFloat();
-
    }
 
    @Override
    public void set(MeshSelectorBatchResultItem from)
    {
-      category_.delete(0, category_.length());
-      category_.insert(0, from.category_);
-      track_id_ = from.track_id_;
-      selected_instance_.delete(0, selected_instance_.length());
-      selected_instance_.insert(0, from.selected_instance_);
-      score_ = from.score_;
+      if (from == this)
+      {
+         return;
+      }
 
+      category_.setLength(0);
+      category_.append(from.category_);
+      track_id_ = from.track_id_;
+      selected_instance_.setLength(0);
+      selected_instance_.append(from.selected_instance_);
+      score_ = from.score_;
    }
 
    public StringBuilder getCategory()
@@ -111,15 +117,35 @@ public class MeshSelectorBatchResultItem implements ROS2Message<MeshSelectorBatc
       return category_;
    }
 
+   /**
+    * Returns a new {@link java.lang.String} with the content of category (allocates). {@link #getCategory()} gives
+    * allocation-free access to the {@link java.lang.StringBuilder} itself.
+    */
    public java.lang.String getCategoryAsString()
    {
       return category_.toString();
    }
 
+   /**
+    * Replaces the content of category with {@code s}. Allocation-free while {@code s} fits in the capacity of the field.
+    */
    public void setCategory(java.lang.String s)
    {
-      this.category_.delete(0, this.category_.length());
-      this.category_.insert(0, s);
+      this.category_.setLength(0);
+      this.category_.append(s);
+   }
+
+   /**
+    * Replaces the content of category with {@code s}, for example a reused {@link java.lang.StringBuilder}. Allocation-free while
+    * {@code s} fits in the capacity of the field.
+    */
+   public void setCategory(java.lang.CharSequence s)
+   {
+      if (s != this.category_)
+      {
+         this.category_.setLength(0);
+         this.category_.append(s);
+      }
    }
    public int getTrackId()
    {
@@ -136,15 +162,35 @@ public class MeshSelectorBatchResultItem implements ROS2Message<MeshSelectorBatc
       return selected_instance_;
    }
 
+   /**
+    * Returns a new {@link java.lang.String} with the content of selected_instance (allocates). {@link #getSelectedInstance()} gives
+    * allocation-free access to the {@link java.lang.StringBuilder} itself.
+    */
    public java.lang.String getSelectedInstanceAsString()
    {
       return selected_instance_.toString();
    }
 
+   /**
+    * Replaces the content of selected_instance with {@code s}. Allocation-free while {@code s} fits in the capacity of the field.
+    */
    public void setSelectedInstance(java.lang.String s)
    {
-      this.selected_instance_.delete(0, this.selected_instance_.length());
-      this.selected_instance_.insert(0, s);
+      this.selected_instance_.setLength(0);
+      this.selected_instance_.append(s);
+   }
+
+   /**
+    * Replaces the content of selected_instance with {@code s}, for example a reused {@link java.lang.StringBuilder}. Allocation-free while
+    * {@code s} fits in the capacity of the field.
+    */
+   public void setSelectedInstance(java.lang.CharSequence s)
+   {
+      if (s != this.selected_instance_)
+      {
+         this.selected_instance_.setLength(0);
+         this.selected_instance_.append(s);
+      }
    }
    public float getScore()
    {
@@ -155,7 +201,6 @@ public class MeshSelectorBatchResultItem implements ROS2Message<MeshSelectorBatc
    {
       this.score_ = score_;
    }
-
 
    @Override
    public java.lang.String toString()
@@ -171,7 +216,7 @@ public class MeshSelectorBatchResultItem implements ROS2Message<MeshSelectorBatc
       builder.append("score_=");
       builder.append(score_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

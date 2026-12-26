@@ -26,8 +26,13 @@ public class ROS2LogMessage implements ROS2Message<ROS2LogMessage>
 {
    public static final java.lang.String name = "toolbox_msgs::msg::dds_::ROS2LogMessage_";
 
-   public static final byte ROS2_LOG_REQUESTED_STATE_START = 0;
-   public static final byte ROS2_LOG_REQUESTED_STATE_FINISH = 1;
+   /**
+    * RIHS01 type description hash (REP-2011) of toolbox_msgs/msg/ROS2LogMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_62bb50ddbff68341321bf86cbbecde429cac70f6dd02135a287cadfaf3895776";
+
+   public static final byte ROS2_LOG_REQUESTED_STATE_START = (byte) 0;
+   public static final byte ROS2_LOG_REQUESTED_STATE_FINISH = (byte) 1;
    /**
       Requested state for the ROS 2 log recorder
    */
@@ -36,7 +41,6 @@ public class ROS2LogMessage implements ROS2Message<ROS2LogMessage>
    public ROS2LogMessage()
    {
       requested_state_ = (byte) 255;
-
    }
 
    public ROS2LogMessage(ROS2LogMessage from)
@@ -50,7 +54,7 @@ public class ROS2LogMessage implements ROS2Message<ROS2LogMessage>
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // requested_state_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // requested_state_
 
       return currentAlignment - initialAlignment;
    }
@@ -59,21 +63,23 @@ public class ROS2LogMessage implements ROS2Message<ROS2LogMessage>
    public void serialize(CDRBuffer buffer)
    {
       buffer.writeByte(requested_state_);
-
    }
 
    @Override
    public void deserialize(CDRBuffer buffer)
    {
       requested_state_ = buffer.readByte();
-
    }
 
    @Override
    public void set(ROS2LogMessage from)
    {
-      requested_state_ = from.requested_state_;
+      if (from == this)
+      {
+         return;
+      }
 
+      requested_state_ = from.requested_state_;
    }
 
    public byte getRequestedState()
@@ -85,7 +91,6 @@ public class ROS2LogMessage implements ROS2Message<ROS2LogMessage>
    {
       this.requested_state_ = requested_state_;
    }
-
 
    @Override
    public java.lang.String toString()
@@ -99,7 +104,7 @@ public class ROS2LogMessage implements ROS2Message<ROS2LogMessage>
       builder.append("requested_state_=");
       builder.append(requested_state_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

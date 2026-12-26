@@ -29,6 +29,11 @@ public class NeckDesiredAccelerationsMessage implements ROS2Message<NeckDesiredA
    public static final java.lang.String name = "controller_msgs::msg::dds_::NeckDesiredAccelerationsMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/NeckDesiredAccelerationsMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_2aad624898e44776992d9ec939aee8e0dd1f6be5f32a8bfede62bd1f1266b18e";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -40,7 +45,6 @@ public class NeckDesiredAccelerationsMessage implements ROS2Message<NeckDesiredA
    public NeckDesiredAccelerationsMessage()
    {
       desired_accelerations_ = new controller_msgs.DesiredAccelerationsMessage();
-
    }
 
    public NeckDesiredAccelerationsMessage(NeckDesiredAccelerationsMessage from)
@@ -54,7 +58,7 @@ public class NeckDesiredAccelerationsMessage implements ROS2Message<NeckDesiredA
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
       currentAlignment += desired_accelerations_.calculateSizeBytes(currentAlignment);
 
       return currentAlignment - initialAlignment;
@@ -65,7 +69,6 @@ public class NeckDesiredAccelerationsMessage implements ROS2Message<NeckDesiredA
    {
       buffer.writeLong(sequence_id_);
       desired_accelerations_.serialize(buffer);
-
    }
 
    @Override
@@ -73,15 +76,18 @@ public class NeckDesiredAccelerationsMessage implements ROS2Message<NeckDesiredA
    {
       sequence_id_ = buffer.readLong();
       desired_accelerations_.deserialize(buffer);
-
    }
 
    @Override
    public void set(NeckDesiredAccelerationsMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       desired_accelerations_.set(from.desired_accelerations_);
-
    }
 
    public long getSequenceId()
@@ -99,7 +105,6 @@ public class NeckDesiredAccelerationsMessage implements ROS2Message<NeckDesiredA
       return desired_accelerations_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -110,7 +115,7 @@ public class NeckDesiredAccelerationsMessage implements ROS2Message<NeckDesiredA
       builder.append("desired_accelerations_=");
       builder.append(desired_accelerations_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

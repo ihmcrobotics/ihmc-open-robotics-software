@@ -19,6 +19,7 @@ public class EuclidVector3DMessage implements ROS2Message<EuclidVector3DMessage>
     * ROS 2 type name - REQUIRED by jros2
     */
    public static final String name = "geometry_msgs::msg::dds_::Vector3_";
+   public static final String typeHash = geometry_msgs.Vector3.typeHash;
 
    private final Vector3D vector;
 

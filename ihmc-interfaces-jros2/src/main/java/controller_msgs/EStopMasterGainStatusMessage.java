@@ -45,6 +45,11 @@ public class EStopMasterGainStatusMessage implements ROS2Message<EStopMasterGain
    public static final java.lang.String name = "controller_msgs::msg::dds_::EStopMasterGainStatusMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/EStopMasterGainStatusMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_627dad6da9c28333126204db1bb06a2463eba0716d4f2ea12e70c769a6db4a5e";
+
+   /**
       Current startup status
    */
    private boolean startup_complete_;
@@ -80,15 +85,6 @@ public class EStopMasterGainStatusMessage implements ROS2Message<EStopMasterGain
 
    public EStopMasterGainStatusMessage()
    {
-      startup_complete_ = (boolean) false;
-      shutdown_complete_ = (boolean) false;
-      is_estopped_ = (boolean) false;
-      robot_is_faulted_ = (boolean) false;
-      robot_is_servod_ = (boolean) false;
-      robot_is_calibrated_ = (boolean) false;
-      publishing_to_robot_is_enabled_ = (boolean) false;
-      actuators_are_enabled_ = (boolean) false;
-
    }
 
    public EStopMasterGainStatusMessage(EStopMasterGainStatusMessage from)
@@ -102,15 +98,15 @@ public class EStopMasterGainStatusMessage implements ROS2Message<EStopMasterGain
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // startup_complete_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // shutdown_complete_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // is_estopped_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // robot_is_faulted_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // robot_is_servod_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // robot_is_calibrated_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // publishing_to_robot_is_enabled_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // actuators_are_enabled_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // current_master_gain_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // startup_complete_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // shutdown_complete_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // is_estopped_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // robot_is_faulted_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // robot_is_servod_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // robot_is_calibrated_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // publishing_to_robot_is_enabled_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // actuators_are_enabled_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // current_master_gain_
 
       return currentAlignment - initialAlignment;
    }
@@ -127,7 +123,6 @@ public class EStopMasterGainStatusMessage implements ROS2Message<EStopMasterGain
       buffer.writeBoolean(publishing_to_robot_is_enabled_);
       buffer.writeBoolean(actuators_are_enabled_);
       buffer.writeDouble(current_master_gain_);
-
    }
 
    @Override
@@ -142,12 +137,16 @@ public class EStopMasterGainStatusMessage implements ROS2Message<EStopMasterGain
       publishing_to_robot_is_enabled_ = buffer.readBoolean();
       actuators_are_enabled_ = buffer.readBoolean();
       current_master_gain_ = buffer.readDouble();
-
    }
 
    @Override
    public void set(EStopMasterGainStatusMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       startup_complete_ = from.startup_complete_;
       shutdown_complete_ = from.shutdown_complete_;
       is_estopped_ = from.is_estopped_;
@@ -157,7 +156,6 @@ public class EStopMasterGainStatusMessage implements ROS2Message<EStopMasterGain
       publishing_to_robot_is_enabled_ = from.publishing_to_robot_is_enabled_;
       actuators_are_enabled_ = from.actuators_are_enabled_;
       current_master_gain_ = from.current_master_gain_;
-
    }
 
    public boolean getStartupComplete()
@@ -250,7 +248,6 @@ public class EStopMasterGainStatusMessage implements ROS2Message<EStopMasterGain
       this.current_master_gain_ = current_master_gain_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -275,7 +272,7 @@ public class EStopMasterGainStatusMessage implements ROS2Message<EStopMasterGain
       builder.append("current_master_gain_=");
       builder.append(current_master_gain_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

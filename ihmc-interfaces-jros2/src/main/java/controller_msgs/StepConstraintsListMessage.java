@@ -45,36 +45,48 @@ public class StepConstraintsListMessage implements ROS2Message<StepConstraintsLi
    public static final java.lang.String name = "controller_msgs::msg::dds_::StepConstraintsListMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/StepConstraintsListMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_148a089915ce87c403288d9aa1a8cad0c099171d0e685b2e7aa5d431d94505a6";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
    /**
       The coordinates in world of the origin of each constraint region.
    */
+   // Bounded sequence: at most 20 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLObjectSequence<us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage> region_origin_;
    /**
       The orientation with respect to world of each constraint region.
    */
+   // Bounded sequence: at most 20 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLObjectSequence<us.ihmc.euclid.jros2.messages.EuclidQuaternionMessage> region_orientation_;
    /**
       The normal expressed in world of each constraint region.
    */
+   // Bounded sequence: at most 20 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLObjectSequence<us.ihmc.euclid.jros2.messages.EuclidVector3DMessage> region_normal_;
    /**
       Indicates for each constraint region the number of vertices for the concave hull.
    */
+   // Bounded sequence: at most 100 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLIntSequence concave_hulls_size_;
    /**
       Indicates for each constraint region the number of holes contained in that region.
    */
+   // Bounded sequence: at most 100 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLIntSequence number_of_holes_in_region_;
    /**
       Indicates successively the number of vertices for each hole of each constraint region.
    */
+   // Bounded sequence: at most 100 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLIntSequence hole_polygons_size_;
    /**
       Single buffer used to store for each constraint the vertices of the concave hull and the convex polygons.
    */
+   // Bounded sequence: at most 5000 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLObjectSequence<us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage> vertex_buffer_;
 
    public StepConstraintsListMessage()
@@ -86,7 +98,6 @@ public class StepConstraintsListMessage implements ROS2Message<StepConstraintsLi
       number_of_holes_in_region_ = new IDLIntSequence(0, 100);
       hole_polygons_size_ = new IDLIntSequence(0, 100);
       vertex_buffer_ = new IDLObjectSequence<us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage>(0, 5000, us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage.class);
-
    }
 
    public StepConstraintsListMessage(StepConstraintsListMessage from)
@@ -100,7 +111,7 @@ public class StepConstraintsListMessage implements ROS2Message<StepConstraintsLi
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
       currentAlignment += region_origin_.calculateSizeBytes(currentAlignment);
       currentAlignment += region_orientation_.calculateSizeBytes(currentAlignment);
       currentAlignment += region_normal_.calculateSizeBytes(currentAlignment);
@@ -123,7 +134,6 @@ public class StepConstraintsListMessage implements ROS2Message<StepConstraintsLi
       number_of_holes_in_region_.serialize(buffer);
       hole_polygons_size_.serialize(buffer);
       vertex_buffer_.serialize(buffer);
-
    }
 
    @Override
@@ -137,21 +147,24 @@ public class StepConstraintsListMessage implements ROS2Message<StepConstraintsLi
       number_of_holes_in_region_.deserialize(buffer);
       hole_polygons_size_.deserialize(buffer);
       vertex_buffer_.deserialize(buffer);
-
    }
 
    @Override
    public void set(StepConstraintsListMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
-      region_origin_.set(from.region_origin_);
-      region_orientation_.set(from.region_orientation_);
-      region_normal_.set(from.region_normal_);
+      region_origin_.set(from.region_origin_, us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage::set); // copies the elements, never shares them
+      region_orientation_.set(from.region_orientation_, us.ihmc.euclid.jros2.messages.EuclidQuaternionMessage::set); // copies the elements, never shares them
+      region_normal_.set(from.region_normal_, us.ihmc.euclid.jros2.messages.EuclidVector3DMessage::set); // copies the elements, never shares them
       concave_hulls_size_.set(from.concave_hulls_size_);
       number_of_holes_in_region_.set(from.number_of_holes_in_region_);
       hole_polygons_size_.set(from.hole_polygons_size_);
-      vertex_buffer_.set(from.vertex_buffer_);
-
+      vertex_buffer_.set(from.vertex_buffer_, us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage::set); // copies the elements, never shares them
    }
 
    public long getSequenceId()
@@ -199,7 +212,6 @@ public class StepConstraintsListMessage implements ROS2Message<StepConstraintsLi
       return vertex_buffer_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -222,7 +234,7 @@ public class StepConstraintsListMessage implements ROS2Message<StepConstraintsLi
       builder.append("vertex_buffer_=");
       builder.append(vertex_buffer_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

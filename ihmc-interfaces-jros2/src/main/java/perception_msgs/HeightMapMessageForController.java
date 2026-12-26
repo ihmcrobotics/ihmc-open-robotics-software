@@ -54,7 +54,12 @@ public class HeightMapMessageForController implements ROS2Message<HeightMapMessa
 {
    public static final java.lang.String name = "perception_msgs::msg::dds_::HeightMapMessageForController_";
 
-   public static final short NO_DATA_VALUE = -32768;
+   /**
+    * RIHS01 type description hash (REP-2011) of perception_msgs/msg/HeightMapMessageForController, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_391eee2a8a8f9d176f7af1ae23b10a5336c44e5ebecf95ea652d266e8f0dd870";
+
+   public static final short NO_DATA_VALUE = (short) -32768;
    /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
@@ -94,10 +99,9 @@ public class HeightMapMessageForController implements ROS2Message<HeightMapMessa
 
    public HeightMapMessageForController()
    {
-      grid_center_x_ = (double) 0.0;
-      grid_center_y_ = (double) 0.0;
+      grid_center_x_ = 0.0;
+      grid_center_y_ = 0.0;
       compressed_heights_ = new IDLByteSequence();
-
    }
 
    public HeightMapMessageForController(HeightMapMessageForController from)
@@ -111,14 +115,14 @@ public class HeightMapMessageForController implements ROS2Message<HeightMapMessa
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // grid_center_x_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // grid_center_y_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // width_in_meters_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // cell_size_in_meters_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // cells_per_axis_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // height_offset_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // height_resolution_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // grid_center_x_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // grid_center_y_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // width_in_meters_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // cell_size_in_meters_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // cells_per_axis_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // height_offset_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // height_resolution_
       currentAlignment += compressed_heights_.calculateSizeBytes(currentAlignment);
 
       return currentAlignment - initialAlignment;
@@ -136,7 +140,6 @@ public class HeightMapMessageForController implements ROS2Message<HeightMapMessa
       buffer.writeFloat(height_offset_);
       buffer.writeFloat(height_resolution_);
       compressed_heights_.serialize(buffer);
-
    }
 
    @Override
@@ -151,12 +154,16 @@ public class HeightMapMessageForController implements ROS2Message<HeightMapMessa
       height_offset_ = buffer.readFloat();
       height_resolution_ = buffer.readFloat();
       compressed_heights_.deserialize(buffer);
-
    }
 
    @Override
    public void set(HeightMapMessageForController from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       grid_center_x_ = from.grid_center_x_;
       grid_center_y_ = from.grid_center_y_;
@@ -166,7 +173,6 @@ public class HeightMapMessageForController implements ROS2Message<HeightMapMessa
       height_offset_ = from.height_offset_;
       height_resolution_ = from.height_resolution_;
       compressed_heights_.set(from.compressed_heights_);
-
    }
 
    public long getSequenceId()
@@ -254,7 +260,6 @@ public class HeightMapMessageForController implements ROS2Message<HeightMapMessa
       return compressed_heights_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -281,7 +286,7 @@ public class HeightMapMessageForController implements ROS2Message<HeightMapMessa
       builder.append("compressed_heights_=");
       builder.append(compressed_heights_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

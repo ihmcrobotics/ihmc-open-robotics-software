@@ -37,10 +37,15 @@ public class FootstepStreamingToolboxOutputStatus implements ROS2Message<Footste
    public static final java.lang.String name = "toolbox_msgs::msg::dds_::FootstepStreamingToolboxOutputStatus_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of toolbox_msgs/msg/FootstepStreamingToolboxOutputStatus, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_092b5229856a0cd048d9ae09d31373b8bb9553897b645d2d31e0361d164f17e6";
+
+   /**
       Message used to report the computed footstep, which will be placed by the UI
    */
-   public static final byte ROBOT_SIDE_LEFT = 0;
-   public static final byte ROBOT_SIDE_RIGHT = 1;
+   public static final byte ROBOT_SIDE_LEFT = (byte) 0;
+   public static final byte ROBOT_SIDE_RIGHT = (byte) 1;
    /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
@@ -69,11 +74,8 @@ public class FootstepStreamingToolboxOutputStatus implements ROS2Message<Footste
    public FootstepStreamingToolboxOutputStatus()
    {
       robot_side_ = (byte) 255;
-      adjustment_footstep_ = (boolean) false;
-      last_adjustment_ = (boolean) false;
       desired_foot_position_ = new us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage();
       desired_foot_orientation_ = new us.ihmc.euclid.jros2.messages.EuclidQuaternionMessage();
-
    }
 
    public FootstepStreamingToolboxOutputStatus(FootstepStreamingToolboxOutputStatus from)
@@ -87,10 +89,10 @@ public class FootstepStreamingToolboxOutputStatus implements ROS2Message<Footste
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // robot_side_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // adjustment_footstep_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // last_adjustment_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // robot_side_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // adjustment_footstep_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // last_adjustment_
       currentAlignment += desired_foot_position_.calculateSizeBytes(currentAlignment);
       currentAlignment += desired_foot_orientation_.calculateSizeBytes(currentAlignment);
 
@@ -106,7 +108,6 @@ public class FootstepStreamingToolboxOutputStatus implements ROS2Message<Footste
       buffer.writeBoolean(last_adjustment_);
       desired_foot_position_.serialize(buffer);
       desired_foot_orientation_.serialize(buffer);
-
    }
 
    @Override
@@ -118,19 +119,22 @@ public class FootstepStreamingToolboxOutputStatus implements ROS2Message<Footste
       last_adjustment_ = buffer.readBoolean();
       desired_foot_position_.deserialize(buffer);
       desired_foot_orientation_.deserialize(buffer);
-
    }
 
    @Override
    public void set(FootstepStreamingToolboxOutputStatus from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       robot_side_ = from.robot_side_;
       adjustment_footstep_ = from.adjustment_footstep_;
       last_adjustment_ = from.last_adjustment_;
       desired_foot_position_.set(from.desired_foot_position_);
       desired_foot_orientation_.set(from.desired_foot_orientation_);
-
    }
 
    public long getSequenceId()
@@ -183,7 +187,6 @@ public class FootstepStreamingToolboxOutputStatus implements ROS2Message<Footste
       return desired_foot_orientation_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -206,7 +209,7 @@ public class FootstepStreamingToolboxOutputStatus implements ROS2Message<Footste
       builder.append("desired_foot_orientation_=");
       builder.append(desired_foot_orientation_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

@@ -25,18 +25,23 @@ public class MultiContactTrajectorySequenceMessage implements ROS2Message<MultiC
    public static final java.lang.String name = "controller_msgs::msg::dds_::MultiContactTrajectorySequenceMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/MultiContactTrajectorySequenceMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_904df5628a22ca94046d030d00737e09469ba303f95054cab9e6a02feb2cc353";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
    /**
       Sequence of trajectories to be executed in succession
    */
+   // Bounded sequence: at most 50 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLObjectSequence<controller_msgs.MultiContactTrajectoryMessage> trajectory_sequence_;
 
    public MultiContactTrajectorySequenceMessage()
    {
       trajectory_sequence_ = new IDLObjectSequence<controller_msgs.MultiContactTrajectoryMessage>(0, 50, controller_msgs.MultiContactTrajectoryMessage.class);
-
    }
 
    public MultiContactTrajectorySequenceMessage(MultiContactTrajectorySequenceMessage from)
@@ -50,7 +55,7 @@ public class MultiContactTrajectorySequenceMessage implements ROS2Message<MultiC
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
       currentAlignment += trajectory_sequence_.calculateSizeBytes(currentAlignment);
 
       return currentAlignment - initialAlignment;
@@ -61,7 +66,6 @@ public class MultiContactTrajectorySequenceMessage implements ROS2Message<MultiC
    {
       buffer.writeLong(sequence_id_);
       trajectory_sequence_.serialize(buffer);
-
    }
 
    @Override
@@ -69,15 +73,18 @@ public class MultiContactTrajectorySequenceMessage implements ROS2Message<MultiC
    {
       sequence_id_ = buffer.readLong();
       trajectory_sequence_.deserialize(buffer);
-
    }
 
    @Override
    public void set(MultiContactTrajectorySequenceMessage from)
    {
-      sequence_id_ = from.sequence_id_;
-      trajectory_sequence_.set(from.trajectory_sequence_);
+      if (from == this)
+      {
+         return;
+      }
 
+      sequence_id_ = from.sequence_id_;
+      trajectory_sequence_.set(from.trajectory_sequence_, controller_msgs.MultiContactTrajectoryMessage::set); // copies the elements, never shares them
    }
 
    public long getSequenceId()
@@ -95,7 +102,6 @@ public class MultiContactTrajectorySequenceMessage implements ROS2Message<MultiC
       return trajectory_sequence_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -106,7 +112,7 @@ public class MultiContactTrajectorySequenceMessage implements ROS2Message<MultiC
       builder.append("trajectory_sequence_=");
       builder.append(trajectory_sequence_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

@@ -38,25 +38,30 @@ public class WalkingStatusMessage implements ROS2Message<WalkingStatusMessage>
    public static final java.lang.String name = "controller_msgs::msg::dds_::WalkingStatusMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/WalkingStatusMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_5842182c01b34ef03947967f8f21a444c0926f2157bb6003214fe7a911111376";
+
+   /**
       The robot has begun its initial transfer/sway at the start of a walking plan.
    */
-   public static final byte STARTED = 0;
+   public static final byte STARTED = (byte) 0;
    /**
       The robot has finished its final transfer/sway at the end of a walking plan.
    */
-   public static final byte COMPLETED = 1;
+   public static final byte COMPLETED = (byte) 1;
    /**
       A walking abort has been requested by the controller.
    */
-   public static final byte ABORT_REQUESTED = 2;
+   public static final byte ABORT_REQUESTED = (byte) 2;
    /**
       The robot is back to standing on a break waiting for either an un-pause command or new footsteps.
    */
-   public static final byte PAUSED = 3;
+   public static final byte PAUSED = (byte) 3;
    /**
       The robot is resuming the series of footsteps that were paused.
    */
-   public static final byte RESUMED = 4;
+   public static final byte RESUMED = (byte) 4;
    /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
@@ -69,7 +74,6 @@ public class WalkingStatusMessage implements ROS2Message<WalkingStatusMessage>
    public WalkingStatusMessage()
    {
       walking_status_ = (byte) 255;
-
    }
 
    public WalkingStatusMessage(WalkingStatusMessage from)
@@ -83,8 +87,8 @@ public class WalkingStatusMessage implements ROS2Message<WalkingStatusMessage>
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // walking_status_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // walking_status_
 
       return currentAlignment - initialAlignment;
    }
@@ -94,7 +98,6 @@ public class WalkingStatusMessage implements ROS2Message<WalkingStatusMessage>
    {
       buffer.writeLong(sequence_id_);
       buffer.writeByte(walking_status_);
-
    }
 
    @Override
@@ -102,15 +105,18 @@ public class WalkingStatusMessage implements ROS2Message<WalkingStatusMessage>
    {
       sequence_id_ = buffer.readLong();
       walking_status_ = buffer.readByte();
-
    }
 
    @Override
    public void set(WalkingStatusMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       walking_status_ = from.walking_status_;
-
    }
 
    public long getSequenceId()
@@ -133,7 +139,6 @@ public class WalkingStatusMessage implements ROS2Message<WalkingStatusMessage>
       this.walking_status_ = walking_status_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -154,7 +159,7 @@ public class WalkingStatusMessage implements ROS2Message<WalkingStatusMessage>
       builder.append("walking_status_=");
       builder.append(walking_status_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

@@ -35,6 +35,11 @@ public class EuclideanStreamingMessage implements ROS2Message<EuclideanStreaming
 {
    public static final java.lang.String name = "ihmc_common_msgs::msg::dds_::EuclideanStreamingMessage_";
 
+   /**
+    * RIHS01 type description hash (REP-2011) of ihmc_common_msgs/msg/EuclideanStreamingMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_1e70ab43703c31d560401d2a192c0c044ac24488f46278f8b280eeecb0f19840";
+
    private final ihmc_common_msgs.FrameInformation frame_information_;
    /**
       Flag that tells the controller whether the use of a custom control frame is requested.
@@ -61,12 +66,11 @@ public class EuclideanStreamingMessage implements ROS2Message<EuclideanStreaming
    public EuclideanStreamingMessage()
    {
       frame_information_ = new ihmc_common_msgs.FrameInformation();
-      use_custom_control_frame_ = (boolean) false;
+      use_custom_control_frame_ = false;
       control_frame_pose_ = new us.ihmc.euclid.jros2.messages.EuclidPose3DMessage();
       position_ = new us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage();
       linear_velocity_ = new us.ihmc.euclid.jros2.messages.EuclidVector3DMessage();
       linear_acceleration_ = new us.ihmc.euclid.jros2.messages.EuclidVector3DMessage();
-
    }
 
    public EuclideanStreamingMessage(EuclideanStreamingMessage from)
@@ -81,7 +85,7 @@ public class EuclideanStreamingMessage implements ROS2Message<EuclideanStreaming
       int initialAlignment = currentAlignment;
 
       currentAlignment += frame_information_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // use_custom_control_frame_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // use_custom_control_frame_
       currentAlignment += control_frame_pose_.calculateSizeBytes(currentAlignment);
       currentAlignment += position_.calculateSizeBytes(currentAlignment);
       currentAlignment += linear_velocity_.calculateSizeBytes(currentAlignment);
@@ -99,7 +103,6 @@ public class EuclideanStreamingMessage implements ROS2Message<EuclideanStreaming
       position_.serialize(buffer);
       linear_velocity_.serialize(buffer);
       linear_acceleration_.serialize(buffer);
-
    }
 
    @Override
@@ -111,19 +114,22 @@ public class EuclideanStreamingMessage implements ROS2Message<EuclideanStreaming
       position_.deserialize(buffer);
       linear_velocity_.deserialize(buffer);
       linear_acceleration_.deserialize(buffer);
-
    }
 
    @Override
    public void set(EuclideanStreamingMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       frame_information_.set(from.frame_information_);
       use_custom_control_frame_ = from.use_custom_control_frame_;
       control_frame_pose_.set(from.control_frame_pose_);
       position_.set(from.position_);
       linear_velocity_.set(from.linear_velocity_);
       linear_acceleration_.set(from.linear_acceleration_);
-
    }
 
    public ihmc_common_msgs.FrameInformation getFrameInformation()
@@ -161,7 +167,6 @@ public class EuclideanStreamingMessage implements ROS2Message<EuclideanStreaming
       return linear_acceleration_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -180,7 +185,7 @@ public class EuclideanStreamingMessage implements ROS2Message<EuclideanStreaming
       builder.append("linear_acceleration_=");
       builder.append(linear_acceleration_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

@@ -24,8 +24,16 @@ public class JointspaceStreamingMessage implements ROS2Message<JointspaceStreami
 {
    public static final java.lang.String name = "controller_msgs::msg::dds_::JointspaceStreamingMessage_";
 
+   /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/JointspaceStreamingMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_ead91bd04925aeba7e194916b39b948f121e8accd0ae897dd09fbfb61d20e9c3";
+
+   // Bounded sequence: at most 12 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLFloatSequence positions_;
+   // Bounded sequence: at most 12 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLFloatSequence velocities_;
+   // Bounded sequence: at most 12 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLFloatSequence accelerations_;
 
    public JointspaceStreamingMessage()
@@ -33,7 +41,6 @@ public class JointspaceStreamingMessage implements ROS2Message<JointspaceStreami
       positions_ = new IDLFloatSequence(0, 12);
       velocities_ = new IDLFloatSequence(0, 12);
       accelerations_ = new IDLFloatSequence(0, 12);
-
    }
 
    public JointspaceStreamingMessage(JointspaceStreamingMessage from)
@@ -60,7 +67,6 @@ public class JointspaceStreamingMessage implements ROS2Message<JointspaceStreami
       positions_.serialize(buffer);
       velocities_.serialize(buffer);
       accelerations_.serialize(buffer);
-
    }
 
    @Override
@@ -69,16 +75,19 @@ public class JointspaceStreamingMessage implements ROS2Message<JointspaceStreami
       positions_.deserialize(buffer);
       velocities_.deserialize(buffer);
       accelerations_.deserialize(buffer);
-
    }
 
    @Override
    public void set(JointspaceStreamingMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       positions_.set(from.positions_);
       velocities_.set(from.velocities_);
       accelerations_.set(from.accelerations_);
-
    }
 
    public IDLFloatSequence getPositions()
@@ -96,7 +105,6 @@ public class JointspaceStreamingMessage implements ROS2Message<JointspaceStreami
       return accelerations_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -109,7 +117,7 @@ public class JointspaceStreamingMessage implements ROS2Message<JointspaceStreami
       builder.append("accelerations_=");
       builder.append(accelerations_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

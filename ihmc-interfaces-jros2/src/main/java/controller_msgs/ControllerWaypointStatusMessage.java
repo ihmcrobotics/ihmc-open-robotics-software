@@ -38,6 +38,11 @@ public class ControllerWaypointStatusMessage implements ROS2Message<ControllerWa
    public static final java.lang.String name = "controller_msgs::msg::dds_::ControllerWaypointStatusMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/ControllerWaypointStatusMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_7d79e6f1531ad388b1a264f826e3c884c2ec90a789847b12ccfb1e0dc5ed4236";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -60,8 +65,7 @@ public class ControllerWaypointStatusMessage implements ROS2Message<ControllerWa
 
    public ControllerWaypointStatusMessage()
    {
-      is_started_ = (boolean) false;
-
+      is_started_ = false;
    }
 
    public ControllerWaypointStatusMessage(ControllerWaypointStatusMessage from)
@@ -75,12 +79,12 @@ public class ControllerWaypointStatusMessage implements ROS2Message<ControllerWa
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // goal_x_position_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // goal_y_position_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // goal_yaw_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // waypoints_remaining_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // is_started_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // goal_x_position_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // goal_y_position_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // goal_yaw_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // waypoints_remaining_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // is_started_
 
       return currentAlignment - initialAlignment;
    }
@@ -94,7 +98,6 @@ public class ControllerWaypointStatusMessage implements ROS2Message<ControllerWa
       buffer.writeDouble(goal_yaw_);
       buffer.writeInt(waypoints_remaining_);
       buffer.writeBoolean(is_started_);
-
    }
 
    @Override
@@ -106,19 +109,22 @@ public class ControllerWaypointStatusMessage implements ROS2Message<ControllerWa
       goal_yaw_ = buffer.readDouble();
       waypoints_remaining_ = buffer.readInt();
       is_started_ = buffer.readBoolean();
-
    }
 
    @Override
    public void set(ControllerWaypointStatusMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       goal_x_position_ = from.goal_x_position_;
       goal_y_position_ = from.goal_y_position_;
       goal_yaw_ = from.goal_yaw_;
       waypoints_remaining_ = from.waypoints_remaining_;
       is_started_ = from.is_started_;
-
    }
 
    public long getSequenceId()
@@ -181,7 +187,6 @@ public class ControllerWaypointStatusMessage implements ROS2Message<ControllerWa
       this.is_started_ = is_started_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -200,7 +205,7 @@ public class ControllerWaypointStatusMessage implements ROS2Message<ControllerWa
       builder.append("is_started_=");
       builder.append(is_started_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

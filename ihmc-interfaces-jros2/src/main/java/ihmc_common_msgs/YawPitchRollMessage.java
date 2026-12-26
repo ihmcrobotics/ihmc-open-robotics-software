@@ -32,6 +32,11 @@ public class YawPitchRollMessage implements ROS2Message<YawPitchRollMessage>
    public static final java.lang.String name = "ihmc_common_msgs::msg::dds_::YawPitchRollMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of ihmc_common_msgs/msg/YawPitchRollMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_1010ee11bbb93b8f45c50a5a50671c676b46dcaa49ccbeff7bde82604b3182e4";
+
+   /**
       The yaw angle representing the first rotation around the z-axis.
    */
    private double yaw_;
@@ -59,9 +64,9 @@ public class YawPitchRollMessage implements ROS2Message<YawPitchRollMessage>
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // yaw_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // pitch_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // roll_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // yaw_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // pitch_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // roll_
 
       return currentAlignment - initialAlignment;
    }
@@ -72,7 +77,6 @@ public class YawPitchRollMessage implements ROS2Message<YawPitchRollMessage>
       buffer.writeDouble(yaw_);
       buffer.writeDouble(pitch_);
       buffer.writeDouble(roll_);
-
    }
 
    @Override
@@ -81,16 +85,19 @@ public class YawPitchRollMessage implements ROS2Message<YawPitchRollMessage>
       yaw_ = buffer.readDouble();
       pitch_ = buffer.readDouble();
       roll_ = buffer.readDouble();
-
    }
 
    @Override
    public void set(YawPitchRollMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       yaw_ = from.yaw_;
       pitch_ = from.pitch_;
       roll_ = from.roll_;
-
    }
 
    public double getYaw()
@@ -123,7 +130,6 @@ public class YawPitchRollMessage implements ROS2Message<YawPitchRollMessage>
       this.roll_ = roll_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -136,7 +142,7 @@ public class YawPitchRollMessage implements ROS2Message<YawPitchRollMessage>
       builder.append("roll_=");
       builder.append(roll_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

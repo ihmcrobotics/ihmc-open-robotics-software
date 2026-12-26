@@ -23,6 +23,11 @@ public class DurationMessage implements ROS2Message<DurationMessage>
 {
    public static final java.lang.String name = "ihmc_common_msgs::msg::dds_::DurationMessage_";
 
+   /**
+    * RIHS01 type description hash (REP-2011) of ihmc_common_msgs/msg/DurationMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_faf275ca4eb3b617b3104e983ac8dcb33ecbd881f5edc3dfa9775ba29ec4d452";
+
    private long seconds_;
    private int nanos_;
 
@@ -41,8 +46,8 @@ public class DurationMessage implements ROS2Message<DurationMessage>
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // seconds_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // nanos_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // seconds_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // nanos_
 
       return currentAlignment - initialAlignment;
    }
@@ -52,7 +57,6 @@ public class DurationMessage implements ROS2Message<DurationMessage>
    {
       buffer.writeLong(seconds_);
       buffer.writeInt(nanos_);
-
    }
 
    @Override
@@ -60,15 +64,18 @@ public class DurationMessage implements ROS2Message<DurationMessage>
    {
       seconds_ = buffer.readLong();
       nanos_ = buffer.readInt();
-
    }
 
    @Override
    public void set(DurationMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       seconds_ = from.seconds_;
       nanos_ = from.nanos_;
-
    }
 
    public long getSeconds()
@@ -91,7 +98,6 @@ public class DurationMessage implements ROS2Message<DurationMessage>
       this.nanos_ = nanos_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -102,7 +108,7 @@ public class DurationMessage implements ROS2Message<DurationMessage>
       builder.append("nanos_=");
       builder.append(nanos_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

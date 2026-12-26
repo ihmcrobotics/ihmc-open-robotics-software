@@ -29,6 +29,11 @@ public class GroundPlaneMessage implements ROS2Message<GroundPlaneMessage>
    public static final java.lang.String name = "ihmc_common_msgs::msg::dds_::GroundPlaneMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of ihmc_common_msgs/msg/GroundPlaneMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_d32aa22e13e056d8d3627eb2d6f6fdbeb5601154275aac2e8750116d1c03e145";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -39,7 +44,6 @@ public class GroundPlaneMessage implements ROS2Message<GroundPlaneMessage>
    {
       region_origin_ = new us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage();
       region_normal_ = new us.ihmc.euclid.jros2.messages.EuclidVector3DMessage();
-
    }
 
    public GroundPlaneMessage(GroundPlaneMessage from)
@@ -53,7 +57,7 @@ public class GroundPlaneMessage implements ROS2Message<GroundPlaneMessage>
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
       currentAlignment += region_origin_.calculateSizeBytes(currentAlignment);
       currentAlignment += region_normal_.calculateSizeBytes(currentAlignment);
 
@@ -66,7 +70,6 @@ public class GroundPlaneMessage implements ROS2Message<GroundPlaneMessage>
       buffer.writeLong(sequence_id_);
       region_origin_.serialize(buffer);
       region_normal_.serialize(buffer);
-
    }
 
    @Override
@@ -75,16 +78,19 @@ public class GroundPlaneMessage implements ROS2Message<GroundPlaneMessage>
       sequence_id_ = buffer.readLong();
       region_origin_.deserialize(buffer);
       region_normal_.deserialize(buffer);
-
    }
 
    @Override
    public void set(GroundPlaneMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       region_origin_.set(from.region_origin_);
       region_normal_.set(from.region_normal_);
-
    }
 
    public long getSequenceId()
@@ -107,7 +113,6 @@ public class GroundPlaneMessage implements ROS2Message<GroundPlaneMessage>
       return region_normal_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -120,7 +125,7 @@ public class GroundPlaneMessage implements ROS2Message<GroundPlaneMessage>
       builder.append("region_normal_=");
       builder.append(region_normal_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

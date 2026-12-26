@@ -39,6 +39,11 @@ public class SRTStreamStatus implements ROS2Message<SRTStreamStatus>
    public static final java.lang.String name = "perception_msgs::msg::dds_::SRTStreamStatus_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of perception_msgs/msg/SRTStreamStatus, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_07e387b5b5d8b58f9fc2ec51188850fc90f9cb7dbc9233acb8e7ce3f8fcf7026";
+
+   /**
       Connection information
    */
    private final StringBuilder streamer_address_;
@@ -67,11 +72,8 @@ public class SRTStreamStatus implements ROS2Message<SRTStreamStatus>
 
    public SRTStreamStatus()
    {
-      streamer_address_ = new StringBuilder();
-      is_streaming_ = (boolean) false;
+      streamer_address_ = new StringBuilder(16);
       frame_extra_data_ = new perception_msgs.VideoFrameExtraData();
-      contains_extra_data_ = (boolean) false;
-
    }
 
    public SRTStreamStatus(SRTStreamStatus from)
@@ -85,20 +87,20 @@ public class SRTStreamStatus implements ROS2Message<SRTStreamStatus>
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4) + (1 * streamer_address_.length()) + 1; // streamer_address_
-      currentAlignment += 2 + CDRBuffer.alignment(currentAlignment, 2); // streamer_port_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // is_streaming_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // expected_publish_frequency_
-      currentAlignment += 2 + CDRBuffer.alignment(currentAlignment, 2); // image_width_
-      currentAlignment += 2 + CDRBuffer.alignment(currentAlignment, 2); // image_height_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // fx_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // fy_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // cx_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // cy_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // depth_discretization_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // camera_model_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4 + CDRBuffer.utf8Length(streamer_address_) + 1; // streamer_address_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 2) + 2; // streamer_port_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // is_streaming_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // expected_publish_frequency_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 2) + 2; // image_width_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 2) + 2; // image_height_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // fx_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // fy_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // cx_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // cy_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // depth_discretization_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // camera_model_
       currentAlignment += frame_extra_data_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // contains_extra_data_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // contains_extra_data_
 
       return currentAlignment - initialAlignment;
    }
@@ -120,7 +122,6 @@ public class SRTStreamStatus implements ROS2Message<SRTStreamStatus>
       buffer.writeByte(camera_model_);
       frame_extra_data_.serialize(buffer);
       buffer.writeBoolean(contains_extra_data_);
-
    }
 
    @Override
@@ -140,14 +141,18 @@ public class SRTStreamStatus implements ROS2Message<SRTStreamStatus>
       camera_model_ = buffer.readByte();
       frame_extra_data_.deserialize(buffer);
       contains_extra_data_ = buffer.readBoolean();
-
    }
 
    @Override
    public void set(SRTStreamStatus from)
    {
-      streamer_address_.delete(0, streamer_address_.length());
-      streamer_address_.insert(0, from.streamer_address_);
+      if (from == this)
+      {
+         return;
+      }
+
+      streamer_address_.setLength(0);
+      streamer_address_.append(from.streamer_address_);
       streamer_port_ = from.streamer_port_;
       is_streaming_ = from.is_streaming_;
       expected_publish_frequency_ = from.expected_publish_frequency_;
@@ -161,7 +166,6 @@ public class SRTStreamStatus implements ROS2Message<SRTStreamStatus>
       camera_model_ = from.camera_model_;
       frame_extra_data_.set(from.frame_extra_data_);
       contains_extra_data_ = from.contains_extra_data_;
-
    }
 
    public StringBuilder getStreamerAddress()
@@ -169,15 +173,35 @@ public class SRTStreamStatus implements ROS2Message<SRTStreamStatus>
       return streamer_address_;
    }
 
+   /**
+    * Returns a new {@link java.lang.String} with the content of streamer_address (allocates). {@link #getStreamerAddress()} gives
+    * allocation-free access to the {@link java.lang.StringBuilder} itself.
+    */
    public java.lang.String getStreamerAddressAsString()
    {
       return streamer_address_.toString();
    }
 
+   /**
+    * Replaces the content of streamer_address with {@code s}. Allocation-free while {@code s} fits in the capacity of the field.
+    */
    public void setStreamerAddress(java.lang.String s)
    {
-      this.streamer_address_.delete(0, this.streamer_address_.length());
-      this.streamer_address_.insert(0, s);
+      this.streamer_address_.setLength(0);
+      this.streamer_address_.append(s);
+   }
+
+   /**
+    * Replaces the content of streamer_address with {@code s}, for example a reused {@link java.lang.StringBuilder}. Allocation-free while
+    * {@code s} fits in the capacity of the field.
+    */
+   public void setStreamerAddress(java.lang.CharSequence s)
+   {
+      if (s != this.streamer_address_)
+      {
+         this.streamer_address_.setLength(0);
+         this.streamer_address_.append(s);
+      }
    }
    public int getStreamerPort()
    {
@@ -304,7 +328,6 @@ public class SRTStreamStatus implements ROS2Message<SRTStreamStatus>
       this.contains_extra_data_ = contains_extra_data_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -339,7 +362,7 @@ public class SRTStreamStatus implements ROS2Message<SRTStreamStatus>
       builder.append("contains_extra_data_=");
       builder.append(contains_extra_data_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

@@ -54,6 +54,11 @@ public class RigidBodyTransformMessage implements ROS2Message<RigidBodyTransform
    public static final java.lang.String name = "controller_msgs::msg::dds_::RigidBodyTransformMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/RigidBodyTransformMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_44b696e991685047921a8a17ad0c00c1b9150d139d442af130b433b6002968f1";
+
+   /**
       Translation X
    */
    private double x_;
@@ -117,18 +122,18 @@ public class RigidBodyTransformMessage implements ROS2Message<RigidBodyTransform
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // x_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // y_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // z_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // m00_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // m01_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // m02_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // m10_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // m11_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // m12_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // m20_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // m21_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // m22_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // x_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // y_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // z_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // m00_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // m01_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // m02_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // m10_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // m11_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // m12_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // m20_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // m21_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // m22_
 
       return currentAlignment - initialAlignment;
    }
@@ -148,7 +153,6 @@ public class RigidBodyTransformMessage implements ROS2Message<RigidBodyTransform
       buffer.writeDouble(m20_);
       buffer.writeDouble(m21_);
       buffer.writeDouble(m22_);
-
    }
 
    @Override
@@ -166,12 +170,16 @@ public class RigidBodyTransformMessage implements ROS2Message<RigidBodyTransform
       m20_ = buffer.readDouble();
       m21_ = buffer.readDouble();
       m22_ = buffer.readDouble();
-
    }
 
    @Override
    public void set(RigidBodyTransformMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       x_ = from.x_;
       y_ = from.y_;
       z_ = from.z_;
@@ -184,7 +192,6 @@ public class RigidBodyTransformMessage implements ROS2Message<RigidBodyTransform
       m20_ = from.m20_;
       m21_ = from.m21_;
       m22_ = from.m22_;
-
    }
 
    public double getX()
@@ -307,7 +314,6 @@ public class RigidBodyTransformMessage implements ROS2Message<RigidBodyTransform
       this.m22_ = m22_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -338,7 +344,7 @@ public class RigidBodyTransformMessage implements ROS2Message<RigidBodyTransform
       builder.append("m22_=");
       builder.append(m22_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

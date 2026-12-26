@@ -27,6 +27,11 @@ public class BipedalSupportPlanarRegionParametersMessage implements ROS2Message<
    public static final java.lang.String name = "controller_msgs::msg::dds_::BipedalSupportPlanarRegionParametersMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/BipedalSupportPlanarRegionParametersMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_5599d3fd5936a2bdb8d7a8c16429ac0a0208887b75a8133ef2f0063230cd2181";
+
+   /**
       Enables the BipedalSupportPlanarRegionPublish module
    */
    private boolean enable_;
@@ -38,9 +43,8 @@ public class BipedalSupportPlanarRegionParametersMessage implements ROS2Message<
 
    public BipedalSupportPlanarRegionParametersMessage()
    {
-      enable_ = (boolean) false;
-      support_region_scale_factor_ = (double) 1.0;
-
+      enable_ = false;
+      support_region_scale_factor_ = 1.0;
    }
 
    public BipedalSupportPlanarRegionParametersMessage(BipedalSupportPlanarRegionParametersMessage from)
@@ -54,8 +58,8 @@ public class BipedalSupportPlanarRegionParametersMessage implements ROS2Message<
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // enable_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // support_region_scale_factor_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // enable_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // support_region_scale_factor_
 
       return currentAlignment - initialAlignment;
    }
@@ -65,7 +69,6 @@ public class BipedalSupportPlanarRegionParametersMessage implements ROS2Message<
    {
       buffer.writeBoolean(enable_);
       buffer.writeDouble(support_region_scale_factor_);
-
    }
 
    @Override
@@ -73,15 +76,18 @@ public class BipedalSupportPlanarRegionParametersMessage implements ROS2Message<
    {
       enable_ = buffer.readBoolean();
       support_region_scale_factor_ = buffer.readDouble();
-
    }
 
    @Override
    public void set(BipedalSupportPlanarRegionParametersMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       enable_ = from.enable_;
       support_region_scale_factor_ = from.support_region_scale_factor_;
-
    }
 
    public boolean getEnable()
@@ -104,7 +110,6 @@ public class BipedalSupportPlanarRegionParametersMessage implements ROS2Message<
       this.support_region_scale_factor_ = support_region_scale_factor_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -115,7 +120,7 @@ public class BipedalSupportPlanarRegionParametersMessage implements ROS2Message<
       builder.append("support_region_scale_factor_=");
       builder.append(support_region_scale_factor_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

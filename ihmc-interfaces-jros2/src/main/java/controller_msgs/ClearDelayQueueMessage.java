@@ -33,6 +33,11 @@ public class ClearDelayQueueMessage implements ROS2Message<ClearDelayQueueMessag
    public static final java.lang.String name = "controller_msgs::msg::dds_::ClearDelayQueueMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/ClearDelayQueueMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_280b5dd74e1da58dedccb132d388acc4be1b9c711ea02b42ad395e7fa0227a7b";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -49,8 +54,6 @@ public class ClearDelayQueueMessage implements ROS2Message<ClearDelayQueueMessag
 
    public ClearDelayQueueMessage()
    {
-      clear_all_delay_buffers_ = (boolean) false;
-
    }
 
    public ClearDelayQueueMessage(ClearDelayQueueMessage from)
@@ -64,9 +67,9 @@ public class ClearDelayQueueMessage implements ROS2Message<ClearDelayQueueMessag
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // class_simple_name_based_hash_code_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // clear_all_delay_buffers_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // class_simple_name_based_hash_code_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // clear_all_delay_buffers_
 
       return currentAlignment - initialAlignment;
    }
@@ -77,7 +80,6 @@ public class ClearDelayQueueMessage implements ROS2Message<ClearDelayQueueMessag
       buffer.writeLong(sequence_id_);
       buffer.writeInt(class_simple_name_based_hash_code_);
       buffer.writeBoolean(clear_all_delay_buffers_);
-
    }
 
    @Override
@@ -86,16 +88,19 @@ public class ClearDelayQueueMessage implements ROS2Message<ClearDelayQueueMessag
       sequence_id_ = buffer.readLong();
       class_simple_name_based_hash_code_ = buffer.readInt();
       clear_all_delay_buffers_ = buffer.readBoolean();
-
    }
 
    @Override
    public void set(ClearDelayQueueMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       class_simple_name_based_hash_code_ = from.class_simple_name_based_hash_code_;
       clear_all_delay_buffers_ = from.clear_all_delay_buffers_;
-
    }
 
    public long getSequenceId()
@@ -128,7 +133,6 @@ public class ClearDelayQueueMessage implements ROS2Message<ClearDelayQueueMessag
       this.clear_all_delay_buffers_ = clear_all_delay_buffers_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -141,7 +145,7 @@ public class ClearDelayQueueMessage implements ROS2Message<ClearDelayQueueMessag
       builder.append("clear_all_delay_buffers_=");
       builder.append(clear_all_delay_buffers_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

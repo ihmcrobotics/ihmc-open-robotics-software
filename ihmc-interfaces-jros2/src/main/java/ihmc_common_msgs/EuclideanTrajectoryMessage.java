@@ -44,12 +44,18 @@ public class EuclideanTrajectoryMessage implements ROS2Message<EuclideanTrajecto
    public static final java.lang.String name = "ihmc_common_msgs::msg::dds_::EuclideanTrajectoryMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of ihmc_common_msgs/msg/EuclideanTrajectoryMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_d976d16162d7b40370b492b6c02f7db0ea0e3ccc286f7ae5f0e287a00365fdb5";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
    /**
       List of trajectory points (in taskpsace) to go through while executing the trajectory.
    */
+   // Bounded sequence: at most 10000 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLObjectSequence<ihmc_common_msgs.EuclideanTrajectoryPointMessage> taskspace_trajectory_points_;
    /**
       The selection matrix for each axis.
@@ -82,10 +88,8 @@ public class EuclideanTrajectoryMessage implements ROS2Message<EuclideanTrajecto
       selection_matrix_ = new ihmc_common_msgs.SelectionMatrix3DMessage();
       frame_information_ = new ihmc_common_msgs.FrameInformation();
       weight_matrix_ = new ihmc_common_msgs.WeightMatrix3DMessage();
-      use_custom_control_frame_ = (boolean) false;
       control_frame_pose_ = new us.ihmc.euclid.jros2.messages.EuclidPose3DMessage();
       queueing_properties_ = new ihmc_common_msgs.QueueableMessage();
-
    }
 
    public EuclideanTrajectoryMessage(EuclideanTrajectoryMessage from)
@@ -99,12 +103,12 @@ public class EuclideanTrajectoryMessage implements ROS2Message<EuclideanTrajecto
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
       currentAlignment += taskspace_trajectory_points_.calculateSizeBytes(currentAlignment);
       currentAlignment += selection_matrix_.calculateSizeBytes(currentAlignment);
       currentAlignment += frame_information_.calculateSizeBytes(currentAlignment);
       currentAlignment += weight_matrix_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // use_custom_control_frame_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // use_custom_control_frame_
       currentAlignment += control_frame_pose_.calculateSizeBytes(currentAlignment);
       currentAlignment += queueing_properties_.calculateSizeBytes(currentAlignment);
 
@@ -122,7 +126,6 @@ public class EuclideanTrajectoryMessage implements ROS2Message<EuclideanTrajecto
       buffer.writeBoolean(use_custom_control_frame_);
       control_frame_pose_.serialize(buffer);
       queueing_properties_.serialize(buffer);
-
    }
 
    @Override
@@ -136,21 +139,24 @@ public class EuclideanTrajectoryMessage implements ROS2Message<EuclideanTrajecto
       use_custom_control_frame_ = buffer.readBoolean();
       control_frame_pose_.deserialize(buffer);
       queueing_properties_.deserialize(buffer);
-
    }
 
    @Override
    public void set(EuclideanTrajectoryMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
-      taskspace_trajectory_points_.set(from.taskspace_trajectory_points_);
+      taskspace_trajectory_points_.set(from.taskspace_trajectory_points_, ihmc_common_msgs.EuclideanTrajectoryPointMessage::set); // copies the elements, never shares them
       selection_matrix_.set(from.selection_matrix_);
       frame_information_.set(from.frame_information_);
       weight_matrix_.set(from.weight_matrix_);
       use_custom_control_frame_ = from.use_custom_control_frame_;
       control_frame_pose_.set(from.control_frame_pose_);
       queueing_properties_.set(from.queueing_properties_);
-
    }
 
    public long getSequenceId()
@@ -203,7 +209,6 @@ public class EuclideanTrajectoryMessage implements ROS2Message<EuclideanTrajecto
       return queueing_properties_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -226,7 +231,7 @@ public class EuclideanTrajectoryMessage implements ROS2Message<EuclideanTrajecto
       builder.append("queueing_properties_=");
       builder.append(queueing_properties_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

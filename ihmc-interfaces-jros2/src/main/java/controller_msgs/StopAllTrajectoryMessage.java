@@ -25,6 +25,11 @@ public class StopAllTrajectoryMessage implements ROS2Message<StopAllTrajectoryMe
    public static final java.lang.String name = "controller_msgs::msg::dds_::StopAllTrajectoryMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/StopAllTrajectoryMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_95d971e1e066e2fd9e1e1a2ce4585861b3340ea566d9a8b2f9c45ba3e31927a1";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -44,7 +49,7 @@ public class StopAllTrajectoryMessage implements ROS2Message<StopAllTrajectoryMe
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
 
       return currentAlignment - initialAlignment;
    }
@@ -53,21 +58,23 @@ public class StopAllTrajectoryMessage implements ROS2Message<StopAllTrajectoryMe
    public void serialize(CDRBuffer buffer)
    {
       buffer.writeLong(sequence_id_);
-
    }
 
    @Override
    public void deserialize(CDRBuffer buffer)
    {
       sequence_id_ = buffer.readLong();
-
    }
 
    @Override
    public void set(StopAllTrajectoryMessage from)
    {
-      sequence_id_ = from.sequence_id_;
+      if (from == this)
+      {
+         return;
+      }
 
+      sequence_id_ = from.sequence_id_;
    }
 
    public long getSequenceId()
@@ -80,7 +87,6 @@ public class StopAllTrajectoryMessage implements ROS2Message<StopAllTrajectoryMe
       this.sequence_id_ = sequence_id_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -89,7 +95,7 @@ public class StopAllTrajectoryMessage implements ROS2Message<StopAllTrajectoryMe
       builder.append("sequence_id_=");
       builder.append(sequence_id_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

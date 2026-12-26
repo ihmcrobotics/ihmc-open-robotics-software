@@ -35,6 +35,11 @@ public class FootstepQueueStatusMessage implements ROS2Message<FootstepQueueStat
    public static final java.lang.String name = "controller_msgs::msg::dds_::FootstepQueueStatusMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/FootstepQueueStatusMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_9b7b7497844828e642eb8e8dfd055ef8891d6b84e74afbe83cee6b44557ce7d3";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -49,13 +54,13 @@ public class FootstepQueueStatusMessage implements ROS2Message<FootstepQueueStat
    /**
       Defines the list of footsteps contained in the queue.
    */
+   // Bounded sequence: at most 50 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLObjectSequence<controller_msgs.QueuedFootstepStatusMessage> queued_footstep_list_;
 
    public FootstepQueueStatusMessage()
    {
-      is_first_step_in_swing_ = (boolean) false;
+      is_first_step_in_swing_ = false;
       queued_footstep_list_ = new IDLObjectSequence<controller_msgs.QueuedFootstepStatusMessage>(0, 50, controller_msgs.QueuedFootstepStatusMessage.class);
-
    }
 
    public FootstepQueueStatusMessage(FootstepQueueStatusMessage from)
@@ -69,9 +74,9 @@ public class FootstepQueueStatusMessage implements ROS2Message<FootstepQueueStat
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // is_first_step_in_swing_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // time_in_support_sequence_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // is_first_step_in_swing_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // time_in_support_sequence_
       currentAlignment += queued_footstep_list_.calculateSizeBytes(currentAlignment);
 
       return currentAlignment - initialAlignment;
@@ -84,7 +89,6 @@ public class FootstepQueueStatusMessage implements ROS2Message<FootstepQueueStat
       buffer.writeBoolean(is_first_step_in_swing_);
       buffer.writeDouble(time_in_support_sequence_);
       queued_footstep_list_.serialize(buffer);
-
    }
 
    @Override
@@ -94,17 +98,20 @@ public class FootstepQueueStatusMessage implements ROS2Message<FootstepQueueStat
       is_first_step_in_swing_ = buffer.readBoolean();
       time_in_support_sequence_ = buffer.readDouble();
       queued_footstep_list_.deserialize(buffer);
-
    }
 
    @Override
    public void set(FootstepQueueStatusMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       is_first_step_in_swing_ = from.is_first_step_in_swing_;
       time_in_support_sequence_ = from.time_in_support_sequence_;
-      queued_footstep_list_.set(from.queued_footstep_list_);
-
+      queued_footstep_list_.set(from.queued_footstep_list_, controller_msgs.QueuedFootstepStatusMessage::set); // copies the elements, never shares them
    }
 
    public long getSequenceId()
@@ -142,7 +149,6 @@ public class FootstepQueueStatusMessage implements ROS2Message<FootstepQueueStat
       return queued_footstep_list_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -157,7 +163,7 @@ public class FootstepQueueStatusMessage implements ROS2Message<FootstepQueueStat
       builder.append("queued_footstep_list_=");
       builder.append(queued_footstep_list_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

@@ -31,6 +31,11 @@ public class Cylinder3DMessage implements ROS2Message<Cylinder3DMessage>
    public static final java.lang.String name = "ihmc_common_msgs::msg::dds_::Cylinder3DMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of ihmc_common_msgs/msg/Cylinder3DMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_b579941b3b5f404d67cf25c5000d2dc8f8dc1bb3cbbce5eea799893eab2ebc3b";
+
+   /**
       Position of the cylinder, see Cylinder3D.
    */
    private final us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage position_;
@@ -51,7 +56,6 @@ public class Cylinder3DMessage implements ROS2Message<Cylinder3DMessage>
    {
       position_ = new us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage();
       axis_ = new us.ihmc.euclid.jros2.messages.EuclidVector3DMessage();
-
    }
 
    public Cylinder3DMessage(Cylinder3DMessage from)
@@ -67,8 +71,8 @@ public class Cylinder3DMessage implements ROS2Message<Cylinder3DMessage>
 
       currentAlignment += position_.calculateSizeBytes(currentAlignment);
       currentAlignment += axis_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // radius_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // length_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // radius_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // length_
 
       return currentAlignment - initialAlignment;
    }
@@ -80,7 +84,6 @@ public class Cylinder3DMessage implements ROS2Message<Cylinder3DMessage>
       axis_.serialize(buffer);
       buffer.writeDouble(radius_);
       buffer.writeDouble(length_);
-
    }
 
    @Override
@@ -90,17 +93,20 @@ public class Cylinder3DMessage implements ROS2Message<Cylinder3DMessage>
       axis_.deserialize(buffer);
       radius_ = buffer.readDouble();
       length_ = buffer.readDouble();
-
    }
 
    @Override
    public void set(Cylinder3DMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       position_.set(from.position_);
       axis_.set(from.axis_);
       radius_ = from.radius_;
       length_ = from.length_;
-
    }
 
    public us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage getPosition()
@@ -133,7 +139,6 @@ public class Cylinder3DMessage implements ROS2Message<Cylinder3DMessage>
       this.length_ = length_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -148,7 +153,7 @@ public class Cylinder3DMessage implements ROS2Message<Cylinder3DMessage>
       builder.append("length_=");
       builder.append(length_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

@@ -21,9 +21,14 @@ std_msgs/Header header
 Detection2D[] detections
 }</pre>
 */
-public class Detection2DArray implements ROS2Message<Detection2DArray>
+public class Detection2DArray implements ROS2Message<Detection2DArray>, ROS2Message.WithHeader
 {
    public static final java.lang.String name = "vision_msgs::msg::dds_::Detection2DArray_";
+
+   /**
+    * RIHS01 type description hash (REP-2011) of vision_msgs/msg/Detection2DArray, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_214274120007f4a683866481336b70310268cfa107aebe9d594a6acf75bda968";
 
    private final std_msgs.Header header_;
    /**
@@ -36,7 +41,6 @@ public class Detection2DArray implements ROS2Message<Detection2DArray>
    {
       header_ = new std_msgs.Header();
       detections_ = new IDLObjectSequence<vision_msgs.Detection2D>(vision_msgs.Detection2D.class);
-
    }
 
    public Detection2DArray(Detection2DArray from)
@@ -61,7 +65,6 @@ public class Detection2DArray implements ROS2Message<Detection2DArray>
    {
       header_.serialize(buffer);
       detections_.serialize(buffer);
-
    }
 
    @Override
@@ -69,15 +72,18 @@ public class Detection2DArray implements ROS2Message<Detection2DArray>
    {
       header_.deserialize(buffer);
       detections_.deserialize(buffer);
-
    }
 
    @Override
    public void set(Detection2DArray from)
    {
-      header_.set(from.header_);
-      detections_.set(from.detections_);
+      if (from == this)
+      {
+         return;
+      }
 
+      header_.set(from.header_);
+      detections_.set(from.detections_, vision_msgs.Detection2D::set); // copies the elements, never shares them
    }
 
    public std_msgs.Header getHeader()
@@ -90,7 +96,6 @@ public class Detection2DArray implements ROS2Message<Detection2DArray>
       return detections_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -101,7 +106,7 @@ public class Detection2DArray implements ROS2Message<Detection2DArray>
       builder.append("detections_=");
       builder.append(detections_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

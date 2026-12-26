@@ -32,6 +32,11 @@ public class PauseWalkingMessage implements ROS2Message<PauseWalkingMessage>
    public static final java.lang.String name = "controller_msgs::msg::dds_::PauseWalkingMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/PauseWalkingMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_e58282b351b0f87a8699bd87037dbd5c9774adae88bf95da01f71c31ba46964b";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -46,9 +51,7 @@ public class PauseWalkingMessage implements ROS2Message<PauseWalkingMessage>
 
    public PauseWalkingMessage()
    {
-      pause_ = (boolean) false;
-      clear_remaining_footstep_queue_ = (boolean) false;
-
+      clear_remaining_footstep_queue_ = false;
    }
 
    public PauseWalkingMessage(PauseWalkingMessage from)
@@ -62,9 +65,9 @@ public class PauseWalkingMessage implements ROS2Message<PauseWalkingMessage>
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // pause_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // clear_remaining_footstep_queue_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // pause_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // clear_remaining_footstep_queue_
 
       return currentAlignment - initialAlignment;
    }
@@ -75,7 +78,6 @@ public class PauseWalkingMessage implements ROS2Message<PauseWalkingMessage>
       buffer.writeLong(sequence_id_);
       buffer.writeBoolean(pause_);
       buffer.writeBoolean(clear_remaining_footstep_queue_);
-
    }
 
    @Override
@@ -84,16 +86,19 @@ public class PauseWalkingMessage implements ROS2Message<PauseWalkingMessage>
       sequence_id_ = buffer.readLong();
       pause_ = buffer.readBoolean();
       clear_remaining_footstep_queue_ = buffer.readBoolean();
-
    }
 
    @Override
    public void set(PauseWalkingMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       pause_ = from.pause_;
       clear_remaining_footstep_queue_ = from.clear_remaining_footstep_queue_;
-
    }
 
    public long getSequenceId()
@@ -126,7 +131,6 @@ public class PauseWalkingMessage implements ROS2Message<PauseWalkingMessage>
       this.clear_remaining_footstep_queue_ = clear_remaining_footstep_queue_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -139,7 +143,7 @@ public class PauseWalkingMessage implements ROS2Message<PauseWalkingMessage>
       builder.append("clear_remaining_footstep_queue_=");
       builder.append(clear_remaining_footstep_queue_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

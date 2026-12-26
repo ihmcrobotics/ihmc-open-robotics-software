@@ -27,6 +27,11 @@ public class CenterOfMassTrajectoryMessage implements ROS2Message<CenterOfMassTr
    public static final java.lang.String name = "controller_msgs::msg::dds_::CenterOfMassTrajectoryMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/CenterOfMassTrajectoryMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_772db1fc8d11a3460e103858274684acf57dc9026c2e1f438275ff9855fa2e1e";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -38,7 +43,6 @@ public class CenterOfMassTrajectoryMessage implements ROS2Message<CenterOfMassTr
    public CenterOfMassTrajectoryMessage()
    {
       euclidean_trajectory_ = new ihmc_common_msgs.EuclideanTrajectoryMessage();
-
    }
 
    public CenterOfMassTrajectoryMessage(CenterOfMassTrajectoryMessage from)
@@ -52,7 +56,7 @@ public class CenterOfMassTrajectoryMessage implements ROS2Message<CenterOfMassTr
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
       currentAlignment += euclidean_trajectory_.calculateSizeBytes(currentAlignment);
 
       return currentAlignment - initialAlignment;
@@ -63,7 +67,6 @@ public class CenterOfMassTrajectoryMessage implements ROS2Message<CenterOfMassTr
    {
       buffer.writeLong(sequence_id_);
       euclidean_trajectory_.serialize(buffer);
-
    }
 
    @Override
@@ -71,15 +74,18 @@ public class CenterOfMassTrajectoryMessage implements ROS2Message<CenterOfMassTr
    {
       sequence_id_ = buffer.readLong();
       euclidean_trajectory_.deserialize(buffer);
-
    }
 
    @Override
    public void set(CenterOfMassTrajectoryMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       euclidean_trajectory_.set(from.euclidean_trajectory_);
-
    }
 
    public long getSequenceId()
@@ -97,7 +103,6 @@ public class CenterOfMassTrajectoryMessage implements ROS2Message<CenterOfMassTr
       return euclidean_trajectory_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -108,7 +113,7 @@ public class CenterOfMassTrajectoryMessage implements ROS2Message<CenterOfMassTr
       builder.append("euclidean_trajectory_=");
       builder.append(euclidean_trajectory_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

@@ -37,6 +37,11 @@ public class PelvisHeightTrajectoryMessage implements ROS2Message<PelvisHeightTr
    public static final java.lang.String name = "controller_msgs::msg::dds_::PelvisHeightTrajectoryMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/PelvisHeightTrajectoryMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_3bfd1060300f2001b972d46c22e2f90360f127f58b56cecefb6c554fc3e1efc2";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -57,10 +62,9 @@ public class PelvisHeightTrajectoryMessage implements ROS2Message<PelvisHeightTr
 
    public PelvisHeightTrajectoryMessage()
    {
-      enable_user_pelvis_control_ = (boolean) false;
-      enable_user_pelvis_control_during_walking_ = (boolean) false;
+      enable_user_pelvis_control_ = false;
+      enable_user_pelvis_control_during_walking_ = false;
       euclidean_trajectory_ = new ihmc_common_msgs.EuclideanTrajectoryMessage();
-
    }
 
    public PelvisHeightTrajectoryMessage(PelvisHeightTrajectoryMessage from)
@@ -74,9 +78,9 @@ public class PelvisHeightTrajectoryMessage implements ROS2Message<PelvisHeightTr
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // enable_user_pelvis_control_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // enable_user_pelvis_control_during_walking_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // enable_user_pelvis_control_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // enable_user_pelvis_control_during_walking_
       currentAlignment += euclidean_trajectory_.calculateSizeBytes(currentAlignment);
 
       return currentAlignment - initialAlignment;
@@ -89,7 +93,6 @@ public class PelvisHeightTrajectoryMessage implements ROS2Message<PelvisHeightTr
       buffer.writeBoolean(enable_user_pelvis_control_);
       buffer.writeBoolean(enable_user_pelvis_control_during_walking_);
       euclidean_trajectory_.serialize(buffer);
-
    }
 
    @Override
@@ -99,17 +102,20 @@ public class PelvisHeightTrajectoryMessage implements ROS2Message<PelvisHeightTr
       enable_user_pelvis_control_ = buffer.readBoolean();
       enable_user_pelvis_control_during_walking_ = buffer.readBoolean();
       euclidean_trajectory_.deserialize(buffer);
-
    }
 
    @Override
    public void set(PelvisHeightTrajectoryMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       enable_user_pelvis_control_ = from.enable_user_pelvis_control_;
       enable_user_pelvis_control_during_walking_ = from.enable_user_pelvis_control_during_walking_;
       euclidean_trajectory_.set(from.euclidean_trajectory_);
-
    }
 
    public long getSequenceId()
@@ -147,7 +153,6 @@ public class PelvisHeightTrajectoryMessage implements ROS2Message<PelvisHeightTr
       return euclidean_trajectory_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -162,7 +167,7 @@ public class PelvisHeightTrajectoryMessage implements ROS2Message<PelvisHeightTr
       builder.append("euclidean_trajectory_=");
       builder.append(euclidean_trajectory_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

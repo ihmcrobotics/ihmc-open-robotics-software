@@ -31,6 +31,11 @@ public class Capsule3DMessage implements ROS2Message<Capsule3DMessage>
    public static final java.lang.String name = "ihmc_common_msgs::msg::dds_::Capsule3DMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of ihmc_common_msgs/msg/Capsule3DMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_d1ca7b6f0d2f5f3a0db2254314e89e99bd4c208eb40a7e91f727363ebc0989fa";
+
+   /**
       Position of the capsule, see Capsule3D.
    */
    private final us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage position_;
@@ -51,7 +56,6 @@ public class Capsule3DMessage implements ROS2Message<Capsule3DMessage>
    {
       position_ = new us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage();
       axis_ = new us.ihmc.euclid.jros2.messages.EuclidVector3DMessage();
-
    }
 
    public Capsule3DMessage(Capsule3DMessage from)
@@ -67,8 +71,8 @@ public class Capsule3DMessage implements ROS2Message<Capsule3DMessage>
 
       currentAlignment += position_.calculateSizeBytes(currentAlignment);
       currentAlignment += axis_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // radius_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // length_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // radius_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // length_
 
       return currentAlignment - initialAlignment;
    }
@@ -80,7 +84,6 @@ public class Capsule3DMessage implements ROS2Message<Capsule3DMessage>
       axis_.serialize(buffer);
       buffer.writeDouble(radius_);
       buffer.writeDouble(length_);
-
    }
 
    @Override
@@ -90,17 +93,20 @@ public class Capsule3DMessage implements ROS2Message<Capsule3DMessage>
       axis_.deserialize(buffer);
       radius_ = buffer.readDouble();
       length_ = buffer.readDouble();
-
    }
 
    @Override
    public void set(Capsule3DMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       position_.set(from.position_);
       axis_.set(from.axis_);
       radius_ = from.radius_;
       length_ = from.length_;
-
    }
 
    public us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage getPosition()
@@ -133,7 +139,6 @@ public class Capsule3DMessage implements ROS2Message<Capsule3DMessage>
       this.length_ = length_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -148,7 +153,7 @@ public class Capsule3DMessage implements ROS2Message<Capsule3DMessage>
       builder.append("length_=");
       builder.append(length_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

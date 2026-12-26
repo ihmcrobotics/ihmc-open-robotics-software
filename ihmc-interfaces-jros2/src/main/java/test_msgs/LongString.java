@@ -20,14 +20,19 @@ public class LongString implements ROS2Message<LongString>
    public static final java.lang.String name = "test_msgs::msg::dds_::LongString_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of test_msgs/msg/LongString, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_3ce2556c93130038d673314aa6c3e38f24c135dcb8e45630a1fe3ccec04edeb0";
+
+   /**
       String as multiple ASCII bytes because of our 255 string length constraint
    */
+   // Bounded sequence: at most 2048 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLByteSequence long_string_;
 
    public LongString()
    {
       long_string_ = new IDLByteSequence(0, 2048);
-
    }
 
    public LongString(LongString from)
@@ -50,28 +55,29 @@ public class LongString implements ROS2Message<LongString>
    public void serialize(CDRBuffer buffer)
    {
       long_string_.serialize(buffer);
-
    }
 
    @Override
    public void deserialize(CDRBuffer buffer)
    {
       long_string_.deserialize(buffer);
-
    }
 
    @Override
    public void set(LongString from)
    {
-      long_string_.set(from.long_string_);
+      if (from == this)
+      {
+         return;
+      }
 
+      long_string_.set(from.long_string_);
    }
 
    public IDLByteSequence getLongString()
    {
       return long_string_;
    }
-
 
    @Override
    public java.lang.String toString()
@@ -81,7 +87,7 @@ public class LongString implements ROS2Message<LongString>
       builder.append("long_string_=");
       builder.append(long_string_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

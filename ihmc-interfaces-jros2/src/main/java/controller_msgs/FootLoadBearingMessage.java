@@ -38,10 +38,15 @@ public class FootLoadBearingMessage implements ROS2Message<FootLoadBearingMessag
 {
    public static final java.lang.String name = "controller_msgs::msg::dds_::FootLoadBearingMessage_";
 
-   public static final byte ROBOT_SIDE_LEFT = 0;
-   public static final byte ROBOT_SIDE_RIGHT = 1;
-   public static final byte LOAD_BEARING_REQUEST_LOAD = 0;
-   public static final byte LOAD_BEARING_REQUEST_UNLOAD = 1;
+   /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/FootLoadBearingMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_9cc4e6c4325b16cc25f3947fe586413aee8803ea15934be3b4e37fadee931ad8";
+
+   public static final byte ROBOT_SIDE_LEFT = (byte) 0;
+   public static final byte ROBOT_SIDE_RIGHT = (byte) 1;
+   public static final byte LOAD_BEARING_REQUEST_LOAD = (byte) 0;
+   public static final byte LOAD_BEARING_REQUEST_UNLOAD = (byte) 1;
    /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
@@ -62,7 +67,6 @@ public class FootLoadBearingMessage implements ROS2Message<FootLoadBearingMessag
    public FootLoadBearingMessage()
    {
       robot_side_ = (byte) 255;
-
    }
 
    public FootLoadBearingMessage(FootLoadBearingMessage from)
@@ -76,10 +80,10 @@ public class FootLoadBearingMessage implements ROS2Message<FootLoadBearingMessag
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // robot_side_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // load_bearing_request_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // execution_delay_time_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // robot_side_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // load_bearing_request_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // execution_delay_time_
 
       return currentAlignment - initialAlignment;
    }
@@ -91,7 +95,6 @@ public class FootLoadBearingMessage implements ROS2Message<FootLoadBearingMessag
       buffer.writeByte(robot_side_);
       buffer.writeByte(load_bearing_request_);
       buffer.writeDouble(execution_delay_time_);
-
    }
 
    @Override
@@ -101,17 +104,20 @@ public class FootLoadBearingMessage implements ROS2Message<FootLoadBearingMessag
       robot_side_ = buffer.readByte();
       load_bearing_request_ = buffer.readByte();
       execution_delay_time_ = buffer.readDouble();
-
    }
 
    @Override
    public void set(FootLoadBearingMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       robot_side_ = from.robot_side_;
       load_bearing_request_ = from.load_bearing_request_;
       execution_delay_time_ = from.execution_delay_time_;
-
    }
 
    public long getSequenceId()
@@ -154,7 +160,6 @@ public class FootLoadBearingMessage implements ROS2Message<FootLoadBearingMessag
       this.execution_delay_time_ = execution_delay_time_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -177,7 +182,7 @@ public class FootLoadBearingMessage implements ROS2Message<FootLoadBearingMessag
       builder.append("execution_delay_time_=");
       builder.append(execution_delay_time_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

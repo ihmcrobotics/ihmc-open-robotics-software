@@ -99,6 +99,11 @@ public class KinematicsStreamingToolboxConfigurationMessage implements ROS2Messa
    public static final java.lang.String name = "toolbox_msgs::msg::dds_::KinematicsStreamingToolboxConfigurationMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of toolbox_msgs/msg/KinematicsStreamingToolboxConfigurationMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_b2cfe547bd97d781b90e485bcb3ba7de5275caa6b1aaa24dbb7571c86b70a06c";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -198,24 +203,23 @@ public class KinematicsStreamingToolboxConfigurationMessage implements ROS2Messa
 
    public KinematicsStreamingToolboxConfigurationMessage()
    {
-      lock_pelvis_ = (boolean) false;
-      lock_chest_ = (boolean) false;
-      enable_left_arm_jointspace_ = (boolean) true;
-      enable_right_arm_jointspace_ = (boolean) true;
-      enable_spine_jointspace_ = (boolean) false;
-      enable_left_leg_jointspace_ = (boolean) false;
-      enable_right_leg_jointspace_ = (boolean) false;
-      enable_neck_jointspace_ = (boolean) true;
-      enable_left_hand_taskspace_ = (boolean) true;
-      enable_right_hand_taskspace_ = (boolean) true;
-      enable_chest_taskspace_ = (boolean) true;
-      enable_pelvis_taskspace_ = (boolean) true;
-      enable_center_of_mass_control_ = (boolean) false;
-      left_hand_trajectory_frame_id_ = (long) 83766130;
-      right_hand_trajectory_frame_id_ = (long) 83766130;
-      chest_trajectory_frame_id_ = (long) 83766130;
-      pelvis_trajectory_frame_id_ = (long) 83766130;
-
+      lock_pelvis_ = false;
+      lock_chest_ = false;
+      enable_left_arm_jointspace_ = true;
+      enable_right_arm_jointspace_ = true;
+      enable_spine_jointspace_ = false;
+      enable_left_leg_jointspace_ = false;
+      enable_right_leg_jointspace_ = false;
+      enable_neck_jointspace_ = true;
+      enable_left_hand_taskspace_ = true;
+      enable_right_hand_taskspace_ = true;
+      enable_chest_taskspace_ = true;
+      enable_pelvis_taskspace_ = true;
+      enable_center_of_mass_control_ = false;
+      left_hand_trajectory_frame_id_ = 83766130L;
+      right_hand_trajectory_frame_id_ = 83766130L;
+      chest_trajectory_frame_id_ = 83766130L;
+      pelvis_trajectory_frame_id_ = 83766130L;
    }
 
    public KinematicsStreamingToolboxConfigurationMessage(KinematicsStreamingToolboxConfigurationMessage from)
@@ -229,24 +233,24 @@ public class KinematicsStreamingToolboxConfigurationMessage implements ROS2Messa
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // lock_pelvis_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // lock_chest_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // enable_left_arm_jointspace_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // enable_right_arm_jointspace_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // enable_spine_jointspace_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // enable_left_leg_jointspace_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // enable_right_leg_jointspace_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // enable_neck_jointspace_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // enable_left_hand_taskspace_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // enable_right_hand_taskspace_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // enable_chest_taskspace_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // enable_pelvis_taskspace_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // enable_center_of_mass_control_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // left_hand_trajectory_frame_id_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // right_hand_trajectory_frame_id_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // chest_trajectory_frame_id_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // pelvis_trajectory_frame_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // lock_pelvis_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // lock_chest_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // enable_left_arm_jointspace_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // enable_right_arm_jointspace_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // enable_spine_jointspace_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // enable_left_leg_jointspace_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // enable_right_leg_jointspace_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // enable_neck_jointspace_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // enable_left_hand_taskspace_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // enable_right_hand_taskspace_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // enable_chest_taskspace_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // enable_pelvis_taskspace_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // enable_center_of_mass_control_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // left_hand_trajectory_frame_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // right_hand_trajectory_frame_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // chest_trajectory_frame_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // pelvis_trajectory_frame_id_
 
       return currentAlignment - initialAlignment;
    }
@@ -272,7 +276,6 @@ public class KinematicsStreamingToolboxConfigurationMessage implements ROS2Messa
       buffer.writeLong(right_hand_trajectory_frame_id_);
       buffer.writeLong(chest_trajectory_frame_id_);
       buffer.writeLong(pelvis_trajectory_frame_id_);
-
    }
 
    @Override
@@ -296,12 +299,16 @@ public class KinematicsStreamingToolboxConfigurationMessage implements ROS2Messa
       right_hand_trajectory_frame_id_ = buffer.readLong();
       chest_trajectory_frame_id_ = buffer.readLong();
       pelvis_trajectory_frame_id_ = buffer.readLong();
-
    }
 
    @Override
    public void set(KinematicsStreamingToolboxConfigurationMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       lock_pelvis_ = from.lock_pelvis_;
       lock_chest_ = from.lock_chest_;
@@ -320,7 +327,6 @@ public class KinematicsStreamingToolboxConfigurationMessage implements ROS2Messa
       right_hand_trajectory_frame_id_ = from.right_hand_trajectory_frame_id_;
       chest_trajectory_frame_id_ = from.chest_trajectory_frame_id_;
       pelvis_trajectory_frame_id_ = from.pelvis_trajectory_frame_id_;
-
    }
 
    public long getSequenceId()
@@ -503,7 +509,6 @@ public class KinematicsStreamingToolboxConfigurationMessage implements ROS2Messa
       this.pelvis_trajectory_frame_id_ = pelvis_trajectory_frame_id_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -546,7 +551,7 @@ public class KinematicsStreamingToolboxConfigurationMessage implements ROS2Messa
       builder.append("pelvis_trajectory_frame_id_=");
       builder.append(pelvis_trajectory_frame_id_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

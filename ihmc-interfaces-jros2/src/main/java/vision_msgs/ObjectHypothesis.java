@@ -33,6 +33,11 @@ public class ObjectHypothesis implements ROS2Message<ObjectHypothesis>
    public static final java.lang.String name = "vision_msgs::msg::dds_::ObjectHypothesis_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of vision_msgs/msg/ObjectHypothesis, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_51da43cec11c01957a64d1e05a24acd18aae7745ec30b74348ad5f6d634f7f90";
+
+   /**
       The unique ID of the object class. To get additional information about
       this ID, such as its human-readable class name, listeners should perform a
       lookup in a metadata database. See vision_msgs/VisionInfo.msg for more detail.
@@ -46,8 +51,7 @@ public class ObjectHypothesis implements ROS2Message<ObjectHypothesis>
 
    public ObjectHypothesis()
    {
-      class_id_ = new StringBuilder();
-
+      class_id_ = new StringBuilder(16);
    }
 
    public ObjectHypothesis(ObjectHypothesis from)
@@ -61,8 +65,8 @@ public class ObjectHypothesis implements ROS2Message<ObjectHypothesis>
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4) + (1 * class_id_.length()) + 1; // class_id_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // score_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4 + CDRBuffer.utf8Length(class_id_) + 1; // class_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // score_
 
       return currentAlignment - initialAlignment;
    }
@@ -72,7 +76,6 @@ public class ObjectHypothesis implements ROS2Message<ObjectHypothesis>
    {
       buffer.writeString(class_id_);
       buffer.writeDouble(score_);
-
    }
 
    @Override
@@ -80,16 +83,19 @@ public class ObjectHypothesis implements ROS2Message<ObjectHypothesis>
    {
       buffer.readString(class_id_);
       score_ = buffer.readDouble();
-
    }
 
    @Override
    public void set(ObjectHypothesis from)
    {
-      class_id_.delete(0, class_id_.length());
-      class_id_.insert(0, from.class_id_);
-      score_ = from.score_;
+      if (from == this)
+      {
+         return;
+      }
 
+      class_id_.setLength(0);
+      class_id_.append(from.class_id_);
+      score_ = from.score_;
    }
 
    public StringBuilder getClassId()
@@ -97,15 +103,35 @@ public class ObjectHypothesis implements ROS2Message<ObjectHypothesis>
       return class_id_;
    }
 
+   /**
+    * Returns a new {@link java.lang.String} with the content of class_id (allocates). {@link #getClassId()} gives
+    * allocation-free access to the {@link java.lang.StringBuilder} itself.
+    */
    public java.lang.String getClassIdAsString()
    {
       return class_id_.toString();
    }
 
+   /**
+    * Replaces the content of class_id with {@code s}. Allocation-free while {@code s} fits in the capacity of the field.
+    */
    public void setClassId(java.lang.String s)
    {
-      this.class_id_.delete(0, this.class_id_.length());
-      this.class_id_.insert(0, s);
+      this.class_id_.setLength(0);
+      this.class_id_.append(s);
+   }
+
+   /**
+    * Replaces the content of class_id with {@code s}, for example a reused {@link java.lang.StringBuilder}. Allocation-free while
+    * {@code s} fits in the capacity of the field.
+    */
+   public void setClassId(java.lang.CharSequence s)
+   {
+      if (s != this.class_id_)
+      {
+         this.class_id_.setLength(0);
+         this.class_id_.append(s);
+      }
    }
    public double getScore()
    {
@@ -117,7 +143,6 @@ public class ObjectHypothesis implements ROS2Message<ObjectHypothesis>
       this.score_ = score_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -128,7 +153,7 @@ public class ObjectHypothesis implements ROS2Message<ObjectHypothesis>
       builder.append("score_=");
       builder.append(score_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

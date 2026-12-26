@@ -36,6 +36,11 @@ public class WeightMatrix3DMessage implements ROS2Message<WeightMatrix3DMessage>
    public static final java.lang.String name = "ihmc_common_msgs::msg::dds_::WeightMatrix3DMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of ihmc_common_msgs/msg/WeightMatrix3DMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_3f6877dc732639c183a73338cacbc3fd19656005af8cc3480da91fb08bbc887d";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -61,11 +66,10 @@ public class WeightMatrix3DMessage implements ROS2Message<WeightMatrix3DMessage>
 
    public WeightMatrix3DMessage()
    {
-      weight_frame_id_ = (long) 0;
-      x_weight_ = (double) -1;
-      y_weight_ = (double) -1;
-      z_weight_ = (double) -1;
-
+      weight_frame_id_ = 0L;
+      x_weight_ = -1.0;
+      y_weight_ = -1.0;
+      z_weight_ = -1.0;
    }
 
    public WeightMatrix3DMessage(WeightMatrix3DMessage from)
@@ -79,11 +83,11 @@ public class WeightMatrix3DMessage implements ROS2Message<WeightMatrix3DMessage>
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // weight_frame_id_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // x_weight_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // y_weight_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // z_weight_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // weight_frame_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // x_weight_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // y_weight_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // z_weight_
 
       return currentAlignment - initialAlignment;
    }
@@ -96,7 +100,6 @@ public class WeightMatrix3DMessage implements ROS2Message<WeightMatrix3DMessage>
       buffer.writeDouble(x_weight_);
       buffer.writeDouble(y_weight_);
       buffer.writeDouble(z_weight_);
-
    }
 
    @Override
@@ -107,18 +110,21 @@ public class WeightMatrix3DMessage implements ROS2Message<WeightMatrix3DMessage>
       x_weight_ = buffer.readDouble();
       y_weight_ = buffer.readDouble();
       z_weight_ = buffer.readDouble();
-
    }
 
    @Override
    public void set(WeightMatrix3DMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       weight_frame_id_ = from.weight_frame_id_;
       x_weight_ = from.x_weight_;
       y_weight_ = from.y_weight_;
       z_weight_ = from.z_weight_;
-
    }
 
    public long getSequenceId()
@@ -171,7 +177,6 @@ public class WeightMatrix3DMessage implements ROS2Message<WeightMatrix3DMessage>
       this.z_weight_ = z_weight_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -188,7 +193,7 @@ public class WeightMatrix3DMessage implements ROS2Message<WeightMatrix3DMessage>
       builder.append("z_weight_=");
       builder.append(z_weight_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

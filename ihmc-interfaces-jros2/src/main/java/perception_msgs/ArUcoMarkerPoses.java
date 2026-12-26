@@ -22,6 +22,11 @@ public class ArUcoMarkerPoses implements ROS2Message<ArUcoMarkerPoses>
    public static final java.lang.String name = "perception_msgs::msg::dds_::ArUcoMarkerPoses_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of perception_msgs/msg/ArUcoMarkerPoses, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_65efd8c90455a5c2963aaac4643328e1146e7d7c1a56eb687d908a431bb74a7c";
+
+   /**
       ID of arUco marker
    */
    private final IDLIntSequence marker_id_;
@@ -33,7 +38,6 @@ public class ArUcoMarkerPoses implements ROS2Message<ArUcoMarkerPoses>
       marker_id_ = new IDLIntSequence();
       position_ = new IDLObjectSequence<us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage>(us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage.class);
       orientation_ = new IDLObjectSequence<us.ihmc.euclid.jros2.messages.EuclidQuaternionMessage>(us.ihmc.euclid.jros2.messages.EuclidQuaternionMessage.class);
-
    }
 
    public ArUcoMarkerPoses(ArUcoMarkerPoses from)
@@ -60,7 +64,6 @@ public class ArUcoMarkerPoses implements ROS2Message<ArUcoMarkerPoses>
       marker_id_.serialize(buffer);
       position_.serialize(buffer);
       orientation_.serialize(buffer);
-
    }
 
    @Override
@@ -69,16 +72,19 @@ public class ArUcoMarkerPoses implements ROS2Message<ArUcoMarkerPoses>
       marker_id_.deserialize(buffer);
       position_.deserialize(buffer);
       orientation_.deserialize(buffer);
-
    }
 
    @Override
    public void set(ArUcoMarkerPoses from)
    {
-      marker_id_.set(from.marker_id_);
-      position_.set(from.position_);
-      orientation_.set(from.orientation_);
+      if (from == this)
+      {
+         return;
+      }
 
+      marker_id_.set(from.marker_id_);
+      position_.set(from.position_, us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage::set); // copies the elements, never shares them
+      orientation_.set(from.orientation_, us.ihmc.euclid.jros2.messages.EuclidQuaternionMessage::set); // copies the elements, never shares them
    }
 
    public IDLIntSequence getMarkerId()
@@ -96,7 +102,6 @@ public class ArUcoMarkerPoses implements ROS2Message<ArUcoMarkerPoses>
       return orientation_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -109,7 +114,7 @@ public class ArUcoMarkerPoses implements ROS2Message<ArUcoMarkerPoses>
       builder.append("orientation_=");
       builder.append(orientation_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

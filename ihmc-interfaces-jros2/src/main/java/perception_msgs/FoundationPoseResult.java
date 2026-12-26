@@ -28,6 +28,11 @@ public class FoundationPoseResult implements ROS2Message<FoundationPoseResult>
    public static final java.lang.String name = "perception_msgs::msg::dds_::FoundationPoseResult_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of perception_msgs/msg/FoundationPoseResult, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_f92761122aa5e196ce020789db11ec55755458499215c84bc873b1dc96b87097";
+
+   /**
       Detection timestamp. Should be the acquisition time of the image used for detection
    */
    private final ihmc_common_msgs.InstantMessage timestamp_;
@@ -47,10 +52,9 @@ public class FoundationPoseResult implements ROS2Message<FoundationPoseResult>
    public FoundationPoseResult()
    {
       timestamp_ = new ihmc_common_msgs.InstantMessage();
-      object_id_ = new StringBuilder();
-      mesh_file_ = new StringBuilder();
+      object_id_ = new StringBuilder(16);
+      mesh_file_ = new StringBuilder(16);
       object_pose_ = new us.ihmc.euclid.jros2.messages.EuclidPose3DMessage();
-
    }
 
    public FoundationPoseResult(FoundationPoseResult from)
@@ -65,8 +69,8 @@ public class FoundationPoseResult implements ROS2Message<FoundationPoseResult>
       int initialAlignment = currentAlignment;
 
       currentAlignment += timestamp_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4) + (1 * object_id_.length()) + 1; // object_id_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4) + (1 * mesh_file_.length()) + 1; // mesh_file_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4 + CDRBuffer.utf8Length(object_id_) + 1; // object_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4 + CDRBuffer.utf8Length(mesh_file_) + 1; // mesh_file_
       currentAlignment += object_pose_.calculateSizeBytes(currentAlignment);
 
       return currentAlignment - initialAlignment;
@@ -79,7 +83,6 @@ public class FoundationPoseResult implements ROS2Message<FoundationPoseResult>
       buffer.writeString(object_id_);
       buffer.writeString(mesh_file_);
       object_pose_.serialize(buffer);
-
    }
 
    @Override
@@ -89,19 +92,22 @@ public class FoundationPoseResult implements ROS2Message<FoundationPoseResult>
       buffer.readString(object_id_);
       buffer.readString(mesh_file_);
       object_pose_.deserialize(buffer);
-
    }
 
    @Override
    public void set(FoundationPoseResult from)
    {
-      timestamp_.set(from.timestamp_);
-      object_id_.delete(0, object_id_.length());
-      object_id_.insert(0, from.object_id_);
-      mesh_file_.delete(0, mesh_file_.length());
-      mesh_file_.insert(0, from.mesh_file_);
-      object_pose_.set(from.object_pose_);
+      if (from == this)
+      {
+         return;
+      }
 
+      timestamp_.set(from.timestamp_);
+      object_id_.setLength(0);
+      object_id_.append(from.object_id_);
+      mesh_file_.setLength(0);
+      mesh_file_.append(from.mesh_file_);
+      object_pose_.set(from.object_pose_);
    }
 
    public ihmc_common_msgs.InstantMessage getTimestamp()
@@ -114,36 +120,75 @@ public class FoundationPoseResult implements ROS2Message<FoundationPoseResult>
       return object_id_;
    }
 
+   /**
+    * Returns a new {@link java.lang.String} with the content of object_id (allocates). {@link #getObjectId()} gives
+    * allocation-free access to the {@link java.lang.StringBuilder} itself.
+    */
    public java.lang.String getObjectIdAsString()
    {
       return object_id_.toString();
    }
 
+   /**
+    * Replaces the content of object_id with {@code s}. Allocation-free while {@code s} fits in the capacity of the field.
+    */
    public void setObjectId(java.lang.String s)
    {
-      this.object_id_.delete(0, this.object_id_.length());
-      this.object_id_.insert(0, s);
+      this.object_id_.setLength(0);
+      this.object_id_.append(s);
+   }
+
+   /**
+    * Replaces the content of object_id with {@code s}, for example a reused {@link java.lang.StringBuilder}. Allocation-free while
+    * {@code s} fits in the capacity of the field.
+    */
+   public void setObjectId(java.lang.CharSequence s)
+   {
+      if (s != this.object_id_)
+      {
+         this.object_id_.setLength(0);
+         this.object_id_.append(s);
+      }
    }
    public StringBuilder getMeshFile()
    {
       return mesh_file_;
    }
 
+   /**
+    * Returns a new {@link java.lang.String} with the content of mesh_file (allocates). {@link #getMeshFile()} gives
+    * allocation-free access to the {@link java.lang.StringBuilder} itself.
+    */
    public java.lang.String getMeshFileAsString()
    {
       return mesh_file_.toString();
    }
 
+   /**
+    * Replaces the content of mesh_file with {@code s}. Allocation-free while {@code s} fits in the capacity of the field.
+    */
    public void setMeshFile(java.lang.String s)
    {
-      this.mesh_file_.delete(0, this.mesh_file_.length());
-      this.mesh_file_.insert(0, s);
+      this.mesh_file_.setLength(0);
+      this.mesh_file_.append(s);
+   }
+
+   /**
+    * Replaces the content of mesh_file with {@code s}, for example a reused {@link java.lang.StringBuilder}. Allocation-free while
+    * {@code s} fits in the capacity of the field.
+    */
+   public void setMeshFile(java.lang.CharSequence s)
+   {
+      if (s != this.mesh_file_)
+      {
+         this.mesh_file_.setLength(0);
+         this.mesh_file_.append(s);
+      }
    }
    public us.ihmc.euclid.jros2.messages.EuclidPose3DMessage getObjectPose()
    {
       return object_pose_;
    }
-
 
    @Override
    public java.lang.String toString()
@@ -159,7 +204,7 @@ public class FoundationPoseResult implements ROS2Message<FoundationPoseResult>
       builder.append("object_pose_=");
       builder.append(object_pose_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

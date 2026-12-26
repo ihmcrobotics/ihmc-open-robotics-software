@@ -30,6 +30,11 @@ public class KinematicsStreamingToolboxInitialConfigurationMessage implements RO
    public static final java.lang.String name = "toolbox_msgs::msg::dds_::KinematicsStreamingToolboxInitialConfigurationMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of toolbox_msgs/msg/KinematicsStreamingToolboxInitialConfigurationMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_615098d6b4534f098106068b4faca8449e37d71d528d96d9fc67f94d98eef7c9";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -47,7 +52,6 @@ public class KinematicsStreamingToolboxInitialConfigurationMessage implements RO
    {
       initial_joint_hash_codes_ = new IDLIntSequence();
       initial_joint_angles_ = new IDLFloatSequence();
-
    }
 
    public KinematicsStreamingToolboxInitialConfigurationMessage(KinematicsStreamingToolboxInitialConfigurationMessage from)
@@ -61,7 +65,7 @@ public class KinematicsStreamingToolboxInitialConfigurationMessage implements RO
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
       currentAlignment += initial_joint_hash_codes_.calculateSizeBytes(currentAlignment);
       currentAlignment += initial_joint_angles_.calculateSizeBytes(currentAlignment);
 
@@ -74,7 +78,6 @@ public class KinematicsStreamingToolboxInitialConfigurationMessage implements RO
       buffer.writeLong(sequence_id_);
       initial_joint_hash_codes_.serialize(buffer);
       initial_joint_angles_.serialize(buffer);
-
    }
 
    @Override
@@ -83,16 +86,19 @@ public class KinematicsStreamingToolboxInitialConfigurationMessage implements RO
       sequence_id_ = buffer.readLong();
       initial_joint_hash_codes_.deserialize(buffer);
       initial_joint_angles_.deserialize(buffer);
-
    }
 
    @Override
    public void set(KinematicsStreamingToolboxInitialConfigurationMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       initial_joint_hash_codes_.set(from.initial_joint_hash_codes_);
       initial_joint_angles_.set(from.initial_joint_angles_);
-
    }
 
    public long getSequenceId()
@@ -115,7 +121,6 @@ public class KinematicsStreamingToolboxInitialConfigurationMessage implements RO
       return initial_joint_angles_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -128,7 +133,7 @@ public class KinematicsStreamingToolboxInitialConfigurationMessage implements RO
       builder.append("initial_joint_angles_=");
       builder.append(initial_joint_angles_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

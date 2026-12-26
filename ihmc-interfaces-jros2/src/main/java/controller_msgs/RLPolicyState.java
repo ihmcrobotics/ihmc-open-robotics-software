@@ -26,6 +26,11 @@ public class RLPolicyState implements ROS2Message<RLPolicyState>
    public static final java.lang.String name = "controller_msgs::msg::dds_::RLPolicyState_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/RLPolicyState, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_6beae62b56595d0abe932aefb1a53e93ad79c0b206e4d2618febdaa8cf438599";
+
+   /**
       Current model being used, wrt array of available models
    */
    private byte current_model_;
@@ -33,12 +38,12 @@ public class RLPolicyState implements ROS2Message<RLPolicyState>
       Array of available models to choose from, with the number of models in the array
    */
    private byte num_available_models_;
+   // Bounded sequence: at most 16 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLStringSequence available_models_;
 
    public RLPolicyState()
    {
-      available_models_ = new IDLStringSequence(0);
-
+      available_models_ = new IDLStringSequence(0, 16);
    }
 
    public RLPolicyState(RLPolicyState from)
@@ -52,8 +57,8 @@ public class RLPolicyState implements ROS2Message<RLPolicyState>
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // current_model_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // num_available_models_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // current_model_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // num_available_models_
       currentAlignment += available_models_.calculateSizeBytes(currentAlignment);
 
       return currentAlignment - initialAlignment;
@@ -65,7 +70,6 @@ public class RLPolicyState implements ROS2Message<RLPolicyState>
       buffer.writeByte(current_model_);
       buffer.writeByte(num_available_models_);
       available_models_.serialize(buffer);
-
    }
 
    @Override
@@ -74,16 +78,19 @@ public class RLPolicyState implements ROS2Message<RLPolicyState>
       current_model_ = buffer.readByte();
       num_available_models_ = buffer.readByte();
       available_models_.deserialize(buffer);
-
    }
 
    @Override
    public void set(RLPolicyState from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       current_model_ = from.current_model_;
       num_available_models_ = from.num_available_models_;
       available_models_.set(from.available_models_);
-
    }
 
    public byte getCurrentModel()
@@ -111,7 +118,6 @@ public class RLPolicyState implements ROS2Message<RLPolicyState>
       return available_models_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -124,7 +130,7 @@ public class RLPolicyState implements ROS2Message<RLPolicyState>
       builder.append("available_models_=");
       builder.append(available_models_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

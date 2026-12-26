@@ -65,6 +65,11 @@ public class KinematicsPlanningToolboxRigidBodyMessage implements ROS2Message<Ki
    public static final java.lang.String name = "toolbox_msgs::msg::dds_::KinematicsPlanningToolboxRigidBodyMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of toolbox_msgs/msg/KinematicsPlanningToolboxRigidBodyMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_eba8dc87ee3bc21eb5b44b375d1191b51341d9d3280019c93503be10a6352324";
+
+   /**
       This message is part of the IHMC whole-body inverse kinematics module.
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
@@ -142,7 +147,6 @@ public class KinematicsPlanningToolboxRigidBodyMessage implements ROS2Message<Ki
       control_frame_orientation_in_end_effector_ = new us.ihmc.euclid.jros2.messages.EuclidQuaternionMessage();
       allowable_position_displacement_ = new IDLDoubleSequence();
       allowable_orientation_displacement_ = new IDLDoubleSequence();
-
    }
 
    public KinematicsPlanningToolboxRigidBodyMessage(KinematicsPlanningToolboxRigidBodyMessage from)
@@ -156,8 +160,8 @@ public class KinematicsPlanningToolboxRigidBodyMessage implements ROS2Message<Ki
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // end_effector_hash_code_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // end_effector_hash_code_
       currentAlignment += key_frame_times_.calculateSizeBytes(currentAlignment);
       currentAlignment += key_frame_poses_.calculateSizeBytes(currentAlignment);
       currentAlignment += angular_selection_matrix_.calculateSizeBytes(currentAlignment);
@@ -187,7 +191,6 @@ public class KinematicsPlanningToolboxRigidBodyMessage implements ROS2Message<Ki
       control_frame_orientation_in_end_effector_.serialize(buffer);
       allowable_position_displacement_.serialize(buffer);
       allowable_orientation_displacement_.serialize(buffer);
-
    }
 
    @Override
@@ -205,16 +208,20 @@ public class KinematicsPlanningToolboxRigidBodyMessage implements ROS2Message<Ki
       control_frame_orientation_in_end_effector_.deserialize(buffer);
       allowable_position_displacement_.deserialize(buffer);
       allowable_orientation_displacement_.deserialize(buffer);
-
    }
 
    @Override
    public void set(KinematicsPlanningToolboxRigidBodyMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       end_effector_hash_code_ = from.end_effector_hash_code_;
       key_frame_times_.set(from.key_frame_times_);
-      key_frame_poses_.set(from.key_frame_poses_);
+      key_frame_poses_.set(from.key_frame_poses_, us.ihmc.euclid.jros2.messages.EuclidPose3DMessage::set); // copies the elements, never shares them
       angular_selection_matrix_.set(from.angular_selection_matrix_);
       linear_selection_matrix_.set(from.linear_selection_matrix_);
       angular_weight_matrix_.set(from.angular_weight_matrix_);
@@ -223,7 +230,6 @@ public class KinematicsPlanningToolboxRigidBodyMessage implements ROS2Message<Ki
       control_frame_orientation_in_end_effector_.set(from.control_frame_orientation_in_end_effector_);
       allowable_position_displacement_.set(from.allowable_position_displacement_);
       allowable_orientation_displacement_.set(from.allowable_orientation_displacement_);
-
    }
 
    public long getSequenceId()
@@ -296,7 +302,6 @@ public class KinematicsPlanningToolboxRigidBodyMessage implements ROS2Message<Ki
       return allowable_orientation_displacement_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -327,7 +332,7 @@ public class KinematicsPlanningToolboxRigidBodyMessage implements ROS2Message<Ki
       builder.append("allowable_orientation_displacement_=");
       builder.append(allowable_orientation_displacement_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

@@ -54,8 +54,13 @@ public class SakeHandDesiredCommandMessage implements ROS2Message<SakeHandDesire
 {
    public static final java.lang.String name = "controller_msgs::msg::dds_::SakeHandDesiredCommandMessage_";
 
-   public static final byte ROBOT_SIDE_LEFT = 0;
-   public static final byte ROBOT_SIDE_RIGHT = 1;
+   /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/SakeHandDesiredCommandMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_cac223d42769548f6f632c0a3f90ed21433253829450663867c65ba0f2a36c30";
+
+   public static final byte ROBOT_SIDE_LEFT = (byte) 0;
+   public static final byte ROBOT_SIDE_RIGHT = (byte) 1;
    /**
       Specifies the side of the robot of the hand being referred to
    */
@@ -99,13 +104,6 @@ public class SakeHandDesiredCommandMessage implements ROS2Message<SakeHandDesire
    public SakeHandDesiredCommandMessage()
    {
       robot_side_ = (byte) 255;
-      request_calibration_ = (boolean) false;
-      request_reset_errors_ = (boolean) false;
-      enable_automatic_cooldown_ = (boolean) false;
-      disable_automatic_cooldown_ = (boolean) false;
-      override_cooldown_ = (boolean) false;
-      torque_on_ = (boolean) false;
-
    }
 
    public SakeHandDesiredCommandMessage(SakeHandDesiredCommandMessage from)
@@ -119,15 +117,15 @@ public class SakeHandDesiredCommandMessage implements ROS2Message<SakeHandDesire
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // robot_side_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // request_calibration_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // request_reset_errors_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // enable_automatic_cooldown_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // disable_automatic_cooldown_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // override_cooldown_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // gripper_desired_position_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // raw_gripper_torque_limit_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // torque_on_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // robot_side_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // request_calibration_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // request_reset_errors_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // enable_automatic_cooldown_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // disable_automatic_cooldown_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // override_cooldown_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // gripper_desired_position_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // raw_gripper_torque_limit_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // torque_on_
 
       return currentAlignment - initialAlignment;
    }
@@ -144,7 +142,6 @@ public class SakeHandDesiredCommandMessage implements ROS2Message<SakeHandDesire
       buffer.writeDouble(gripper_desired_position_);
       buffer.writeInt(raw_gripper_torque_limit_);
       buffer.writeBoolean(torque_on_);
-
    }
 
    @Override
@@ -159,12 +156,16 @@ public class SakeHandDesiredCommandMessage implements ROS2Message<SakeHandDesire
       gripper_desired_position_ = buffer.readDouble();
       raw_gripper_torque_limit_ = buffer.readInt();
       torque_on_ = buffer.readBoolean();
-
    }
 
    @Override
    public void set(SakeHandDesiredCommandMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       robot_side_ = from.robot_side_;
       request_calibration_ = from.request_calibration_;
       request_reset_errors_ = from.request_reset_errors_;
@@ -174,7 +175,6 @@ public class SakeHandDesiredCommandMessage implements ROS2Message<SakeHandDesire
       gripper_desired_position_ = from.gripper_desired_position_;
       raw_gripper_torque_limit_ = from.raw_gripper_torque_limit_;
       torque_on_ = from.torque_on_;
-
    }
 
    public byte getRobotSide()
@@ -267,7 +267,6 @@ public class SakeHandDesiredCommandMessage implements ROS2Message<SakeHandDesire
       this.torque_on_ = torque_on_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -296,7 +295,7 @@ public class SakeHandDesiredCommandMessage implements ROS2Message<SakeHandDesire
       builder.append("torque_on_=");
       builder.append(torque_on_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

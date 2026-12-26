@@ -89,14 +89,19 @@ public class FootstepPlanningRequestPacket implements ROS2Message<FootstepPlanni
    public static final java.lang.String name = "toolbox_msgs::msg::dds_::FootstepPlanningRequestPacket_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of toolbox_msgs/msg/FootstepPlanningRequestPacket, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_602cb588857bde81d475982a201516d6f3cb82ebe06a4e494ed9d5389b329a81";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
-   public static final byte ROBOT_SIDE_LEFT = 0;
-   public static final byte ROBOT_SIDE_RIGHT = 1;
-   public static final byte SWING_PLANNER_TYPE_NONE = 0;
-   public static final byte SWING_PLANNER_TYPE_MULTI_WAYPOINT_POSITION = 1;
-   public static final byte SWING_PLANNER_TYPE_PROPORTION = 2;
+   public static final byte ROBOT_SIDE_LEFT = (byte) 0;
+   public static final byte ROBOT_SIDE_RIGHT = (byte) 1;
+   public static final byte SWING_PLANNER_TYPE_NONE = (byte) 0;
+   public static final byte SWING_PLANNER_TYPE_MULTI_WAYPOINT_POSITION = (byte) 1;
+   public static final byte SWING_PLANNER_TYPE_PROPORTION = (byte) 2;
    public static final int NO_PLAN_ID = -1;
    /**
       Starting left foot pose
@@ -146,6 +151,7 @@ public class FootstepPlanningRequestPacket implements ROS2Message<FootstepPlanni
       Requested body path waypoints in world-frame. If non-empty, planner will follow this path and will not plan a body path
       The robot will walk with the orientation of waypoint N between points N and N+1
    */
+   // Bounded sequence: at most 50 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLObjectSequence<us.ihmc.euclid.jros2.messages.EuclidPose3DMessage> body_path_waypoints_;
    /**
       (In beta) acceptable xy distance from the given goal for the planner to terminate
@@ -209,26 +215,20 @@ public class FootstepPlanningRequestPacket implements ROS2Message<FootstepPlanni
       goal_left_foot_pose_ = new us.ihmc.euclid.jros2.messages.EuclidPose3DMessage();
       goal_right_foot_pose_ = new us.ihmc.euclid.jros2.messages.EuclidPose3DMessage();
       requested_initial_stance_side_ = (byte) 255;
-      snap_goal_steps_ = (boolean) true;
-      abort_if_goal_step_snapping_fails_ = (boolean) false;
-      abort_if_body_path_planner_fails_ = (boolean) false;
-      plan_body_path_ = (boolean) false;
-      plan_footsteps_ = (boolean) true;
-      perform_a_star_search_ = (boolean) true;
+      snap_goal_steps_ = true;
+      plan_footsteps_ = true;
+      perform_a_star_search_ = true;
       body_path_waypoints_ = new IDLObjectSequence<us.ihmc.euclid.jros2.messages.EuclidPose3DMessage>(0, 50, us.ihmc.euclid.jros2.messages.EuclidPose3DMessage.class);
-      goal_distance_proximity_ = (double) -1.0;
-      goal_yaw_proximity_ = (double) -1.0;
-      timeout_ = (double) 5.0;
-      max_iterations_ = (int) -1;
+      goal_distance_proximity_ = -1.0;
+      goal_yaw_proximity_ = -1.0;
+      timeout_ = 5.0;
+      max_iterations_ = -1;
       height_map_message_ = new perception_msgs.HeightMapMessage();
       terrain_map_message_ = new perception_msgs.TerrainMapMessage();
-      assume_flat_ground_ = (boolean) false;
-      planner_request_id_ = (int) -1;
-      status_publish_period_ = (double) 1.0;
+      planner_request_id_ = -1;
+      status_publish_period_ = 1.0;
       requested_swing_planner_ = (byte) 0;
       reference_plan_ = new controller_msgs.FootstepDataListMessage();
-      generate_log_ = (boolean) false;
-
    }
 
    public FootstepPlanningRequestPacket(FootstepPlanningRequestPacket from)
@@ -242,32 +242,32 @@ public class FootstepPlanningRequestPacket implements ROS2Message<FootstepPlanni
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
       currentAlignment += start_left_foot_pose_.calculateSizeBytes(currentAlignment);
       currentAlignment += start_right_foot_pose_.calculateSizeBytes(currentAlignment);
       currentAlignment += goal_left_foot_pose_.calculateSizeBytes(currentAlignment);
       currentAlignment += goal_right_foot_pose_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // requested_initial_stance_side_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // snap_goal_steps_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // abort_if_goal_step_snapping_fails_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // abort_if_body_path_planner_fails_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // plan_body_path_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // plan_footsteps_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // perform_a_star_search_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // requested_initial_stance_side_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // snap_goal_steps_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // abort_if_goal_step_snapping_fails_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // abort_if_body_path_planner_fails_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // plan_body_path_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // plan_footsteps_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // perform_a_star_search_
       currentAlignment += body_path_waypoints_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // goal_distance_proximity_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // goal_yaw_proximity_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // timeout_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // max_iterations_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // horizon_length_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // goal_distance_proximity_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // goal_yaw_proximity_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // timeout_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // max_iterations_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // horizon_length_
       currentAlignment += height_map_message_.calculateSizeBytes(currentAlignment);
       currentAlignment += terrain_map_message_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // assume_flat_ground_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // planner_request_id_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // status_publish_period_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // requested_swing_planner_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // assume_flat_ground_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // planner_request_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // status_publish_period_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // requested_swing_planner_
       currentAlignment += reference_plan_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // generate_log_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // generate_log_
 
       return currentAlignment - initialAlignment;
    }
@@ -301,7 +301,6 @@ public class FootstepPlanningRequestPacket implements ROS2Message<FootstepPlanni
       buffer.writeByte(requested_swing_planner_);
       reference_plan_.serialize(buffer);
       buffer.writeBoolean(generate_log_);
-
    }
 
    @Override
@@ -333,12 +332,16 @@ public class FootstepPlanningRequestPacket implements ROS2Message<FootstepPlanni
       requested_swing_planner_ = buffer.readByte();
       reference_plan_.deserialize(buffer);
       generate_log_ = buffer.readBoolean();
-
    }
 
    @Override
    public void set(FootstepPlanningRequestPacket from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       start_left_foot_pose_.set(from.start_left_foot_pose_);
       start_right_foot_pose_.set(from.start_right_foot_pose_);
@@ -351,7 +354,7 @@ public class FootstepPlanningRequestPacket implements ROS2Message<FootstepPlanni
       plan_body_path_ = from.plan_body_path_;
       plan_footsteps_ = from.plan_footsteps_;
       perform_a_star_search_ = from.perform_a_star_search_;
-      body_path_waypoints_.set(from.body_path_waypoints_);
+      body_path_waypoints_.set(from.body_path_waypoints_, us.ihmc.euclid.jros2.messages.EuclidPose3DMessage::set); // copies the elements, never shares them
       goal_distance_proximity_ = from.goal_distance_proximity_;
       goal_yaw_proximity_ = from.goal_yaw_proximity_;
       timeout_ = from.timeout_;
@@ -365,7 +368,6 @@ public class FootstepPlanningRequestPacket implements ROS2Message<FootstepPlanni
       requested_swing_planner_ = from.requested_swing_planner_;
       reference_plan_.set(from.reference_plan_);
       generate_log_ = from.generate_log_;
-
    }
 
    public long getSequenceId()
@@ -588,7 +590,6 @@ public class FootstepPlanningRequestPacket implements ROS2Message<FootstepPlanni
       this.generate_log_ = generate_log_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -659,7 +660,7 @@ public class FootstepPlanningRequestPacket implements ROS2Message<FootstepPlanni
       builder.append("generate_log_=");
       builder.append(generate_log_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

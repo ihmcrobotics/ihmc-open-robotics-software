@@ -23,6 +23,11 @@ public class RLModelSelectionMessage implements ROS2Message<RLModelSelectionMess
    public static final java.lang.String name = "controller_msgs::msg::dds_::RLModelSelectionMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/RLModelSelectionMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_08719f42832a2850a4ebf203b9e7071cd2e21b8bfec94779d91bd0d841b5aee2";
+
+   /**
       Desired model to be used, wrt array position
    */
    private byte desired_model_;
@@ -30,8 +35,6 @@ public class RLModelSelectionMessage implements ROS2Message<RLModelSelectionMess
 
    public RLModelSelectionMessage()
    {
-      execute_desired_model_ = (boolean) false;
-
    }
 
    public RLModelSelectionMessage(RLModelSelectionMessage from)
@@ -45,8 +48,8 @@ public class RLModelSelectionMessage implements ROS2Message<RLModelSelectionMess
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // desired_model_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // execute_desired_model_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // desired_model_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // execute_desired_model_
 
       return currentAlignment - initialAlignment;
    }
@@ -56,7 +59,6 @@ public class RLModelSelectionMessage implements ROS2Message<RLModelSelectionMess
    {
       buffer.writeByte(desired_model_);
       buffer.writeBoolean(execute_desired_model_);
-
    }
 
    @Override
@@ -64,15 +66,18 @@ public class RLModelSelectionMessage implements ROS2Message<RLModelSelectionMess
    {
       desired_model_ = buffer.readByte();
       execute_desired_model_ = buffer.readBoolean();
-
    }
 
    @Override
    public void set(RLModelSelectionMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       desired_model_ = from.desired_model_;
       execute_desired_model_ = from.execute_desired_model_;
-
    }
 
    public byte getDesiredModel()
@@ -95,7 +100,6 @@ public class RLModelSelectionMessage implements ROS2Message<RLModelSelectionMess
       this.execute_desired_model_ = execute_desired_model_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -106,7 +110,7 @@ public class RLModelSelectionMessage implements ROS2Message<RLModelSelectionMess
       builder.append("execute_desired_model_=");
       builder.append(execute_desired_model_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

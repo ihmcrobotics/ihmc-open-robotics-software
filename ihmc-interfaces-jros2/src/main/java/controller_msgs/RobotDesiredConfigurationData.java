@@ -43,6 +43,11 @@ public class RobotDesiredConfigurationData implements ROS2Message<RobotDesiredCo
    public static final java.lang.String name = "controller_msgs::msg::dds_::RobotDesiredConfigurationData_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/RobotDesiredConfigurationData, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_78e783a77429a9c419294b0d02f3bdb6e73e497e58008c1595eebaf2d919b8c8";
+
+   /**
       Wall-time in nanoseconds
    */
    private long wall_time_;
@@ -53,6 +58,7 @@ public class RobotDesiredConfigurationData implements ROS2Message<RobotDesiredCo
    /**
       Contains list of joint desireds, ordered according
    */
+   // Bounded sequence: at most 50 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLObjectSequence<controller_msgs.JointDesiredOutputMessage> joint_desired_output_list_;
    private boolean has_desired_root_joint_position_data_;
    private final us.ihmc.euclid.jros2.messages.EuclidVector3DMessage desired_root_joint_translation_;
@@ -67,16 +73,12 @@ public class RobotDesiredConfigurationData implements ROS2Message<RobotDesiredCo
    public RobotDesiredConfigurationData()
    {
       joint_desired_output_list_ = new IDLObjectSequence<controller_msgs.JointDesiredOutputMessage>(0, 50, controller_msgs.JointDesiredOutputMessage.class);
-      has_desired_root_joint_position_data_ = (boolean) false;
       desired_root_joint_translation_ = new us.ihmc.euclid.jros2.messages.EuclidVector3DMessage();
       desired_root_joint_orientation_ = new us.ihmc.euclid.jros2.messages.EuclidQuaternionMessage();
-      has_desired_root_joint_velocity_data_ = (boolean) false;
       desired_root_joint_linear_velocity_ = new us.ihmc.euclid.jros2.messages.EuclidVector3DMessage();
       desired_root_joint_angular_velocity_ = new us.ihmc.euclid.jros2.messages.EuclidVector3DMessage();
-      has_desired_root_joint_acceleration_data_ = (boolean) false;
       desired_root_joint_linear_acceleration_ = new us.ihmc.euclid.jros2.messages.EuclidVector3DMessage();
       desired_root_joint_angular_acceleration_ = new us.ihmc.euclid.jros2.messages.EuclidVector3DMessage();
-
    }
 
    public RobotDesiredConfigurationData(RobotDesiredConfigurationData from)
@@ -90,16 +92,16 @@ public class RobotDesiredConfigurationData implements ROS2Message<RobotDesiredCo
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // wall_time_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // joint_name_hash_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // wall_time_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // joint_name_hash_
       currentAlignment += joint_desired_output_list_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // has_desired_root_joint_position_data_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // has_desired_root_joint_position_data_
       currentAlignment += desired_root_joint_translation_.calculateSizeBytes(currentAlignment);
       currentAlignment += desired_root_joint_orientation_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // has_desired_root_joint_velocity_data_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // has_desired_root_joint_velocity_data_
       currentAlignment += desired_root_joint_linear_velocity_.calculateSizeBytes(currentAlignment);
       currentAlignment += desired_root_joint_angular_velocity_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // has_desired_root_joint_acceleration_data_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // has_desired_root_joint_acceleration_data_
       currentAlignment += desired_root_joint_linear_acceleration_.calculateSizeBytes(currentAlignment);
       currentAlignment += desired_root_joint_angular_acceleration_.calculateSizeBytes(currentAlignment);
 
@@ -121,7 +123,6 @@ public class RobotDesiredConfigurationData implements ROS2Message<RobotDesiredCo
       buffer.writeBoolean(has_desired_root_joint_acceleration_data_);
       desired_root_joint_linear_acceleration_.serialize(buffer);
       desired_root_joint_angular_acceleration_.serialize(buffer);
-
    }
 
    @Override
@@ -139,15 +140,19 @@ public class RobotDesiredConfigurationData implements ROS2Message<RobotDesiredCo
       has_desired_root_joint_acceleration_data_ = buffer.readBoolean();
       desired_root_joint_linear_acceleration_.deserialize(buffer);
       desired_root_joint_angular_acceleration_.deserialize(buffer);
-
    }
 
    @Override
    public void set(RobotDesiredConfigurationData from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       wall_time_ = from.wall_time_;
       joint_name_hash_ = from.joint_name_hash_;
-      joint_desired_output_list_.set(from.joint_desired_output_list_);
+      joint_desired_output_list_.set(from.joint_desired_output_list_, controller_msgs.JointDesiredOutputMessage::set); // copies the elements, never shares them
       has_desired_root_joint_position_data_ = from.has_desired_root_joint_position_data_;
       desired_root_joint_translation_.set(from.desired_root_joint_translation_);
       desired_root_joint_orientation_.set(from.desired_root_joint_orientation_);
@@ -157,7 +162,6 @@ public class RobotDesiredConfigurationData implements ROS2Message<RobotDesiredCo
       has_desired_root_joint_acceleration_data_ = from.has_desired_root_joint_acceleration_data_;
       desired_root_joint_linear_acceleration_.set(from.desired_root_joint_linear_acceleration_);
       desired_root_joint_angular_acceleration_.set(from.desired_root_joint_angular_acceleration_);
-
    }
 
    public long getWallTime()
@@ -245,7 +249,6 @@ public class RobotDesiredConfigurationData implements ROS2Message<RobotDesiredCo
       return desired_root_joint_angular_acceleration_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -276,7 +279,7 @@ public class RobotDesiredConfigurationData implements ROS2Message<RobotDesiredCo
       builder.append("desired_root_joint_angular_acceleration_=");
       builder.append(desired_root_joint_angular_acceleration_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

@@ -30,27 +30,34 @@ public class YOLOv8ExecutorParameters implements ROS2Message<YOLOv8ExecutorParam
 {
    public static final java.lang.String name = "perception_msgs::msg::dds_::YOLOv8ExecutorParameters_";
 
+   /**
+    * RIHS01 type description hash (REP-2011) of perception_msgs/msg/YOLOv8ExecutorParameters, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_9f7673d5e0929b82513c8a01e727047669cf74ec422f50777294bbe585336de4";
+
    private final ihmc_common_msgs.LatestModificationMessage latest_timestamp_modifiable_;
    /**
       List of the available models
    */
+   // Bounded sequence: at most 16 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLObjectSequence<perception_msgs.YOLOv8ModelInfo> available_yolo_models_;
    /**
       List of models to run
    */
+   // Bounded sequence: at most 16 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLStringSequence models_to_run_;
    /**
       Settings for each model
    */
+   // Bounded sequence: at most 16 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLObjectSequence<perception_msgs.YOLOv8ModelParameters> model_settings_;
 
    public YOLOv8ExecutorParameters()
    {
       latest_timestamp_modifiable_ = new ihmc_common_msgs.LatestModificationMessage();
       available_yolo_models_ = new IDLObjectSequence<perception_msgs.YOLOv8ModelInfo>(0, 16, perception_msgs.YOLOv8ModelInfo.class);
-      models_to_run_ = new IDLStringSequence(0);
+      models_to_run_ = new IDLStringSequence(0, 16);
       model_settings_ = new IDLObjectSequence<perception_msgs.YOLOv8ModelParameters>(0, 16, perception_msgs.YOLOv8ModelParameters.class);
-
    }
 
    public YOLOv8ExecutorParameters(YOLOv8ExecutorParameters from)
@@ -79,7 +86,6 @@ public class YOLOv8ExecutorParameters implements ROS2Message<YOLOv8ExecutorParam
       available_yolo_models_.serialize(buffer);
       models_to_run_.serialize(buffer);
       model_settings_.serialize(buffer);
-
    }
 
    @Override
@@ -89,17 +95,20 @@ public class YOLOv8ExecutorParameters implements ROS2Message<YOLOv8ExecutorParam
       available_yolo_models_.deserialize(buffer);
       models_to_run_.deserialize(buffer);
       model_settings_.deserialize(buffer);
-
    }
 
    @Override
    public void set(YOLOv8ExecutorParameters from)
    {
-      latest_timestamp_modifiable_.set(from.latest_timestamp_modifiable_);
-      available_yolo_models_.set(from.available_yolo_models_);
-      models_to_run_.set(from.models_to_run_);
-      model_settings_.set(from.model_settings_);
+      if (from == this)
+      {
+         return;
+      }
 
+      latest_timestamp_modifiable_.set(from.latest_timestamp_modifiable_);
+      available_yolo_models_.set(from.available_yolo_models_, perception_msgs.YOLOv8ModelInfo::set); // copies the elements, never shares them
+      models_to_run_.set(from.models_to_run_);
+      model_settings_.set(from.model_settings_, perception_msgs.YOLOv8ModelParameters::set); // copies the elements, never shares them
    }
 
    public ihmc_common_msgs.LatestModificationMessage getLatestTimestampModifiable()
@@ -122,7 +131,6 @@ public class YOLOv8ExecutorParameters implements ROS2Message<YOLOv8ExecutorParam
       return model_settings_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -137,7 +145,7 @@ public class YOLOv8ExecutorParameters implements ROS2Message<YOLOv8ExecutorParam
       builder.append("model_settings_=");
       builder.append(model_settings_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

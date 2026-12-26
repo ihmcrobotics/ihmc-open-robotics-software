@@ -34,24 +34,33 @@ public class MultiContactTimedContactSequenceMessage implements ROS2Message<Mult
    public static final java.lang.String name = "controller_msgs::msg::dds_::MultiContactTimedContactSequenceMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/MultiContactTimedContactSequenceMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_7b09c3a403a5ad9737288d30af317f4ece44fc9f596e54d97e0c70fa22ebc420";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
    /**
       Timed intervals that left arm is in contact
    */
+   // Bounded sequence: at most 25 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLObjectSequence<ihmc_common_msgs.TimeIntervalMessage> left_arm_contact_intervals_;
    /**
       Timed intervals that right arm is in contact
    */
+   // Bounded sequence: at most 25 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLObjectSequence<ihmc_common_msgs.TimeIntervalMessage> right_arm_contact_intervals_;
    /**
       Timed intervals that left leg is in contact
    */
+   // Bounded sequence: at most 25 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLObjectSequence<ihmc_common_msgs.TimeIntervalMessage> left_leg_contact_intervals_;
    /**
       Timed intervals that right leg is in contact
    */
+   // Bounded sequence: at most 25 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLObjectSequence<ihmc_common_msgs.TimeIntervalMessage> right_leg_contact_intervals_;
 
    public MultiContactTimedContactSequenceMessage()
@@ -60,7 +69,6 @@ public class MultiContactTimedContactSequenceMessage implements ROS2Message<Mult
       right_arm_contact_intervals_ = new IDLObjectSequence<ihmc_common_msgs.TimeIntervalMessage>(0, 25, ihmc_common_msgs.TimeIntervalMessage.class);
       left_leg_contact_intervals_ = new IDLObjectSequence<ihmc_common_msgs.TimeIntervalMessage>(0, 25, ihmc_common_msgs.TimeIntervalMessage.class);
       right_leg_contact_intervals_ = new IDLObjectSequence<ihmc_common_msgs.TimeIntervalMessage>(0, 25, ihmc_common_msgs.TimeIntervalMessage.class);
-
    }
 
    public MultiContactTimedContactSequenceMessage(MultiContactTimedContactSequenceMessage from)
@@ -74,7 +82,7 @@ public class MultiContactTimedContactSequenceMessage implements ROS2Message<Mult
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
       currentAlignment += left_arm_contact_intervals_.calculateSizeBytes(currentAlignment);
       currentAlignment += right_arm_contact_intervals_.calculateSizeBytes(currentAlignment);
       currentAlignment += left_leg_contact_intervals_.calculateSizeBytes(currentAlignment);
@@ -91,7 +99,6 @@ public class MultiContactTimedContactSequenceMessage implements ROS2Message<Mult
       right_arm_contact_intervals_.serialize(buffer);
       left_leg_contact_intervals_.serialize(buffer);
       right_leg_contact_intervals_.serialize(buffer);
-
    }
 
    @Override
@@ -102,18 +109,21 @@ public class MultiContactTimedContactSequenceMessage implements ROS2Message<Mult
       right_arm_contact_intervals_.deserialize(buffer);
       left_leg_contact_intervals_.deserialize(buffer);
       right_leg_contact_intervals_.deserialize(buffer);
-
    }
 
    @Override
    public void set(MultiContactTimedContactSequenceMessage from)
    {
-      sequence_id_ = from.sequence_id_;
-      left_arm_contact_intervals_.set(from.left_arm_contact_intervals_);
-      right_arm_contact_intervals_.set(from.right_arm_contact_intervals_);
-      left_leg_contact_intervals_.set(from.left_leg_contact_intervals_);
-      right_leg_contact_intervals_.set(from.right_leg_contact_intervals_);
+      if (from == this)
+      {
+         return;
+      }
 
+      sequence_id_ = from.sequence_id_;
+      left_arm_contact_intervals_.set(from.left_arm_contact_intervals_, ihmc_common_msgs.TimeIntervalMessage::set); // copies the elements, never shares them
+      right_arm_contact_intervals_.set(from.right_arm_contact_intervals_, ihmc_common_msgs.TimeIntervalMessage::set); // copies the elements, never shares them
+      left_leg_contact_intervals_.set(from.left_leg_contact_intervals_, ihmc_common_msgs.TimeIntervalMessage::set); // copies the elements, never shares them
+      right_leg_contact_intervals_.set(from.right_leg_contact_intervals_, ihmc_common_msgs.TimeIntervalMessage::set); // copies the elements, never shares them
    }
 
    public long getSequenceId()
@@ -146,7 +156,6 @@ public class MultiContactTimedContactSequenceMessage implements ROS2Message<Mult
       return right_leg_contact_intervals_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -163,7 +172,7 @@ public class MultiContactTimedContactSequenceMessage implements ROS2Message<Mult
       builder.append("right_leg_contact_intervals_=");
       builder.append(right_leg_contact_intervals_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

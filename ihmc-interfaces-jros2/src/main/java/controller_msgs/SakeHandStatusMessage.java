@@ -74,8 +74,13 @@ public class SakeHandStatusMessage implements ROS2Message<SakeHandStatusMessage>
 {
    public static final java.lang.String name = "controller_msgs::msg::dds_::SakeHandStatusMessage_";
 
-   public static final byte ROBOT_SIDE_LEFT = 0;
-   public static final byte ROBOT_SIDE_RIGHT = 1;
+   /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/SakeHandStatusMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_901674cf8fbc9d68d321215ef961f1afa17d087d3c06928388d1a8f47aeb10ef";
+
+   public static final byte ROBOT_SIDE_LEFT = (byte) 0;
+   public static final byte ROBOT_SIDE_RIGHT = (byte) 1;
    /**
       Specifies the side of the robot of the hand being referred to
    */
@@ -137,13 +142,6 @@ public class SakeHandStatusMessage implements ROS2Message<SakeHandStatusMessage>
    public SakeHandStatusMessage()
    {
       robot_side_ = (byte) 255;
-      torque_on_status_ = (boolean) false;
-      is_calibrated_ = (boolean) false;
-      needs_reset_ = (boolean) false;
-      is_calibrating_ = (boolean) false;
-      is_cooling_down_ = (boolean) false;
-      automatic_cooldown_enabled_ = (boolean) false;
-
    }
 
    public SakeHandStatusMessage(SakeHandStatusMessage from)
@@ -157,23 +155,23 @@ public class SakeHandStatusMessage implements ROS2Message<SakeHandStatusMessage>
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // robot_side_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // position_upper_limit_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // position_lower_limit_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // temperature_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // current_position_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // raw_current_torque_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // desired_position_status_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // raw_torque_limit_status_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // torque_on_status_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // current_velocity_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // error_codes_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // realtime_tick_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // is_calibrated_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // needs_reset_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // is_calibrating_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // is_cooling_down_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // automatic_cooldown_enabled_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // robot_side_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // position_upper_limit_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // position_lower_limit_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // temperature_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // current_position_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // raw_current_torque_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // desired_position_status_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // raw_torque_limit_status_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // torque_on_status_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // current_velocity_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // error_codes_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // realtime_tick_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // is_calibrated_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // needs_reset_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // is_calibrating_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // is_cooling_down_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // automatic_cooldown_enabled_
 
       return currentAlignment - initialAlignment;
    }
@@ -198,7 +196,6 @@ public class SakeHandStatusMessage implements ROS2Message<SakeHandStatusMessage>
       buffer.writeBoolean(is_calibrating_);
       buffer.writeBoolean(is_cooling_down_);
       buffer.writeBoolean(automatic_cooldown_enabled_);
-
    }
 
    @Override
@@ -221,12 +218,16 @@ public class SakeHandStatusMessage implements ROS2Message<SakeHandStatusMessage>
       is_calibrating_ = buffer.readBoolean();
       is_cooling_down_ = buffer.readBoolean();
       automatic_cooldown_enabled_ = buffer.readBoolean();
-
    }
 
    @Override
    public void set(SakeHandStatusMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       robot_side_ = from.robot_side_;
       position_upper_limit_ = from.position_upper_limit_;
       position_lower_limit_ = from.position_lower_limit_;
@@ -244,7 +245,6 @@ public class SakeHandStatusMessage implements ROS2Message<SakeHandStatusMessage>
       is_calibrating_ = from.is_calibrating_;
       is_cooling_down_ = from.is_cooling_down_;
       automatic_cooldown_enabled_ = from.automatic_cooldown_enabled_;
-
    }
 
    public byte getRobotSide()
@@ -417,7 +417,6 @@ public class SakeHandStatusMessage implements ROS2Message<SakeHandStatusMessage>
       this.automatic_cooldown_enabled_ = automatic_cooldown_enabled_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -462,7 +461,7 @@ public class SakeHandStatusMessage implements ROS2Message<SakeHandStatusMessage>
       builder.append("automatic_cooldown_enabled_=");
       builder.append(automatic_cooldown_enabled_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

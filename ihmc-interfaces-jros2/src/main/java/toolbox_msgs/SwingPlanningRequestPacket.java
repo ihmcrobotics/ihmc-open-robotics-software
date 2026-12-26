@@ -37,12 +37,17 @@ public class SwingPlanningRequestPacket implements ROS2Message<SwingPlanningRequ
    public static final java.lang.String name = "toolbox_msgs::msg::dds_::SwingPlanningRequestPacket_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of toolbox_msgs/msg/SwingPlanningRequestPacket, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_5a7368e83fa4dd187ce1f34bcda00e5f8ef6a0e2debd7aec032a707bf7e85605";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
-   public static final byte SWING_PLANNER_TYPE_NONE = 0;
-   public static final byte SWING_PLANNER_TYPE_POSITION = 1;
-   public static final byte SWING_PLANNER_TYPE_PROPORTION = 2;
+   public static final byte SWING_PLANNER_TYPE_NONE = (byte) 0;
+   public static final byte SWING_PLANNER_TYPE_POSITION = (byte) 1;
+   public static final byte SWING_PLANNER_TYPE_PROPORTION = (byte) 2;
    /**
       Specifies swing planner to use. See the above enumeration
    */
@@ -56,8 +61,6 @@ public class SwingPlanningRequestPacket implements ROS2Message<SwingPlanningRequ
    public SwingPlanningRequestPacket()
    {
       requested_swing_planner_ = (byte) 0;
-      generate_log_ = (boolean) false;
-
    }
 
    public SwingPlanningRequestPacket(SwingPlanningRequestPacket from)
@@ -71,9 +74,9 @@ public class SwingPlanningRequestPacket implements ROS2Message<SwingPlanningRequ
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // requested_swing_planner_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // generate_log_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // requested_swing_planner_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // generate_log_
 
       return currentAlignment - initialAlignment;
    }
@@ -84,7 +87,6 @@ public class SwingPlanningRequestPacket implements ROS2Message<SwingPlanningRequ
       buffer.writeLong(sequence_id_);
       buffer.writeByte(requested_swing_planner_);
       buffer.writeBoolean(generate_log_);
-
    }
 
    @Override
@@ -93,16 +95,19 @@ public class SwingPlanningRequestPacket implements ROS2Message<SwingPlanningRequ
       sequence_id_ = buffer.readLong();
       requested_swing_planner_ = buffer.readByte();
       generate_log_ = buffer.readBoolean();
-
    }
 
    @Override
    public void set(SwingPlanningRequestPacket from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       requested_swing_planner_ = from.requested_swing_planner_;
       generate_log_ = from.generate_log_;
-
    }
 
    public long getSequenceId()
@@ -135,7 +140,6 @@ public class SwingPlanningRequestPacket implements ROS2Message<SwingPlanningRequ
       this.generate_log_ = generate_log_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -154,7 +158,7 @@ public class SwingPlanningRequestPacket implements ROS2Message<SwingPlanningRequ
       builder.append("generate_log_=");
       builder.append(generate_log_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

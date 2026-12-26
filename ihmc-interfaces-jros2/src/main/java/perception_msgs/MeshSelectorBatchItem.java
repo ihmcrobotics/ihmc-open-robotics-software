@@ -28,6 +28,11 @@ public class MeshSelectorBatchItem implements ROS2Message<MeshSelectorBatchItem>
    public static final java.lang.String name = "perception_msgs::msg::dds_::MeshSelectorBatchItem_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of perception_msgs/msg/MeshSelectorBatchItem, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_af5f75740ed857ca3ad9be8f9817e6709577668ab5c55b49cde916b66642f4c5";
+
+   /**
       Category / class label from the detector
    */
    private final StringBuilder category_;
@@ -42,9 +47,8 @@ public class MeshSelectorBatchItem implements ROS2Message<MeshSelectorBatchItem>
 
    public MeshSelectorBatchItem()
    {
-      category_ = new StringBuilder();
+      category_ = new StringBuilder(16);
       segmented_rgb_ = new sensor_msgs.Image();
-
    }
 
    public MeshSelectorBatchItem(MeshSelectorBatchItem from)
@@ -58,8 +62,8 @@ public class MeshSelectorBatchItem implements ROS2Message<MeshSelectorBatchItem>
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4) + (1 * category_.length()) + 1; // category_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // track_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4 + CDRBuffer.utf8Length(category_) + 1; // category_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // track_id_
       currentAlignment += segmented_rgb_.calculateSizeBytes(currentAlignment);
 
       return currentAlignment - initialAlignment;
@@ -71,7 +75,6 @@ public class MeshSelectorBatchItem implements ROS2Message<MeshSelectorBatchItem>
       buffer.writeString(category_);
       buffer.writeInt(track_id_);
       segmented_rgb_.serialize(buffer);
-
    }
 
    @Override
@@ -80,17 +83,20 @@ public class MeshSelectorBatchItem implements ROS2Message<MeshSelectorBatchItem>
       buffer.readString(category_);
       track_id_ = buffer.readInt();
       segmented_rgb_.deserialize(buffer);
-
    }
 
    @Override
    public void set(MeshSelectorBatchItem from)
    {
-      category_.delete(0, category_.length());
-      category_.insert(0, from.category_);
+      if (from == this)
+      {
+         return;
+      }
+
+      category_.setLength(0);
+      category_.append(from.category_);
       track_id_ = from.track_id_;
       segmented_rgb_.set(from.segmented_rgb_);
-
    }
 
    public StringBuilder getCategory()
@@ -98,15 +104,35 @@ public class MeshSelectorBatchItem implements ROS2Message<MeshSelectorBatchItem>
       return category_;
    }
 
+   /**
+    * Returns a new {@link java.lang.String} with the content of category (allocates). {@link #getCategory()} gives
+    * allocation-free access to the {@link java.lang.StringBuilder} itself.
+    */
    public java.lang.String getCategoryAsString()
    {
       return category_.toString();
    }
 
+   /**
+    * Replaces the content of category with {@code s}. Allocation-free while {@code s} fits in the capacity of the field.
+    */
    public void setCategory(java.lang.String s)
    {
-      this.category_.delete(0, this.category_.length());
-      this.category_.insert(0, s);
+      this.category_.setLength(0);
+      this.category_.append(s);
+   }
+
+   /**
+    * Replaces the content of category with {@code s}, for example a reused {@link java.lang.StringBuilder}. Allocation-free while
+    * {@code s} fits in the capacity of the field.
+    */
+   public void setCategory(java.lang.CharSequence s)
+   {
+      if (s != this.category_)
+      {
+         this.category_.setLength(0);
+         this.category_.append(s);
+      }
    }
    public int getTrackId()
    {
@@ -123,7 +149,6 @@ public class MeshSelectorBatchItem implements ROS2Message<MeshSelectorBatchItem>
       return segmented_rgb_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -136,7 +161,7 @@ public class MeshSelectorBatchItem implements ROS2Message<MeshSelectorBatchItem>
       builder.append("segmented_rgb_=");
       builder.append(segmented_rgb_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

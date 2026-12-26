@@ -25,6 +25,11 @@ public class Point2DMessage implements ROS2Message<Point2DMessage>
    public static final java.lang.String name = "ihmc_common_msgs::msg::dds_::Point2DMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of ihmc_common_msgs/msg/Point2DMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_581f125c73891b81ad7d85e90df140a1feb6a2ac0e5fff3ef8df75787f51fe8d";
+
+   /**
       sequence id
    */
    private long sequence_id_;
@@ -52,9 +57,9 @@ public class Point2DMessage implements ROS2Message<Point2DMessage>
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // x_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // y_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // x_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // y_
 
       return currentAlignment - initialAlignment;
    }
@@ -65,7 +70,6 @@ public class Point2DMessage implements ROS2Message<Point2DMessage>
       buffer.writeLong(sequence_id_);
       buffer.writeDouble(x_);
       buffer.writeDouble(y_);
-
    }
 
    @Override
@@ -74,16 +78,19 @@ public class Point2DMessage implements ROS2Message<Point2DMessage>
       sequence_id_ = buffer.readLong();
       x_ = buffer.readDouble();
       y_ = buffer.readDouble();
-
    }
 
    @Override
    public void set(Point2DMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       x_ = from.x_;
       y_ = from.y_;
-
    }
 
    public long getSequenceId()
@@ -116,7 +123,6 @@ public class Point2DMessage implements ROS2Message<Point2DMessage>
       this.y_ = y_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -129,7 +135,7 @@ public class Point2DMessage implements ROS2Message<Point2DMessage>
       builder.append("y_=");
       builder.append(y_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

@@ -44,12 +44,18 @@ public class SO3TrajectoryMessage implements ROS2Message<SO3TrajectoryMessage>
    public static final java.lang.String name = "ihmc_common_msgs::msg::dds_::SO3TrajectoryMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of ihmc_common_msgs/msg/SO3TrajectoryMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_79a5b60994f944cef00bb838a608d504f922d4a9246078cbefdfa3e1b9c6e47d";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
    /**
       List of trajectory points (in taskpsace) to go through while executing the trajectory.
    */
+   // Bounded sequence: at most 10000 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLObjectSequence<ihmc_common_msgs.SO3TrajectoryPointMessage> taskspace_trajectory_points_;
    /**
       The selection matrix for each axis of this trajectory.
@@ -83,10 +89,9 @@ public class SO3TrajectoryMessage implements ROS2Message<SO3TrajectoryMessage>
       selection_matrix_ = new ihmc_common_msgs.SelectionMatrix3DMessage();
       frame_information_ = new ihmc_common_msgs.FrameInformation();
       weight_matrix_ = new ihmc_common_msgs.WeightMatrix3DMessage();
-      use_custom_control_frame_ = (boolean) false;
+      use_custom_control_frame_ = false;
       control_frame_pose_ = new us.ihmc.euclid.jros2.messages.EuclidPose3DMessage();
       queueing_properties_ = new ihmc_common_msgs.QueueableMessage();
-
    }
 
    public SO3TrajectoryMessage(SO3TrajectoryMessage from)
@@ -100,12 +105,12 @@ public class SO3TrajectoryMessage implements ROS2Message<SO3TrajectoryMessage>
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
       currentAlignment += taskspace_trajectory_points_.calculateSizeBytes(currentAlignment);
       currentAlignment += selection_matrix_.calculateSizeBytes(currentAlignment);
       currentAlignment += frame_information_.calculateSizeBytes(currentAlignment);
       currentAlignment += weight_matrix_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // use_custom_control_frame_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // use_custom_control_frame_
       currentAlignment += control_frame_pose_.calculateSizeBytes(currentAlignment);
       currentAlignment += queueing_properties_.calculateSizeBytes(currentAlignment);
 
@@ -123,7 +128,6 @@ public class SO3TrajectoryMessage implements ROS2Message<SO3TrajectoryMessage>
       buffer.writeBoolean(use_custom_control_frame_);
       control_frame_pose_.serialize(buffer);
       queueing_properties_.serialize(buffer);
-
    }
 
    @Override
@@ -137,21 +141,24 @@ public class SO3TrajectoryMessage implements ROS2Message<SO3TrajectoryMessage>
       use_custom_control_frame_ = buffer.readBoolean();
       control_frame_pose_.deserialize(buffer);
       queueing_properties_.deserialize(buffer);
-
    }
 
    @Override
    public void set(SO3TrajectoryMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
-      taskspace_trajectory_points_.set(from.taskspace_trajectory_points_);
+      taskspace_trajectory_points_.set(from.taskspace_trajectory_points_, ihmc_common_msgs.SO3TrajectoryPointMessage::set); // copies the elements, never shares them
       selection_matrix_.set(from.selection_matrix_);
       frame_information_.set(from.frame_information_);
       weight_matrix_.set(from.weight_matrix_);
       use_custom_control_frame_ = from.use_custom_control_frame_;
       control_frame_pose_.set(from.control_frame_pose_);
       queueing_properties_.set(from.queueing_properties_);
-
    }
 
    public long getSequenceId()
@@ -204,7 +211,6 @@ public class SO3TrajectoryMessage implements ROS2Message<SO3TrajectoryMessage>
       return queueing_properties_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -227,7 +233,7 @@ public class SO3TrajectoryMessage implements ROS2Message<SO3TrajectoryMessage>
       builder.append("queueing_properties_=");
       builder.append(queueing_properties_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

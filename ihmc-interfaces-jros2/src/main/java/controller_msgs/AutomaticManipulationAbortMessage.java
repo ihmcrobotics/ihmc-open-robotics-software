@@ -28,6 +28,11 @@ public class AutomaticManipulationAbortMessage implements ROS2Message<AutomaticM
    public static final java.lang.String name = "controller_msgs::msg::dds_::AutomaticManipulationAbortMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/AutomaticManipulationAbortMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_67c0a837e334279e19910c360baf935410f3c902aba01491ce00ff68eb5dcec4";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -35,8 +40,6 @@ public class AutomaticManipulationAbortMessage implements ROS2Message<AutomaticM
 
    public AutomaticManipulationAbortMessage()
    {
-      enable_ = (boolean) false;
-
    }
 
    public AutomaticManipulationAbortMessage(AutomaticManipulationAbortMessage from)
@@ -50,8 +53,8 @@ public class AutomaticManipulationAbortMessage implements ROS2Message<AutomaticM
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // enable_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // enable_
 
       return currentAlignment - initialAlignment;
    }
@@ -61,7 +64,6 @@ public class AutomaticManipulationAbortMessage implements ROS2Message<AutomaticM
    {
       buffer.writeLong(sequence_id_);
       buffer.writeBoolean(enable_);
-
    }
 
    @Override
@@ -69,15 +71,18 @@ public class AutomaticManipulationAbortMessage implements ROS2Message<AutomaticM
    {
       sequence_id_ = buffer.readLong();
       enable_ = buffer.readBoolean();
-
    }
 
    @Override
    public void set(AutomaticManipulationAbortMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       enable_ = from.enable_;
-
    }
 
    public long getSequenceId()
@@ -100,7 +105,6 @@ public class AutomaticManipulationAbortMessage implements ROS2Message<AutomaticM
       this.enable_ = enable_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -111,7 +115,7 @@ public class AutomaticManipulationAbortMessage implements ROS2Message<AutomaticM
       builder.append("enable_=");
       builder.append(enable_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

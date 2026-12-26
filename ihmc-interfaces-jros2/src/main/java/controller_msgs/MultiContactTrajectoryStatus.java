@@ -29,11 +29,16 @@ public class MultiContactTrajectoryStatus implements ROS2Message<MultiContactTra
    public static final java.lang.String name = "controller_msgs::msg::dds_::MultiContactTrajectoryStatus_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/MultiContactTrajectoryStatus, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_31c4da683cadab246d144580759530636e0e0a2f9b624e8d1baf6960beb2cd9c";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
-   public static final byte TRAJECTORY_STATUS_STARTED = 0;
-   public static final byte TRAJECTORY_STATUS_COMPLETED = 1;
+   public static final byte TRAJECTORY_STATUS_STARTED = (byte) 0;
+   public static final byte TRAJECTORY_STATUS_COMPLETED = (byte) 1;
    /**
       Reports the status of the trajectory
    */
@@ -42,7 +47,6 @@ public class MultiContactTrajectoryStatus implements ROS2Message<MultiContactTra
    public MultiContactTrajectoryStatus()
    {
       trajectory_status_ = (byte) 255;
-
    }
 
    public MultiContactTrajectoryStatus(MultiContactTrajectoryStatus from)
@@ -56,8 +60,8 @@ public class MultiContactTrajectoryStatus implements ROS2Message<MultiContactTra
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // trajectory_status_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // trajectory_status_
 
       return currentAlignment - initialAlignment;
    }
@@ -67,7 +71,6 @@ public class MultiContactTrajectoryStatus implements ROS2Message<MultiContactTra
    {
       buffer.writeLong(sequence_id_);
       buffer.writeByte(trajectory_status_);
-
    }
 
    @Override
@@ -75,15 +78,18 @@ public class MultiContactTrajectoryStatus implements ROS2Message<MultiContactTra
    {
       sequence_id_ = buffer.readLong();
       trajectory_status_ = buffer.readByte();
-
    }
 
    @Override
    public void set(MultiContactTrajectoryStatus from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       trajectory_status_ = from.trajectory_status_;
-
    }
 
    public long getSequenceId()
@@ -106,7 +112,6 @@ public class MultiContactTrajectoryStatus implements ROS2Message<MultiContactTra
       this.trajectory_status_ = trajectory_status_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -121,7 +126,7 @@ public class MultiContactTrajectoryStatus implements ROS2Message<MultiContactTra
       builder.append("trajectory_status_=");
       builder.append(trajectory_status_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

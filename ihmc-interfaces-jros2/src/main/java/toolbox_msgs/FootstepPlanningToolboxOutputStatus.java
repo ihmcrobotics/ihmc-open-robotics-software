@@ -73,25 +73,30 @@ public class FootstepPlanningToolboxOutputStatus implements ROS2Message<Footstep
    public static final java.lang.String name = "toolbox_msgs::msg::dds_::FootstepPlanningToolboxOutputStatus_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of toolbox_msgs/msg/FootstepPlanningToolboxOutputStatus, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_c584fa1540951099976cae92602d350a46148f36f74a4c6e0d421b4fc68af126";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
-   public static final byte BODY_PATH_PLANNING_RESULT_PLANNING = 0;
-   public static final byte BODY_PATH_PLANNING_RESULT_FOUND_SOLUTION = 1;
-   public static final byte BODY_PATH_PLANNING_RESULT_TIMED_OUT_BEFORE_SOLUTION = 2;
-   public static final byte BODY_PATH_PLANNING_RESULT_NO_PATH_EXISTS = 3;
-   public static final byte BODY_PATH_PLANNING_RESULT_INVALID_GOAL = 4;
-   public static final byte BODY_PATH_PLANNING_RESULT_MAXIMUM_ITERATIONS_REACHED = 5;
-   public static final byte BODY_PATH_PLANNING_RESULT_EXCEPTION = 6;
-   public static final byte BODY_PATH_PLANNING_RESULT_HALTED = 7;
-   public static final byte FOOTSTEP_PLANNING_RESULT_PLANNING = 0;
-   public static final byte FOOTSTEP_PLANNING_RESULT_FOUND_SOLUTION = 1;
-   public static final byte FOOTSTEP_PLANNING_RESULT_TIMED_OUT_BEFORE_SOLUTION = 2;
-   public static final byte FOOTSTEP_PLANNING_RESULT_NO_PATH_EXISTS = 3;
-   public static final byte FOOTSTEP_PLANNING_RESULT_INVALID_GOAL = 4;
-   public static final byte FOOTSTEP_PLANNING_RESULT_MAXIMUM_ITERATIONS_REACHED = 5;
-   public static final byte FOOTSTEP_PLANNING_RESULT_EXCEPTION = 6;
-   public static final byte FOOTSTEP_PLANNING_RESULT_HALTED = 7;
+   public static final byte BODY_PATH_PLANNING_RESULT_PLANNING = (byte) 0;
+   public static final byte BODY_PATH_PLANNING_RESULT_FOUND_SOLUTION = (byte) 1;
+   public static final byte BODY_PATH_PLANNING_RESULT_TIMED_OUT_BEFORE_SOLUTION = (byte) 2;
+   public static final byte BODY_PATH_PLANNING_RESULT_NO_PATH_EXISTS = (byte) 3;
+   public static final byte BODY_PATH_PLANNING_RESULT_INVALID_GOAL = (byte) 4;
+   public static final byte BODY_PATH_PLANNING_RESULT_MAXIMUM_ITERATIONS_REACHED = (byte) 5;
+   public static final byte BODY_PATH_PLANNING_RESULT_EXCEPTION = (byte) 6;
+   public static final byte BODY_PATH_PLANNING_RESULT_HALTED = (byte) 7;
+   public static final byte FOOTSTEP_PLANNING_RESULT_PLANNING = (byte) 0;
+   public static final byte FOOTSTEP_PLANNING_RESULT_FOUND_SOLUTION = (byte) 1;
+   public static final byte FOOTSTEP_PLANNING_RESULT_TIMED_OUT_BEFORE_SOLUTION = (byte) 2;
+   public static final byte FOOTSTEP_PLANNING_RESULT_NO_PATH_EXISTS = (byte) 3;
+   public static final byte FOOTSTEP_PLANNING_RESULT_INVALID_GOAL = (byte) 4;
+   public static final byte FOOTSTEP_PLANNING_RESULT_MAXIMUM_ITERATIONS_REACHED = (byte) 5;
+   public static final byte FOOTSTEP_PLANNING_RESULT_EXCEPTION = (byte) 6;
+   public static final byte FOOTSTEP_PLANNING_RESULT_HALTED = (byte) 7;
    public static final int NO_PLAN_ID = -1;
    /**
       ID of the request this output corresponds to
@@ -133,11 +138,12 @@ public class FootstepPlanningToolboxOutputStatus implements ROS2Message<Footstep
       Contains planner stack trace if failure is due to an exception
    */
    private final StringBuilder exception_message_;
+   // Bounded sequence: at most 20 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLStringSequence stacktrace_;
 
    public FootstepPlanningToolboxOutputStatus()
    {
-      plan_id_ = (int) -1;
+      plan_id_ = -1;
       footstep_data_list_ = new controller_msgs.FootstepDataListMessage();
       body_path_planning_result_ = (byte) 255;
       footstep_planning_result_ = (byte) 255;
@@ -146,9 +152,8 @@ public class FootstepPlanningToolboxOutputStatus implements ROS2Message<Footstep
       body_path_unsmoothed_ = new IDLObjectSequence<us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage>(us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage.class);
       goal_pose_ = new us.ihmc.euclid.jros2.messages.EuclidPose3DMessage();
       planner_timings_ = new toolbox_msgs.FootstepPlanningTimingsMessage();
-      exception_message_ = new StringBuilder();
-      stacktrace_ = new IDLStringSequence(0);
-
+      exception_message_ = new StringBuilder(16);
+      stacktrace_ = new IDLStringSequence(0, 20);
    }
 
    public FootstepPlanningToolboxOutputStatus(FootstepPlanningToolboxOutputStatus from)
@@ -162,17 +167,17 @@ public class FootstepPlanningToolboxOutputStatus implements ROS2Message<Footstep
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // plan_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // plan_id_
       currentAlignment += footstep_data_list_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // body_path_planning_result_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // footstep_planning_result_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // body_path_planning_result_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // footstep_planning_result_
       currentAlignment += height_map_message_.calculateSizeBytes(currentAlignment);
       currentAlignment += body_path_.calculateSizeBytes(currentAlignment);
       currentAlignment += body_path_unsmoothed_.calculateSizeBytes(currentAlignment);
       currentAlignment += goal_pose_.calculateSizeBytes(currentAlignment);
       currentAlignment += planner_timings_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4) + (1 * exception_message_.length()) + 1; // exception_message_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4 + CDRBuffer.utf8Length(exception_message_) + 1; // exception_message_
       currentAlignment += stacktrace_.calculateSizeBytes(currentAlignment);
 
       return currentAlignment - initialAlignment;
@@ -193,7 +198,6 @@ public class FootstepPlanningToolboxOutputStatus implements ROS2Message<Footstep
       planner_timings_.serialize(buffer);
       buffer.writeString(exception_message_);
       stacktrace_.serialize(buffer);
-
    }
 
    @Override
@@ -211,26 +215,29 @@ public class FootstepPlanningToolboxOutputStatus implements ROS2Message<Footstep
       planner_timings_.deserialize(buffer);
       buffer.readString(exception_message_);
       stacktrace_.deserialize(buffer);
-
    }
 
    @Override
    public void set(FootstepPlanningToolboxOutputStatus from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       plan_id_ = from.plan_id_;
       footstep_data_list_.set(from.footstep_data_list_);
       body_path_planning_result_ = from.body_path_planning_result_;
       footstep_planning_result_ = from.footstep_planning_result_;
       height_map_message_.set(from.height_map_message_);
-      body_path_.set(from.body_path_);
-      body_path_unsmoothed_.set(from.body_path_unsmoothed_);
+      body_path_.set(from.body_path_, us.ihmc.euclid.jros2.messages.EuclidPose3DMessage::set); // copies the elements, never shares them
+      body_path_unsmoothed_.set(from.body_path_unsmoothed_, us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage::set); // copies the elements, never shares them
       goal_pose_.set(from.goal_pose_);
       planner_timings_.set(from.planner_timings_);
-      exception_message_.delete(0, exception_message_.length());
-      exception_message_.insert(0, from.exception_message_);
+      exception_message_.setLength(0);
+      exception_message_.append(from.exception_message_);
       stacktrace_.set(from.stacktrace_);
-
    }
 
    public long getSequenceId()
@@ -308,21 +315,40 @@ public class FootstepPlanningToolboxOutputStatus implements ROS2Message<Footstep
       return exception_message_;
    }
 
+   /**
+    * Returns a new {@link java.lang.String} with the content of exception_message (allocates). {@link #getExceptionMessage()} gives
+    * allocation-free access to the {@link java.lang.StringBuilder} itself.
+    */
    public java.lang.String getExceptionMessageAsString()
    {
       return exception_message_.toString();
    }
 
+   /**
+    * Replaces the content of exception_message with {@code s}. Allocation-free while {@code s} fits in the capacity of the field.
+    */
    public void setExceptionMessage(java.lang.String s)
    {
-      this.exception_message_.delete(0, this.exception_message_.length());
-      this.exception_message_.insert(0, s);
+      this.exception_message_.setLength(0);
+      this.exception_message_.append(s);
+   }
+
+   /**
+    * Replaces the content of exception_message with {@code s}, for example a reused {@link java.lang.StringBuilder}. Allocation-free while
+    * {@code s} fits in the capacity of the field.
+    */
+   public void setExceptionMessage(java.lang.CharSequence s)
+   {
+      if (s != this.exception_message_)
+      {
+         this.exception_message_.setLength(0);
+         this.exception_message_.append(s);
+      }
    }
    public IDLStringSequence getStacktrace()
    {
       return stacktrace_;
    }
-
 
    @Override
    public java.lang.String toString()
@@ -388,7 +414,7 @@ public class FootstepPlanningToolboxOutputStatus implements ROS2Message<Footstep
       builder.append("stacktrace_=");
       builder.append(stacktrace_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

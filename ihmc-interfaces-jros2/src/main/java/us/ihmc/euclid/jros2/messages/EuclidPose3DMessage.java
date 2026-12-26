@@ -24,6 +24,7 @@ public class EuclidPose3DMessage implements ROS2Message<EuclidPose3DMessage>
     * ROS 2 type name - REQUIRED by jros2
     */
    public static final String name = "geometry_msgs::msg::dds_::Pose_";
+   public static final String typeHash = geometry_msgs.Pose.typeHash;
 
    private final Pose3D pose;
 

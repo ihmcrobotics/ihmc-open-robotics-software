@@ -39,8 +39,13 @@ public class HandTrajectoryMessage implements ROS2Message<HandTrajectoryMessage>
 {
    public static final java.lang.String name = "controller_msgs::msg::dds_::HandTrajectoryMessage_";
 
-   public static final byte ROBOT_SIDE_LEFT = 0;
-   public static final byte ROBOT_SIDE_RIGHT = 1;
+   /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/HandTrajectoryMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_5e46d43af59e175ebfac4d11ba1493f7c071505a994e0cf9348dbdc9f2c5c29e";
+
+   public static final byte ROBOT_SIDE_LEFT = (byte) 0;
+   public static final byte ROBOT_SIDE_RIGHT = (byte) 1;
    /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
@@ -61,10 +66,9 @@ public class HandTrajectoryMessage implements ROS2Message<HandTrajectoryMessage>
 
    public HandTrajectoryMessage()
    {
-      force_execution_ = (boolean) false;
+      force_execution_ = false;
       robot_side_ = (byte) 255;
       se3_trajectory_ = new ihmc_common_msgs.SE3TrajectoryMessage();
-
    }
 
    public HandTrajectoryMessage(HandTrajectoryMessage from)
@@ -78,9 +82,9 @@ public class HandTrajectoryMessage implements ROS2Message<HandTrajectoryMessage>
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // force_execution_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // robot_side_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // force_execution_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // robot_side_
       currentAlignment += se3_trajectory_.calculateSizeBytes(currentAlignment);
 
       return currentAlignment - initialAlignment;
@@ -93,7 +97,6 @@ public class HandTrajectoryMessage implements ROS2Message<HandTrajectoryMessage>
       buffer.writeBoolean(force_execution_);
       buffer.writeByte(robot_side_);
       se3_trajectory_.serialize(buffer);
-
    }
 
    @Override
@@ -103,17 +106,20 @@ public class HandTrajectoryMessage implements ROS2Message<HandTrajectoryMessage>
       force_execution_ = buffer.readBoolean();
       robot_side_ = buffer.readByte();
       se3_trajectory_.deserialize(buffer);
-
    }
 
    @Override
    public void set(HandTrajectoryMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       force_execution_ = from.force_execution_;
       robot_side_ = from.robot_side_;
       se3_trajectory_.set(from.se3_trajectory_);
-
    }
 
    public long getSequenceId()
@@ -151,7 +157,6 @@ public class HandTrajectoryMessage implements ROS2Message<HandTrajectoryMessage>
       return se3_trajectory_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -170,7 +175,7 @@ public class HandTrajectoryMessage implements ROS2Message<HandTrajectoryMessage>
       builder.append("se3_trajectory_=");
       builder.append(se3_trajectory_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

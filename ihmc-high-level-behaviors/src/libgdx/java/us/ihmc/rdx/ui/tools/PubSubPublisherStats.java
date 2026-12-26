@@ -12,6 +12,7 @@ public class PubSubPublisherStats extends PubSubCommonStats
    {
       super(node);
       this.publisher = publisher;
+      this.publisher.setStatisticsEnabled(true);
    }
 
    @Override

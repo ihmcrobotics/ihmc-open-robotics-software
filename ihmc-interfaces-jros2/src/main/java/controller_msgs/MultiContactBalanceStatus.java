@@ -39,6 +39,11 @@ public class MultiContactBalanceStatus implements ROS2Message<MultiContactBalanc
    public static final java.lang.String name = "controller_msgs::msg::dds_::MultiContactBalanceStatus_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/MultiContactBalanceStatus, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_74bc795c72d071192a77ef349588cf5130b1e99be0dd00e5ef14c43c5cf49cea";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -53,14 +58,17 @@ public class MultiContactBalanceStatus implements ROS2Message<MultiContactBalanc
    /**
       List of contact points in world-frame.
    */
+   // Bounded sequence: at most 16 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLObjectSequence<us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage> contact_points_in_world_;
    /**
       (Optional) List of the contact surface normals in world frame. If provided these are used to solve generalized support region.
    */
+   // Bounded sequence: at most 16 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLObjectSequence<us.ihmc.euclid.jros2.messages.EuclidVector3DMessage> surface_normals_in_world_;
    /**
       List of the rigid-bodies in contact. This list's size and ordering corresponds to contact_point_in_world and surface_normals_in_world.
    */
+   // Bounded sequence: at most 16 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLIntSequence support_rigid_body_ids_;
 
    public MultiContactBalanceStatus()
@@ -70,7 +78,6 @@ public class MultiContactBalanceStatus implements ROS2Message<MultiContactBalanc
       contact_points_in_world_ = new IDLObjectSequence<us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage>(0, 16, us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage.class);
       surface_normals_in_world_ = new IDLObjectSequence<us.ihmc.euclid.jros2.messages.EuclidVector3DMessage>(0, 16, us.ihmc.euclid.jros2.messages.EuclidVector3DMessage.class);
       support_rigid_body_ids_ = new IDLIntSequence(0, 16);
-
    }
 
    public MultiContactBalanceStatus(MultiContactBalanceStatus from)
@@ -84,7 +91,7 @@ public class MultiContactBalanceStatus implements ROS2Message<MultiContactBalanc
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
       currentAlignment += capture_point_2d_.calculateSizeBytes(currentAlignment);
       currentAlignment += center_of_mass_3d_.calculateSizeBytes(currentAlignment);
       currentAlignment += contact_points_in_world_.calculateSizeBytes(currentAlignment);
@@ -103,7 +110,6 @@ public class MultiContactBalanceStatus implements ROS2Message<MultiContactBalanc
       contact_points_in_world_.serialize(buffer);
       surface_normals_in_world_.serialize(buffer);
       support_rigid_body_ids_.serialize(buffer);
-
    }
 
    @Override
@@ -115,19 +121,22 @@ public class MultiContactBalanceStatus implements ROS2Message<MultiContactBalanc
       contact_points_in_world_.deserialize(buffer);
       surface_normals_in_world_.deserialize(buffer);
       support_rigid_body_ids_.deserialize(buffer);
-
    }
 
    @Override
    public void set(MultiContactBalanceStatus from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       capture_point_2d_.set(from.capture_point_2d_);
       center_of_mass_3d_.set(from.center_of_mass_3d_);
-      contact_points_in_world_.set(from.contact_points_in_world_);
-      surface_normals_in_world_.set(from.surface_normals_in_world_);
+      contact_points_in_world_.set(from.contact_points_in_world_, us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage::set); // copies the elements, never shares them
+      surface_normals_in_world_.set(from.surface_normals_in_world_, us.ihmc.euclid.jros2.messages.EuclidVector3DMessage::set); // copies the elements, never shares them
       support_rigid_body_ids_.set(from.support_rigid_body_ids_);
-
    }
 
    public long getSequenceId()
@@ -165,7 +174,6 @@ public class MultiContactBalanceStatus implements ROS2Message<MultiContactBalanc
       return support_rigid_body_ids_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -184,7 +192,7 @@ public class MultiContactBalanceStatus implements ROS2Message<MultiContactBalanc
       builder.append("support_rigid_body_ids_=");
       builder.append(support_rigid_body_ids_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

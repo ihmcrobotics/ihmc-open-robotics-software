@@ -36,8 +36,13 @@ public class ArmTrajectoryMessage implements ROS2Message<ArmTrajectoryMessage>
 {
    public static final java.lang.String name = "controller_msgs::msg::dds_::ArmTrajectoryMessage_";
 
-   public static final byte ROBOT_SIDE_LEFT = 0;
-   public static final byte ROBOT_SIDE_RIGHT = 1;
+   /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/ArmTrajectoryMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_50f169fc2eb189508776ee590bdd0158f3f337243dfbba3e52526f2d1b6783c7";
+
+   public static final byte ROBOT_SIDE_LEFT = (byte) 0;
+   public static final byte ROBOT_SIDE_RIGHT = (byte) 1;
    /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
@@ -59,10 +64,9 @@ public class ArmTrajectoryMessage implements ROS2Message<ArmTrajectoryMessage>
 
    public ArmTrajectoryMessage()
    {
-      force_execution_ = (boolean) false;
+      force_execution_ = false;
       robot_side_ = (byte) 255;
       jointspace_trajectory_ = new controller_msgs.JointspaceTrajectoryMessage();
-
    }
 
    public ArmTrajectoryMessage(ArmTrajectoryMessage from)
@@ -76,9 +80,9 @@ public class ArmTrajectoryMessage implements ROS2Message<ArmTrajectoryMessage>
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // force_execution_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // robot_side_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // force_execution_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // robot_side_
       currentAlignment += jointspace_trajectory_.calculateSizeBytes(currentAlignment);
 
       return currentAlignment - initialAlignment;
@@ -91,7 +95,6 @@ public class ArmTrajectoryMessage implements ROS2Message<ArmTrajectoryMessage>
       buffer.writeBoolean(force_execution_);
       buffer.writeByte(robot_side_);
       jointspace_trajectory_.serialize(buffer);
-
    }
 
    @Override
@@ -101,17 +104,20 @@ public class ArmTrajectoryMessage implements ROS2Message<ArmTrajectoryMessage>
       force_execution_ = buffer.readBoolean();
       robot_side_ = buffer.readByte();
       jointspace_trajectory_.deserialize(buffer);
-
    }
 
    @Override
    public void set(ArmTrajectoryMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       force_execution_ = from.force_execution_;
       robot_side_ = from.robot_side_;
       jointspace_trajectory_.set(from.jointspace_trajectory_);
-
    }
 
    public long getSequenceId()
@@ -149,7 +155,6 @@ public class ArmTrajectoryMessage implements ROS2Message<ArmTrajectoryMessage>
       return jointspace_trajectory_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -168,7 +173,7 @@ public class ArmTrajectoryMessage implements ROS2Message<ArmTrajectoryMessage>
       builder.append("jointspace_trajectory_=");
       builder.append(jointspace_trajectory_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

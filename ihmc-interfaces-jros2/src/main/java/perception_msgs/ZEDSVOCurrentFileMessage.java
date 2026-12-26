@@ -25,6 +25,11 @@ public class ZEDSVOCurrentFileMessage implements ROS2Message<ZEDSVOCurrentFileMe
    public static final java.lang.String name = "perception_msgs::msg::dds_::ZEDSVOCurrentFileMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of perception_msgs/msg/ZEDSVOCurrentFileMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_f663b324508659df5cdc0d7f60ce5d8288ecdd8eb80b8662179742947449b3d0";
+
+   /**
       The file name of the current SVO file that is being recorded to or being played back
    */
    private final StringBuilder current_file_name_;
@@ -43,8 +48,7 @@ public class ZEDSVOCurrentFileMessage implements ROS2Message<ZEDSVOCurrentFileMe
 
    public ZEDSVOCurrentFileMessage()
    {
-      current_file_name_ = new StringBuilder();
-
+      current_file_name_ = new StringBuilder(16);
    }
 
    public ZEDSVOCurrentFileMessage(ZEDSVOCurrentFileMessage from)
@@ -58,10 +62,10 @@ public class ZEDSVOCurrentFileMessage implements ROS2Message<ZEDSVOCurrentFileMe
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4) + (1 * current_file_name_.length()) + 1; // current_file_name_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // record_mode_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // current_position_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // length_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4 + CDRBuffer.utf8Length(current_file_name_) + 1; // current_file_name_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // record_mode_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // current_position_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // length_
 
       return currentAlignment - initialAlignment;
    }
@@ -73,7 +77,6 @@ public class ZEDSVOCurrentFileMessage implements ROS2Message<ZEDSVOCurrentFileMe
       buffer.writeByte(record_mode_);
       buffer.writeLong(current_position_);
       buffer.writeLong(length_);
-
    }
 
    @Override
@@ -83,18 +86,21 @@ public class ZEDSVOCurrentFileMessage implements ROS2Message<ZEDSVOCurrentFileMe
       record_mode_ = buffer.readByte();
       current_position_ = buffer.readLong();
       length_ = buffer.readLong();
-
    }
 
    @Override
    public void set(ZEDSVOCurrentFileMessage from)
    {
-      current_file_name_.delete(0, current_file_name_.length());
-      current_file_name_.insert(0, from.current_file_name_);
+      if (from == this)
+      {
+         return;
+      }
+
+      current_file_name_.setLength(0);
+      current_file_name_.append(from.current_file_name_);
       record_mode_ = from.record_mode_;
       current_position_ = from.current_position_;
       length_ = from.length_;
-
    }
 
    public StringBuilder getCurrentFileName()
@@ -102,15 +108,35 @@ public class ZEDSVOCurrentFileMessage implements ROS2Message<ZEDSVOCurrentFileMe
       return current_file_name_;
    }
 
+   /**
+    * Returns a new {@link java.lang.String} with the content of current_file_name (allocates). {@link #getCurrentFileName()} gives
+    * allocation-free access to the {@link java.lang.StringBuilder} itself.
+    */
    public java.lang.String getCurrentFileNameAsString()
    {
       return current_file_name_.toString();
    }
 
+   /**
+    * Replaces the content of current_file_name with {@code s}. Allocation-free while {@code s} fits in the capacity of the field.
+    */
    public void setCurrentFileName(java.lang.String s)
    {
-      this.current_file_name_.delete(0, this.current_file_name_.length());
-      this.current_file_name_.insert(0, s);
+      this.current_file_name_.setLength(0);
+      this.current_file_name_.append(s);
+   }
+
+   /**
+    * Replaces the content of current_file_name with {@code s}, for example a reused {@link java.lang.StringBuilder}. Allocation-free while
+    * {@code s} fits in the capacity of the field.
+    */
+   public void setCurrentFileName(java.lang.CharSequence s)
+   {
+      if (s != this.current_file_name_)
+      {
+         this.current_file_name_.setLength(0);
+         this.current_file_name_.append(s);
+      }
    }
    public byte getRecordMode()
    {
@@ -142,7 +168,6 @@ public class ZEDSVOCurrentFileMessage implements ROS2Message<ZEDSVOCurrentFileMe
       this.length_ = length_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -157,7 +182,7 @@ public class ZEDSVOCurrentFileMessage implements ROS2Message<ZEDSVOCurrentFileMe
       builder.append("length_=");
       builder.append(length_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

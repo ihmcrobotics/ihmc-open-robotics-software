@@ -51,8 +51,13 @@ public class FootstepStreamingToolboxSideMessage implements ROS2Message<Footstep
 {
    public static final java.lang.String name = "toolbox_msgs::msg::dds_::FootstepStreamingToolboxSideMessage_";
 
-   public static final byte ROBOT_SIDE_LEFT = 0;
-   public static final byte ROBOT_SIDE_RIGHT = 1;
+   /**
+    * RIHS01 type description hash (REP-2011) of toolbox_msgs/msg/FootstepStreamingToolboxSideMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_14d3f2d9881e92f7b1d57c339bccbc70d01352f70e7687ff47a46af6cce57dfb";
+
+   public static final byte ROBOT_SIDE_LEFT = (byte) 0;
+   public static final byte ROBOT_SIDE_RIGHT = (byte) 1;
    /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
@@ -101,15 +106,13 @@ public class FootstepStreamingToolboxSideMessage implements ROS2Message<Footstep
    public FootstepStreamingToolboxSideMessage()
    {
       side_ = (byte) 255;
-      timestamp_ = (long) 0;
+      timestamp_ = 0L;
       robot_foot_position_in_world_ = new us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage();
       robot_foot_orientation_in_world_ = new us.ihmc.euclid.jros2.messages.EuclidQuaternionMessage();
       current_position_in_world_ = new us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage();
       current_orientation_in_world_ = new us.ihmc.euclid.jros2.messages.EuclidQuaternionMessage();
-      has_current_velocity_ = (boolean) false;
       current_linear_velocity_in_world_ = new us.ihmc.euclid.jros2.messages.EuclidVector3DMessage();
       current_angular_velocity_in_world_ = new us.ihmc.euclid.jros2.messages.EuclidVector3DMessage();
-
    }
 
    public FootstepStreamingToolboxSideMessage(FootstepStreamingToolboxSideMessage from)
@@ -123,14 +126,14 @@ public class FootstepStreamingToolboxSideMessage implements ROS2Message<Footstep
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // side_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // timestamp_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // side_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // timestamp_
       currentAlignment += robot_foot_position_in_world_.calculateSizeBytes(currentAlignment);
       currentAlignment += robot_foot_orientation_in_world_.calculateSizeBytes(currentAlignment);
       currentAlignment += current_position_in_world_.calculateSizeBytes(currentAlignment);
       currentAlignment += current_orientation_in_world_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // has_current_velocity_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // has_current_velocity_
       currentAlignment += current_linear_velocity_in_world_.calculateSizeBytes(currentAlignment);
       currentAlignment += current_angular_velocity_in_world_.calculateSizeBytes(currentAlignment);
 
@@ -150,7 +153,6 @@ public class FootstepStreamingToolboxSideMessage implements ROS2Message<Footstep
       buffer.writeBoolean(has_current_velocity_);
       current_linear_velocity_in_world_.serialize(buffer);
       current_angular_velocity_in_world_.serialize(buffer);
-
    }
 
    @Override
@@ -166,12 +168,16 @@ public class FootstepStreamingToolboxSideMessage implements ROS2Message<Footstep
       has_current_velocity_ = buffer.readBoolean();
       current_linear_velocity_in_world_.deserialize(buffer);
       current_angular_velocity_in_world_.deserialize(buffer);
-
    }
 
    @Override
    public void set(FootstepStreamingToolboxSideMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       side_ = from.side_;
       timestamp_ = from.timestamp_;
@@ -182,7 +188,6 @@ public class FootstepStreamingToolboxSideMessage implements ROS2Message<Footstep
       has_current_velocity_ = from.has_current_velocity_;
       current_linear_velocity_in_world_.set(from.current_linear_velocity_in_world_);
       current_angular_velocity_in_world_.set(from.current_angular_velocity_in_world_);
-
    }
 
    public long getSequenceId()
@@ -255,7 +260,6 @@ public class FootstepStreamingToolboxSideMessage implements ROS2Message<Footstep
       return current_angular_velocity_in_world_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -286,7 +290,7 @@ public class FootstepStreamingToolboxSideMessage implements ROS2Message<Footstep
       builder.append("current_angular_velocity_in_world_=");
       builder.append(current_angular_velocity_in_world_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

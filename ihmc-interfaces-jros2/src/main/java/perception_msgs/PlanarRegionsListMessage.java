@@ -50,6 +50,11 @@ public class PlanarRegionsListMessage implements ROS2Message<PlanarRegionsListMe
    public static final java.lang.String name = "perception_msgs::msg::dds_::PlanarRegionsListMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of perception_msgs/msg/PlanarRegionsListMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_e3d5f30569ec801bb1df770dcb46424d4a3b5662396bc4b27e1f766de7b6c5a0";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -60,34 +65,42 @@ public class PlanarRegionsListMessage implements ROS2Message<PlanarRegionsListMe
    /**
       ID number referring to each planar region, it should be unique.
    */
+   // Bounded sequence: at most 3000 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLIntSequence region_id_;
    /**
       The coordinates in world of the origin of each planar region.
    */
+   // Bounded sequence: at most 3000 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLObjectSequence<us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage> region_origin_;
    /**
       The orientation with respect to world of each planar region.
    */
+   // Bounded sequence: at most 3000 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLObjectSequence<us.ihmc.euclid.jros2.messages.EuclidQuaternionMessage> region_orientation_;
    /**
       The normal expressed in world of each planar region.
    */
+   // Bounded sequence: at most 3000 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLObjectSequence<us.ihmc.euclid.jros2.messages.EuclidVector3DMessage> region_normal_;
    /**
       Indicates for each planar region the number of vertices for the concave hull.
    */
+   // Bounded sequence: at most 3000 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLIntSequence concave_hulls_size_;
    /**
       Indicates for each planar region the number of convex polygons.
    */
+   // Bounded sequence: at most 3000 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLIntSequence number_of_convex_polygons_;
    /**
       Indicates successively the number of vertices for each convex polygon of each planar region.
    */
+   // Bounded sequence: at most 3000 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLIntSequence convex_polygons_size_;
    /**
       Single buffer used to store for each planar the vertices of the concave hull and the convex polygons.
    */
+   // Bounded sequence: at most 50000 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLObjectSequence<us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage> vertex_buffer_;
 
    public PlanarRegionsListMessage()
@@ -101,7 +114,6 @@ public class PlanarRegionsListMessage implements ROS2Message<PlanarRegionsListMe
       number_of_convex_polygons_ = new IDLIntSequence(0, 3000);
       convex_polygons_size_ = new IDLIntSequence(0, 3000);
       vertex_buffer_ = new IDLObjectSequence<us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage>(0, 50000, us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage.class);
-
    }
 
    public PlanarRegionsListMessage(PlanarRegionsListMessage from)
@@ -115,7 +127,7 @@ public class PlanarRegionsListMessage implements ROS2Message<PlanarRegionsListMe
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
       currentAlignment += last_updated_.calculateSizeBytes(currentAlignment);
       currentAlignment += region_id_.calculateSizeBytes(currentAlignment);
       currentAlignment += region_origin_.calculateSizeBytes(currentAlignment);
@@ -142,7 +154,6 @@ public class PlanarRegionsListMessage implements ROS2Message<PlanarRegionsListMe
       number_of_convex_polygons_.serialize(buffer);
       convex_polygons_size_.serialize(buffer);
       vertex_buffer_.serialize(buffer);
-
    }
 
    @Override
@@ -158,23 +169,26 @@ public class PlanarRegionsListMessage implements ROS2Message<PlanarRegionsListMe
       number_of_convex_polygons_.deserialize(buffer);
       convex_polygons_size_.deserialize(buffer);
       vertex_buffer_.deserialize(buffer);
-
    }
 
    @Override
    public void set(PlanarRegionsListMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       last_updated_.set(from.last_updated_);
       region_id_.set(from.region_id_);
-      region_origin_.set(from.region_origin_);
-      region_orientation_.set(from.region_orientation_);
-      region_normal_.set(from.region_normal_);
+      region_origin_.set(from.region_origin_, us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage::set); // copies the elements, never shares them
+      region_orientation_.set(from.region_orientation_, us.ihmc.euclid.jros2.messages.EuclidQuaternionMessage::set); // copies the elements, never shares them
+      region_normal_.set(from.region_normal_, us.ihmc.euclid.jros2.messages.EuclidVector3DMessage::set); // copies the elements, never shares them
       concave_hulls_size_.set(from.concave_hulls_size_);
       number_of_convex_polygons_.set(from.number_of_convex_polygons_);
       convex_polygons_size_.set(from.convex_polygons_size_);
-      vertex_buffer_.set(from.vertex_buffer_);
-
+      vertex_buffer_.set(from.vertex_buffer_, us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage::set); // copies the elements, never shares them
    }
 
    public long getSequenceId()
@@ -232,7 +246,6 @@ public class PlanarRegionsListMessage implements ROS2Message<PlanarRegionsListMe
       return vertex_buffer_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -259,7 +272,7 @@ public class PlanarRegionsListMessage implements ROS2Message<PlanarRegionsListMe
       builder.append("vertex_buffer_=");
       builder.append(vertex_buffer_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

@@ -29,6 +29,11 @@ public class SpineTrajectoryMessage implements ROS2Message<SpineTrajectoryMessag
    public static final java.lang.String name = "controller_msgs::msg::dds_::SpineTrajectoryMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/SpineTrajectoryMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_c38f37ea1c31349a8f2aa5b53a00253ce285a9bf771caf7c4b518ec2bfdb6a96";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -40,7 +45,6 @@ public class SpineTrajectoryMessage implements ROS2Message<SpineTrajectoryMessag
    public SpineTrajectoryMessage()
    {
       jointspace_trajectory_ = new controller_msgs.JointspaceTrajectoryMessage();
-
    }
 
    public SpineTrajectoryMessage(SpineTrajectoryMessage from)
@@ -54,7 +58,7 @@ public class SpineTrajectoryMessage implements ROS2Message<SpineTrajectoryMessag
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
       currentAlignment += jointspace_trajectory_.calculateSizeBytes(currentAlignment);
 
       return currentAlignment - initialAlignment;
@@ -65,7 +69,6 @@ public class SpineTrajectoryMessage implements ROS2Message<SpineTrajectoryMessag
    {
       buffer.writeLong(sequence_id_);
       jointspace_trajectory_.serialize(buffer);
-
    }
 
    @Override
@@ -73,15 +76,18 @@ public class SpineTrajectoryMessage implements ROS2Message<SpineTrajectoryMessag
    {
       sequence_id_ = buffer.readLong();
       jointspace_trajectory_.deserialize(buffer);
-
    }
 
    @Override
    public void set(SpineTrajectoryMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       jointspace_trajectory_.set(from.jointspace_trajectory_);
-
    }
 
    public long getSequenceId()
@@ -99,7 +105,6 @@ public class SpineTrajectoryMessage implements ROS2Message<SpineTrajectoryMessag
       return jointspace_trajectory_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -110,7 +115,7 @@ public class SpineTrajectoryMessage implements ROS2Message<SpineTrajectoryMessag
       builder.append("jointspace_trajectory_=");
       builder.append(jointspace_trajectory_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

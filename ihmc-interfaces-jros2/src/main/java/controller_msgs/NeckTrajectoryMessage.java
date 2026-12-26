@@ -29,6 +29,11 @@ public class NeckTrajectoryMessage implements ROS2Message<NeckTrajectoryMessage>
    public static final java.lang.String name = "controller_msgs::msg::dds_::NeckTrajectoryMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/NeckTrajectoryMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_0645d1475e68000403a38de20ce7339c6eaf31dea4920ae6287330463324d02a";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -40,7 +45,6 @@ public class NeckTrajectoryMessage implements ROS2Message<NeckTrajectoryMessage>
    public NeckTrajectoryMessage()
    {
       jointspace_trajectory_ = new controller_msgs.JointspaceTrajectoryMessage();
-
    }
 
    public NeckTrajectoryMessage(NeckTrajectoryMessage from)
@@ -54,7 +58,7 @@ public class NeckTrajectoryMessage implements ROS2Message<NeckTrajectoryMessage>
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
       currentAlignment += jointspace_trajectory_.calculateSizeBytes(currentAlignment);
 
       return currentAlignment - initialAlignment;
@@ -65,7 +69,6 @@ public class NeckTrajectoryMessage implements ROS2Message<NeckTrajectoryMessage>
    {
       buffer.writeLong(sequence_id_);
       jointspace_trajectory_.serialize(buffer);
-
    }
 
    @Override
@@ -73,15 +76,18 @@ public class NeckTrajectoryMessage implements ROS2Message<NeckTrajectoryMessage>
    {
       sequence_id_ = buffer.readLong();
       jointspace_trajectory_.deserialize(buffer);
-
    }
 
    @Override
    public void set(NeckTrajectoryMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       jointspace_trajectory_.set(from.jointspace_trajectory_);
-
    }
 
    public long getSequenceId()
@@ -99,7 +105,6 @@ public class NeckTrajectoryMessage implements ROS2Message<NeckTrajectoryMessage>
       return jointspace_trajectory_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -110,7 +115,7 @@ public class NeckTrajectoryMessage implements ROS2Message<NeckTrajectoryMessage>
       builder.append("jointspace_trajectory_=");
       builder.append(jointspace_trajectory_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

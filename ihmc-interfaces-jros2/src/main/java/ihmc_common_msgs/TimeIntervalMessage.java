@@ -22,6 +22,11 @@ public class TimeIntervalMessage implements ROS2Message<TimeIntervalMessage>
    public static final java.lang.String name = "ihmc_common_msgs::msg::dds_::TimeIntervalMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of ihmc_common_msgs/msg/TimeIntervalMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_78782f6315e523123b658c1539d52e533c88a04a869fd43dd38450ba5b89b733";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -30,9 +35,8 @@ public class TimeIntervalMessage implements ROS2Message<TimeIntervalMessage>
 
    public TimeIntervalMessage()
    {
-      start_time_ = (double) 0;
-      end_time_ = (double) 0;
-
+      start_time_ = 0.0;
+      end_time_ = 0.0;
    }
 
    public TimeIntervalMessage(TimeIntervalMessage from)
@@ -46,9 +50,9 @@ public class TimeIntervalMessage implements ROS2Message<TimeIntervalMessage>
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // start_time_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // end_time_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // start_time_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // end_time_
 
       return currentAlignment - initialAlignment;
    }
@@ -59,7 +63,6 @@ public class TimeIntervalMessage implements ROS2Message<TimeIntervalMessage>
       buffer.writeLong(sequence_id_);
       buffer.writeDouble(start_time_);
       buffer.writeDouble(end_time_);
-
    }
 
    @Override
@@ -68,16 +71,19 @@ public class TimeIntervalMessage implements ROS2Message<TimeIntervalMessage>
       sequence_id_ = buffer.readLong();
       start_time_ = buffer.readDouble();
       end_time_ = buffer.readDouble();
-
    }
 
    @Override
    public void set(TimeIntervalMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       start_time_ = from.start_time_;
       end_time_ = from.end_time_;
-
    }
 
    public long getSequenceId()
@@ -110,7 +116,6 @@ public class TimeIntervalMessage implements ROS2Message<TimeIntervalMessage>
       this.end_time_ = end_time_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -123,7 +128,7 @@ public class TimeIntervalMessage implements ROS2Message<TimeIntervalMessage>
       builder.append("end_time_=");
       builder.append(end_time_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

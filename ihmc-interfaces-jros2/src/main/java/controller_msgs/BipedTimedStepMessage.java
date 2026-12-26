@@ -31,8 +31,13 @@ public class BipedTimedStepMessage implements ROS2Message<BipedTimedStepMessage>
 {
    public static final java.lang.String name = "controller_msgs::msg::dds_::BipedTimedStepMessage_";
 
-   public static final byte ROBOT_SIDE_LEFT = 0;
-   public static final byte ROBOT_SIDE_RIGHT = 1;
+   /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/BipedTimedStepMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_be9ed91f7cec79bcfe0191d5cb10bd8f49933db76b70a4f221e5611f0e90c1b0";
+
+   public static final byte ROBOT_SIDE_LEFT = (byte) 0;
+   public static final byte ROBOT_SIDE_RIGHT = (byte) 1;
    private int sequence_id_;
    private double start_time_;
    private double end_time_;
@@ -52,11 +57,10 @@ public class BipedTimedStepMessage implements ROS2Message<BipedTimedStepMessage>
 
    public BipedTimedStepMessage()
    {
-      swing_height_ = (double) -1.0;
+      swing_height_ = -1.0;
       robot_side_ = (byte) 255;
       location_ = new us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage();
       orientation_ = new us.ihmc.euclid.jros2.messages.EuclidQuaternionMessage();
-
    }
 
    public BipedTimedStepMessage(BipedTimedStepMessage from)
@@ -70,11 +74,11 @@ public class BipedTimedStepMessage implements ROS2Message<BipedTimedStepMessage>
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // sequence_id_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // start_time_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // end_time_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // swing_height_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // robot_side_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // start_time_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // end_time_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // swing_height_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // robot_side_
       currentAlignment += location_.calculateSizeBytes(currentAlignment);
       currentAlignment += orientation_.calculateSizeBytes(currentAlignment);
 
@@ -91,7 +95,6 @@ public class BipedTimedStepMessage implements ROS2Message<BipedTimedStepMessage>
       buffer.writeByte(robot_side_);
       location_.serialize(buffer);
       orientation_.serialize(buffer);
-
    }
 
    @Override
@@ -104,12 +107,16 @@ public class BipedTimedStepMessage implements ROS2Message<BipedTimedStepMessage>
       robot_side_ = buffer.readByte();
       location_.deserialize(buffer);
       orientation_.deserialize(buffer);
-
    }
 
    @Override
    public void set(BipedTimedStepMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       start_time_ = from.start_time_;
       end_time_ = from.end_time_;
@@ -117,7 +124,6 @@ public class BipedTimedStepMessage implements ROS2Message<BipedTimedStepMessage>
       robot_side_ = from.robot_side_;
       location_.set(from.location_);
       orientation_.set(from.orientation_);
-
    }
 
    public int getSequenceId()
@@ -180,7 +186,6 @@ public class BipedTimedStepMessage implements ROS2Message<BipedTimedStepMessage>
       return orientation_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -205,7 +210,7 @@ public class BipedTimedStepMessage implements ROS2Message<BipedTimedStepMessage>
       builder.append("orientation_=");
       builder.append(orientation_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

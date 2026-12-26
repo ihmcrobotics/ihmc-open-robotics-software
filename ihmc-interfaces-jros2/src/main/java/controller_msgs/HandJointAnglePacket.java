@@ -30,8 +30,13 @@ public class HandJointAnglePacket implements ROS2Message<HandJointAnglePacket>
 {
    public static final java.lang.String name = "controller_msgs::msg::dds_::HandJointAnglePacket_";
 
-   public static final byte ROBOT_SIDE_LEFT = 0;
-   public static final byte ROBOT_SIDE_RIGHT = 1;
+   /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/HandJointAnglePacket, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_9d91284d574737dc190bc41e2550fe4f7a1a8737fbd99268b1005208ea1db0b0";
+
+   public static final byte ROBOT_SIDE_LEFT = (byte) 0;
+   public static final byte ROBOT_SIDE_RIGHT = (byte) 1;
    /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
@@ -45,9 +50,6 @@ public class HandJointAnglePacket implements ROS2Message<HandJointAnglePacket>
    {
       robot_side_ = (byte) 255;
       joint_angles_ = new IDLDoubleSequence();
-      connected_ = (boolean) false;
-      calibrated_ = (boolean) false;
-
    }
 
    public HandJointAnglePacket(HandJointAnglePacket from)
@@ -61,11 +63,11 @@ public class HandJointAnglePacket implements ROS2Message<HandJointAnglePacket>
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // robot_side_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // robot_side_
       currentAlignment += joint_angles_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // connected_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // calibrated_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // connected_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // calibrated_
 
       return currentAlignment - initialAlignment;
    }
@@ -78,7 +80,6 @@ public class HandJointAnglePacket implements ROS2Message<HandJointAnglePacket>
       joint_angles_.serialize(buffer);
       buffer.writeBoolean(connected_);
       buffer.writeBoolean(calibrated_);
-
    }
 
    @Override
@@ -89,18 +90,21 @@ public class HandJointAnglePacket implements ROS2Message<HandJointAnglePacket>
       joint_angles_.deserialize(buffer);
       connected_ = buffer.readBoolean();
       calibrated_ = buffer.readBoolean();
-
    }
 
    @Override
    public void set(HandJointAnglePacket from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       robot_side_ = from.robot_side_;
       joint_angles_.set(from.joint_angles_);
       connected_ = from.connected_;
       calibrated_ = from.calibrated_;
-
    }
 
    public long getSequenceId()
@@ -148,7 +152,6 @@ public class HandJointAnglePacket implements ROS2Message<HandJointAnglePacket>
       this.calibrated_ = calibrated_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -169,7 +172,7 @@ public class HandJointAnglePacket implements ROS2Message<HandJointAnglePacket>
       builder.append("calibrated_=");
       builder.append(calibrated_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

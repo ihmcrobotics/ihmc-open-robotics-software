@@ -44,19 +44,27 @@ public class YOLOv8ModelParameters implements ROS2Message<YOLOv8ModelParameters>
 {
    public static final java.lang.String name = "perception_msgs::msg::dds_::YOLOv8ModelParameters_";
 
+   /**
+    * RIHS01 type description hash (REP-2011) of perception_msgs/msg/YOLOv8ModelParameters, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_c197c0623046c51810833ff0dba29487fad385017d3512d6bd6ab68acb7657df";
+
    private final ihmc_common_msgs.LatestModificationMessage latest_timestamp_modifiable_;
    private final StringBuilder model_name_;
    /**
       A boolean for each object class, whether its detections should be ignored
    */
+   // Bounded sequence: at most 96 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLBoolSequence ignored_object_classes_;
    /**
       Confidence thresholds, corresponding to each detectable object class
    */
+   // Bounded sequence: at most 96 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLFloatSequence confidence_thresholds_;
    /**
       Mask thresholds, corresponding to each detectable object class
    */
+   // Bounded sequence: at most 96 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLFloatSequence mask_thresholds_;
    /**
       Non-maximum suppression threshold
@@ -65,22 +73,23 @@ public class YOLOv8ModelParameters implements ROS2Message<YOLOv8ModelParameters>
    /**
       Radii used for mask erosion, corresponding to each detectable object class
    */
+   // Bounded sequence: at most 96 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLShortSequence erosion_kernel_radii_;
    /**
       Thresholds for removing outlier points of segmented point cloud
    */
+   // Bounded sequence: at most 96 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLFloatSequence outlier_thresholds_;
 
    public YOLOv8ModelParameters()
    {
       latest_timestamp_modifiable_ = new ihmc_common_msgs.LatestModificationMessage();
-      model_name_ = new StringBuilder();
+      model_name_ = new StringBuilder(16);
       ignored_object_classes_ = new IDLBoolSequence(0, 96);
       confidence_thresholds_ = new IDLFloatSequence(0, 96);
       mask_thresholds_ = new IDLFloatSequence(0, 96);
       erosion_kernel_radii_ = new IDLShortSequence(0, 96);
       outlier_thresholds_ = new IDLFloatSequence(0, 96);
-
    }
 
    public YOLOv8ModelParameters(YOLOv8ModelParameters from)
@@ -95,11 +104,11 @@ public class YOLOv8ModelParameters implements ROS2Message<YOLOv8ModelParameters>
       int initialAlignment = currentAlignment;
 
       currentAlignment += latest_timestamp_modifiable_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4) + (1 * model_name_.length()) + 1; // model_name_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4 + CDRBuffer.utf8Length(model_name_) + 1; // model_name_
       currentAlignment += ignored_object_classes_.calculateSizeBytes(currentAlignment);
       currentAlignment += confidence_thresholds_.calculateSizeBytes(currentAlignment);
       currentAlignment += mask_thresholds_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // non_maximum_suppression_threshold_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // non_maximum_suppression_threshold_
       currentAlignment += erosion_kernel_radii_.calculateSizeBytes(currentAlignment);
       currentAlignment += outlier_thresholds_.calculateSizeBytes(currentAlignment);
 
@@ -117,7 +126,6 @@ public class YOLOv8ModelParameters implements ROS2Message<YOLOv8ModelParameters>
       buffer.writeFloat(non_maximum_suppression_threshold_);
       erosion_kernel_radii_.serialize(buffer);
       outlier_thresholds_.serialize(buffer);
-
    }
 
    @Override
@@ -131,22 +139,25 @@ public class YOLOv8ModelParameters implements ROS2Message<YOLOv8ModelParameters>
       non_maximum_suppression_threshold_ = buffer.readFloat();
       erosion_kernel_radii_.deserialize(buffer);
       outlier_thresholds_.deserialize(buffer);
-
    }
 
    @Override
    public void set(YOLOv8ModelParameters from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       latest_timestamp_modifiable_.set(from.latest_timestamp_modifiable_);
-      model_name_.delete(0, model_name_.length());
-      model_name_.insert(0, from.model_name_);
+      model_name_.setLength(0);
+      model_name_.append(from.model_name_);
       ignored_object_classes_.set(from.ignored_object_classes_);
       confidence_thresholds_.set(from.confidence_thresholds_);
       mask_thresholds_.set(from.mask_thresholds_);
       non_maximum_suppression_threshold_ = from.non_maximum_suppression_threshold_;
       erosion_kernel_radii_.set(from.erosion_kernel_radii_);
       outlier_thresholds_.set(from.outlier_thresholds_);
-
    }
 
    public ihmc_common_msgs.LatestModificationMessage getLatestTimestampModifiable()
@@ -159,15 +170,35 @@ public class YOLOv8ModelParameters implements ROS2Message<YOLOv8ModelParameters>
       return model_name_;
    }
 
+   /**
+    * Returns a new {@link java.lang.String} with the content of model_name (allocates). {@link #getModelName()} gives
+    * allocation-free access to the {@link java.lang.StringBuilder} itself.
+    */
    public java.lang.String getModelNameAsString()
    {
       return model_name_.toString();
    }
 
+   /**
+    * Replaces the content of model_name with {@code s}. Allocation-free while {@code s} fits in the capacity of the field.
+    */
    public void setModelName(java.lang.String s)
    {
-      this.model_name_.delete(0, this.model_name_.length());
-      this.model_name_.insert(0, s);
+      this.model_name_.setLength(0);
+      this.model_name_.append(s);
+   }
+
+   /**
+    * Replaces the content of model_name with {@code s}, for example a reused {@link java.lang.StringBuilder}. Allocation-free while
+    * {@code s} fits in the capacity of the field.
+    */
+   public void setModelName(java.lang.CharSequence s)
+   {
+      if (s != this.model_name_)
+      {
+         this.model_name_.setLength(0);
+         this.model_name_.append(s);
+      }
    }
    public IDLBoolSequence getIgnoredObjectClasses()
    {
@@ -204,7 +235,6 @@ public class YOLOv8ModelParameters implements ROS2Message<YOLOv8ModelParameters>
       return outlier_thresholds_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -227,7 +257,7 @@ public class YOLOv8ModelParameters implements ROS2Message<YOLOv8ModelParameters>
       builder.append("outlier_thresholds_=");
       builder.append(outlier_thresholds_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

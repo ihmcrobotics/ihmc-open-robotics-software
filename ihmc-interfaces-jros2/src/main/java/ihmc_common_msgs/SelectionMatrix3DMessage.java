@@ -37,6 +37,11 @@ public class SelectionMatrix3DMessage implements ROS2Message<SelectionMatrix3DMe
    public static final java.lang.String name = "ihmc_common_msgs::msg::dds_::SelectionMatrix3DMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of ihmc_common_msgs/msg/SelectionMatrix3DMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_734d5c9f7f34f2ff480b39f6ef3ec65966e618a3e832be24be0e8f12273feb01";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -62,11 +67,10 @@ public class SelectionMatrix3DMessage implements ROS2Message<SelectionMatrix3DMe
 
    public SelectionMatrix3DMessage()
    {
-      selection_frame_id_ = (long) 0;
-      x_selected_ = (boolean) true;
-      y_selected_ = (boolean) true;
-      z_selected_ = (boolean) true;
-
+      selection_frame_id_ = 0L;
+      x_selected_ = true;
+      y_selected_ = true;
+      z_selected_ = true;
    }
 
    public SelectionMatrix3DMessage(SelectionMatrix3DMessage from)
@@ -80,11 +84,11 @@ public class SelectionMatrix3DMessage implements ROS2Message<SelectionMatrix3DMe
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // selection_frame_id_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // x_selected_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // y_selected_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // z_selected_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // selection_frame_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // x_selected_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // y_selected_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // z_selected_
 
       return currentAlignment - initialAlignment;
    }
@@ -97,7 +101,6 @@ public class SelectionMatrix3DMessage implements ROS2Message<SelectionMatrix3DMe
       buffer.writeBoolean(x_selected_);
       buffer.writeBoolean(y_selected_);
       buffer.writeBoolean(z_selected_);
-
    }
 
    @Override
@@ -108,18 +111,21 @@ public class SelectionMatrix3DMessage implements ROS2Message<SelectionMatrix3DMe
       x_selected_ = buffer.readBoolean();
       y_selected_ = buffer.readBoolean();
       z_selected_ = buffer.readBoolean();
-
    }
 
    @Override
    public void set(SelectionMatrix3DMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       selection_frame_id_ = from.selection_frame_id_;
       x_selected_ = from.x_selected_;
       y_selected_ = from.y_selected_;
       z_selected_ = from.z_selected_;
-
    }
 
    public long getSequenceId()
@@ -172,7 +178,6 @@ public class SelectionMatrix3DMessage implements ROS2Message<SelectionMatrix3DMe
       this.z_selected_ = z_selected_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -189,7 +194,7 @@ public class SelectionMatrix3DMessage implements ROS2Message<SelectionMatrix3DMe
       builder.append("z_selected_=");
       builder.append(z_selected_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

@@ -24,6 +24,11 @@ public class AbortWalkingMessage implements ROS2Message<AbortWalkingMessage>
    public static final java.lang.String name = "controller_msgs::msg::dds_::AbortWalkingMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/AbortWalkingMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_33feff85fba86f25888ec2e58cf2c3691b21cec23d98f97b8ddad4e067c6c0ce";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -43,7 +48,7 @@ public class AbortWalkingMessage implements ROS2Message<AbortWalkingMessage>
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
 
       return currentAlignment - initialAlignment;
    }
@@ -52,21 +57,23 @@ public class AbortWalkingMessage implements ROS2Message<AbortWalkingMessage>
    public void serialize(CDRBuffer buffer)
    {
       buffer.writeLong(sequence_id_);
-
    }
 
    @Override
    public void deserialize(CDRBuffer buffer)
    {
       sequence_id_ = buffer.readLong();
-
    }
 
    @Override
    public void set(AbortWalkingMessage from)
    {
-      sequence_id_ = from.sequence_id_;
+      if (from == this)
+      {
+         return;
+      }
 
+      sequence_id_ = from.sequence_id_;
    }
 
    public long getSequenceId()
@@ -79,7 +86,6 @@ public class AbortWalkingMessage implements ROS2Message<AbortWalkingMessage>
       this.sequence_id_ = sequence_id_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -88,7 +94,7 @@ public class AbortWalkingMessage implements ROS2Message<AbortWalkingMessage>
       builder.append("sequence_id_=");
       builder.append(sequence_id_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

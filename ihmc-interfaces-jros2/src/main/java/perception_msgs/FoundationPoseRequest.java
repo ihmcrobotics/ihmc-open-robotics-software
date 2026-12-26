@@ -31,6 +31,11 @@ public class FoundationPoseRequest implements ROS2Message<FoundationPoseRequest>
    public static final java.lang.String name = "perception_msgs::msg::dds_::FoundationPoseRequest_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of perception_msgs/msg/FoundationPoseRequest, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_7dc41e86d982d12bac06418510f48202e654c7e4bd47b87238f7f0207873aaf5";
+
+   /**
       ID that will be assigned to the object
    */
    private final StringBuilder object_id_;
@@ -53,12 +58,11 @@ public class FoundationPoseRequest implements ROS2Message<FoundationPoseRequest>
 
    public FoundationPoseRequest()
    {
-      object_id_ = new StringBuilder();
-      mesh_file_ = new StringBuilder();
+      object_id_ = new StringBuilder(16);
+      mesh_file_ = new StringBuilder(16);
       color_ = new perception_msgs.ImageMessage();
       depth_ = new perception_msgs.ImageMessage();
       object_mask_ = new perception_msgs.ImageMessage();
-
    }
 
    public FoundationPoseRequest(FoundationPoseRequest from)
@@ -72,8 +76,8 @@ public class FoundationPoseRequest implements ROS2Message<FoundationPoseRequest>
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4) + (1 * object_id_.length()) + 1; // object_id_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4) + (1 * mesh_file_.length()) + 1; // mesh_file_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4 + CDRBuffer.utf8Length(object_id_) + 1; // object_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4 + CDRBuffer.utf8Length(mesh_file_) + 1; // mesh_file_
       currentAlignment += color_.calculateSizeBytes(currentAlignment);
       currentAlignment += depth_.calculateSizeBytes(currentAlignment);
       currentAlignment += object_mask_.calculateSizeBytes(currentAlignment);
@@ -89,7 +93,6 @@ public class FoundationPoseRequest implements ROS2Message<FoundationPoseRequest>
       color_.serialize(buffer);
       depth_.serialize(buffer);
       object_mask_.serialize(buffer);
-
    }
 
    @Override
@@ -100,20 +103,23 @@ public class FoundationPoseRequest implements ROS2Message<FoundationPoseRequest>
       color_.deserialize(buffer);
       depth_.deserialize(buffer);
       object_mask_.deserialize(buffer);
-
    }
 
    @Override
    public void set(FoundationPoseRequest from)
    {
-      object_id_.delete(0, object_id_.length());
-      object_id_.insert(0, from.object_id_);
-      mesh_file_.delete(0, mesh_file_.length());
-      mesh_file_.insert(0, from.mesh_file_);
+      if (from == this)
+      {
+         return;
+      }
+
+      object_id_.setLength(0);
+      object_id_.append(from.object_id_);
+      mesh_file_.setLength(0);
+      mesh_file_.append(from.mesh_file_);
       color_.set(from.color_);
       depth_.set(from.depth_);
       object_mask_.set(from.object_mask_);
-
    }
 
    public StringBuilder getObjectId()
@@ -121,30 +127,70 @@ public class FoundationPoseRequest implements ROS2Message<FoundationPoseRequest>
       return object_id_;
    }
 
+   /**
+    * Returns a new {@link java.lang.String} with the content of object_id (allocates). {@link #getObjectId()} gives
+    * allocation-free access to the {@link java.lang.StringBuilder} itself.
+    */
    public java.lang.String getObjectIdAsString()
    {
       return object_id_.toString();
    }
 
+   /**
+    * Replaces the content of object_id with {@code s}. Allocation-free while {@code s} fits in the capacity of the field.
+    */
    public void setObjectId(java.lang.String s)
    {
-      this.object_id_.delete(0, this.object_id_.length());
-      this.object_id_.insert(0, s);
+      this.object_id_.setLength(0);
+      this.object_id_.append(s);
+   }
+
+   /**
+    * Replaces the content of object_id with {@code s}, for example a reused {@link java.lang.StringBuilder}. Allocation-free while
+    * {@code s} fits in the capacity of the field.
+    */
+   public void setObjectId(java.lang.CharSequence s)
+   {
+      if (s != this.object_id_)
+      {
+         this.object_id_.setLength(0);
+         this.object_id_.append(s);
+      }
    }
    public StringBuilder getMeshFile()
    {
       return mesh_file_;
    }
 
+   /**
+    * Returns a new {@link java.lang.String} with the content of mesh_file (allocates). {@link #getMeshFile()} gives
+    * allocation-free access to the {@link java.lang.StringBuilder} itself.
+    */
    public java.lang.String getMeshFileAsString()
    {
       return mesh_file_.toString();
    }
 
+   /**
+    * Replaces the content of mesh_file with {@code s}. Allocation-free while {@code s} fits in the capacity of the field.
+    */
    public void setMeshFile(java.lang.String s)
    {
-      this.mesh_file_.delete(0, this.mesh_file_.length());
-      this.mesh_file_.insert(0, s);
+      this.mesh_file_.setLength(0);
+      this.mesh_file_.append(s);
+   }
+
+   /**
+    * Replaces the content of mesh_file with {@code s}, for example a reused {@link java.lang.StringBuilder}. Allocation-free while
+    * {@code s} fits in the capacity of the field.
+    */
+   public void setMeshFile(java.lang.CharSequence s)
+   {
+      if (s != this.mesh_file_)
+      {
+         this.mesh_file_.setLength(0);
+         this.mesh_file_.append(s);
+      }
    }
    public perception_msgs.ImageMessage getColor()
    {
@@ -160,7 +206,6 @@ public class FoundationPoseRequest implements ROS2Message<FoundationPoseRequest>
    {
       return object_mask_;
    }
-
 
    @Override
    public java.lang.String toString()
@@ -178,7 +223,7 @@ public class FoundationPoseRequest implements ROS2Message<FoundationPoseRequest>
       builder.append("object_mask_=");
       builder.append(object_mask_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

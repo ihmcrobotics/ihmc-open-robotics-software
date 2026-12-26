@@ -23,6 +23,11 @@ public class BoundingBox3DMessage implements ROS2Message<BoundingBox3DMessage>
    public static final java.lang.String name = "ihmc_common_msgs::msg::dds_::BoundingBox3DMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of ihmc_common_msgs/msg/BoundingBox3DMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_3a64ee2ec96f6cfdf421a52ce0e79cbf982750c1e129b81ee7d2fa70c3eeaa5f";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -33,7 +38,6 @@ public class BoundingBox3DMessage implements ROS2Message<BoundingBox3DMessage>
    {
       min_point_ = new us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage();
       max_point_ = new us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage();
-
    }
 
    public BoundingBox3DMessage(BoundingBox3DMessage from)
@@ -47,7 +51,7 @@ public class BoundingBox3DMessage implements ROS2Message<BoundingBox3DMessage>
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
       currentAlignment += min_point_.calculateSizeBytes(currentAlignment);
       currentAlignment += max_point_.calculateSizeBytes(currentAlignment);
 
@@ -60,7 +64,6 @@ public class BoundingBox3DMessage implements ROS2Message<BoundingBox3DMessage>
       buffer.writeLong(sequence_id_);
       min_point_.serialize(buffer);
       max_point_.serialize(buffer);
-
    }
 
    @Override
@@ -69,16 +72,19 @@ public class BoundingBox3DMessage implements ROS2Message<BoundingBox3DMessage>
       sequence_id_ = buffer.readLong();
       min_point_.deserialize(buffer);
       max_point_.deserialize(buffer);
-
    }
 
    @Override
    public void set(BoundingBox3DMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       min_point_.set(from.min_point_);
       max_point_.set(from.max_point_);
-
    }
 
    public long getSequenceId()
@@ -101,7 +107,6 @@ public class BoundingBox3DMessage implements ROS2Message<BoundingBox3DMessage>
       return max_point_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -114,7 +119,7 @@ public class BoundingBox3DMessage implements ROS2Message<BoundingBox3DMessage>
       builder.append("max_point_=");
       builder.append(max_point_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

@@ -41,9 +41,14 @@ string id
 # data.
 }</pre>
 */
-public class Detection2D implements ROS2Message<Detection2D>
+public class Detection2D implements ROS2Message<Detection2D>, ROS2Message.WithHeader
 {
    public static final java.lang.String name = "vision_msgs::msg::dds_::Detection2D_";
+
+   /**
+    * RIHS01 type description hash (REP-2011) of vision_msgs/msg/Detection2D, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_0d12b69df5c593b3455b7346fac8205437a7d4bcb09b9e0e0b2dde787ded38ea";
 
    private final std_msgs.Header header_;
    /**
@@ -66,8 +71,7 @@ public class Detection2D implements ROS2Message<Detection2D>
       header_ = new std_msgs.Header();
       results_ = new IDLObjectSequence<vision_msgs.ObjectHypothesisWithPose>(vision_msgs.ObjectHypothesisWithPose.class);
       bbox_ = new vision_msgs.BoundingBox2D();
-      id_ = new StringBuilder();
-
+      id_ = new StringBuilder(16);
    }
 
    public Detection2D(Detection2D from)
@@ -84,7 +88,7 @@ public class Detection2D implements ROS2Message<Detection2D>
       currentAlignment += header_.calculateSizeBytes(currentAlignment);
       currentAlignment += results_.calculateSizeBytes(currentAlignment);
       currentAlignment += bbox_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4) + (1 * id_.length()) + 1; // id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4 + CDRBuffer.utf8Length(id_) + 1; // id_
 
       return currentAlignment - initialAlignment;
    }
@@ -96,7 +100,6 @@ public class Detection2D implements ROS2Message<Detection2D>
       results_.serialize(buffer);
       bbox_.serialize(buffer);
       buffer.writeString(id_);
-
    }
 
    @Override
@@ -106,18 +109,21 @@ public class Detection2D implements ROS2Message<Detection2D>
       results_.deserialize(buffer);
       bbox_.deserialize(buffer);
       buffer.readString(id_);
-
    }
 
    @Override
    public void set(Detection2D from)
    {
-      header_.set(from.header_);
-      results_.set(from.results_);
-      bbox_.set(from.bbox_);
-      id_.delete(0, id_.length());
-      id_.insert(0, from.id_);
+      if (from == this)
+      {
+         return;
+      }
 
+      header_.set(from.header_);
+      results_.set(from.results_, vision_msgs.ObjectHypothesisWithPose::set); // copies the elements, never shares them
+      bbox_.set(from.bbox_);
+      id_.setLength(0);
+      id_.append(from.id_);
    }
 
    public std_msgs.Header getHeader()
@@ -140,15 +146,35 @@ public class Detection2D implements ROS2Message<Detection2D>
       return id_;
    }
 
+   /**
+    * Returns a new {@link java.lang.String} with the content of id (allocates). {@link #getId()} gives
+    * allocation-free access to the {@link java.lang.StringBuilder} itself.
+    */
    public java.lang.String getIdAsString()
    {
       return id_.toString();
    }
 
+   /**
+    * Replaces the content of id with {@code s}. Allocation-free while {@code s} fits in the capacity of the field.
+    */
    public void setId(java.lang.String s)
    {
-      this.id_.delete(0, this.id_.length());
-      this.id_.insert(0, s);
+      this.id_.setLength(0);
+      this.id_.append(s);
+   }
+
+   /**
+    * Replaces the content of id with {@code s}, for example a reused {@link java.lang.StringBuilder}. Allocation-free while
+    * {@code s} fits in the capacity of the field.
+    */
+   public void setId(java.lang.CharSequence s)
+   {
+      if (s != this.id_)
+      {
+         this.id_.setLength(0);
+         this.id_.append(s);
+      }
    }
 
    @Override
@@ -165,7 +191,7 @@ public class Detection2D implements ROS2Message<Detection2D>
       builder.append("id_=");
       builder.append(id_.toString());
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

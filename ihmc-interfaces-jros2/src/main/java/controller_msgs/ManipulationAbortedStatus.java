@@ -24,6 +24,11 @@ public class ManipulationAbortedStatus implements ROS2Message<ManipulationAborte
    public static final java.lang.String name = "controller_msgs::msg::dds_::ManipulationAbortedStatus_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/ManipulationAbortedStatus, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_7c16ef6d8976f69eab59fe539361129b945f410cebfc02b9708c1060d22eab4c";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -43,7 +48,7 @@ public class ManipulationAbortedStatus implements ROS2Message<ManipulationAborte
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
 
       return currentAlignment - initialAlignment;
    }
@@ -52,21 +57,23 @@ public class ManipulationAbortedStatus implements ROS2Message<ManipulationAborte
    public void serialize(CDRBuffer buffer)
    {
       buffer.writeLong(sequence_id_);
-
    }
 
    @Override
    public void deserialize(CDRBuffer buffer)
    {
       sequence_id_ = buffer.readLong();
-
    }
 
    @Override
    public void set(ManipulationAbortedStatus from)
    {
-      sequence_id_ = from.sequence_id_;
+      if (from == this)
+      {
+         return;
+      }
 
+      sequence_id_ = from.sequence_id_;
    }
 
    public long getSequenceId()
@@ -79,7 +86,6 @@ public class ManipulationAbortedStatus implements ROS2Message<ManipulationAborte
       this.sequence_id_ = sequence_id_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -88,7 +94,7 @@ public class ManipulationAbortedStatus implements ROS2Message<ManipulationAborte
       builder.append("sequence_id_=");
       builder.append(sequence_id_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

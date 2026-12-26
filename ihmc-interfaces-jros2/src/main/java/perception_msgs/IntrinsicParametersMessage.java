@@ -34,6 +34,11 @@ public class IntrinsicParametersMessage implements ROS2Message<IntrinsicParamete
    public static final java.lang.String name = "perception_msgs::msg::dds_::IntrinsicParametersMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of perception_msgs/msg/IntrinsicParametersMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_35a2b732e7d51911ddc1dd1ef9864c2ed30f8faa345316903a1f5e70aeb0fb36";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -51,7 +56,6 @@ public class IntrinsicParametersMessage implements ROS2Message<IntrinsicParamete
    public IntrinsicParametersMessage()
    {
       radial_ = new IDLDoubleSequence();
-
    }
 
    public IntrinsicParametersMessage(IntrinsicParametersMessage from)
@@ -65,17 +69,17 @@ public class IntrinsicParametersMessage implements ROS2Message<IntrinsicParamete
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // width_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // height_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // fx_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // fy_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // skew_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // cx_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // cy_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // width_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // height_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // fx_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // fy_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // skew_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // cx_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // cy_
       currentAlignment += radial_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // t1_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // t2_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // t1_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // t2_
 
       return currentAlignment - initialAlignment;
    }
@@ -94,7 +98,6 @@ public class IntrinsicParametersMessage implements ROS2Message<IntrinsicParamete
       radial_.serialize(buffer);
       buffer.writeDouble(t1_);
       buffer.writeDouble(t2_);
-
    }
 
    @Override
@@ -111,12 +114,16 @@ public class IntrinsicParametersMessage implements ROS2Message<IntrinsicParamete
       radial_.deserialize(buffer);
       t1_ = buffer.readDouble();
       t2_ = buffer.readDouble();
-
    }
 
    @Override
    public void set(IntrinsicParametersMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       width_ = from.width_;
       height_ = from.height_;
@@ -128,7 +135,6 @@ public class IntrinsicParametersMessage implements ROS2Message<IntrinsicParamete
       radial_.set(from.radial_);
       t1_ = from.t1_;
       t2_ = from.t2_;
-
    }
 
    public long getSequenceId()
@@ -236,7 +242,6 @@ public class IntrinsicParametersMessage implements ROS2Message<IntrinsicParamete
       this.t2_ = t2_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -265,7 +270,7 @@ public class IntrinsicParametersMessage implements ROS2Message<IntrinsicParamete
       builder.append("t2_=");
       builder.append(t2_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

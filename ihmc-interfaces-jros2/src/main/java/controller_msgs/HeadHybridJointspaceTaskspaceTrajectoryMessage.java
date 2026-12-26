@@ -32,6 +32,11 @@ public class HeadHybridJointspaceTaskspaceTrajectoryMessage implements ROS2Messa
    public static final java.lang.String name = "controller_msgs::msg::dds_::HeadHybridJointspaceTaskspaceTrajectoryMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/HeadHybridJointspaceTaskspaceTrajectoryMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_673e89e2bc7eb431372568b10cac16dff8e9272c701540a99007478f89632dae";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -49,7 +54,6 @@ public class HeadHybridJointspaceTaskspaceTrajectoryMessage implements ROS2Messa
    {
       taskspace_trajectory_message_ = new ihmc_common_msgs.SO3TrajectoryMessage();
       jointspace_trajectory_message_ = new controller_msgs.JointspaceTrajectoryMessage();
-
    }
 
    public HeadHybridJointspaceTaskspaceTrajectoryMessage(HeadHybridJointspaceTaskspaceTrajectoryMessage from)
@@ -63,7 +67,7 @@ public class HeadHybridJointspaceTaskspaceTrajectoryMessage implements ROS2Messa
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
       currentAlignment += taskspace_trajectory_message_.calculateSizeBytes(currentAlignment);
       currentAlignment += jointspace_trajectory_message_.calculateSizeBytes(currentAlignment);
 
@@ -76,7 +80,6 @@ public class HeadHybridJointspaceTaskspaceTrajectoryMessage implements ROS2Messa
       buffer.writeLong(sequence_id_);
       taskspace_trajectory_message_.serialize(buffer);
       jointspace_trajectory_message_.serialize(buffer);
-
    }
 
    @Override
@@ -85,16 +88,19 @@ public class HeadHybridJointspaceTaskspaceTrajectoryMessage implements ROS2Messa
       sequence_id_ = buffer.readLong();
       taskspace_trajectory_message_.deserialize(buffer);
       jointspace_trajectory_message_.deserialize(buffer);
-
    }
 
    @Override
    public void set(HeadHybridJointspaceTaskspaceTrajectoryMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       taskspace_trajectory_message_.set(from.taskspace_trajectory_message_);
       jointspace_trajectory_message_.set(from.jointspace_trajectory_message_);
-
    }
 
    public long getSequenceId()
@@ -117,7 +123,6 @@ public class HeadHybridJointspaceTaskspaceTrajectoryMessage implements ROS2Messa
       return jointspace_trajectory_message_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -130,7 +135,7 @@ public class HeadHybridJointspaceTaskspaceTrajectoryMessage implements ROS2Messa
       builder.append("jointspace_trajectory_message_=");
       builder.append(jointspace_trajectory_message_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

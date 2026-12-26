@@ -41,6 +41,11 @@ public class ContinuousStepGeneratorStatusMessage implements ROS2Message<Continu
 {
    public static final java.lang.String name = "controller_msgs::msg::dds_::ContinuousStepGeneratorStatusMessage_";
 
+   /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/ContinuousStepGeneratorStatusMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_3700208d81ab77c01e56a00ca78c57b172b4669d37e123b61b88de95f71b8a85";
+
    private boolean is_walking_;
    private boolean are_velocities_normalized_;
    private double current_forward_velocity_;
@@ -62,12 +67,6 @@ public class ContinuousStepGeneratorStatusMessage implements ROS2Message<Continu
 
    public ContinuousStepGeneratorStatusMessage()
    {
-      is_walking_ = (boolean) false;
-      are_velocities_normalized_ = (boolean) false;
-      are_steps_adjustable_ = (boolean) false;
-      snapping_to_heightmap_ = (boolean) false;
-      accounting_for_ground_drift_ = (boolean) false;
-
    }
 
    public ContinuousStepGeneratorStatusMessage(ContinuousStepGeneratorStatusMessage from)
@@ -81,24 +80,24 @@ public class ContinuousStepGeneratorStatusMessage implements ROS2Message<Continu
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // is_walking_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // are_velocities_normalized_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // current_forward_velocity_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // current_lateral_velocity_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // current_turn_velocity_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // current_swing_height_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // current_swing_duration_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // current_transfer_duration_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // current_max_step_length_forwards_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // current_max_step_length_backwards_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // current_max_step_width_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // current_min_step_width_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // current_default_step_width_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // current_turn_max_angle_inward_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // current_turn_max_angle_outward_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // are_steps_adjustable_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // snapping_to_heightmap_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // accounting_for_ground_drift_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // is_walking_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // are_velocities_normalized_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // current_forward_velocity_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // current_lateral_velocity_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // current_turn_velocity_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // current_swing_height_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // current_swing_duration_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // current_transfer_duration_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // current_max_step_length_forwards_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // current_max_step_length_backwards_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // current_max_step_width_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // current_min_step_width_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // current_default_step_width_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // current_turn_max_angle_inward_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // current_turn_max_angle_outward_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // are_steps_adjustable_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // snapping_to_heightmap_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // accounting_for_ground_drift_
 
       return currentAlignment - initialAlignment;
    }
@@ -124,7 +123,6 @@ public class ContinuousStepGeneratorStatusMessage implements ROS2Message<Continu
       buffer.writeBoolean(are_steps_adjustable_);
       buffer.writeBoolean(snapping_to_heightmap_);
       buffer.writeBoolean(accounting_for_ground_drift_);
-
    }
 
    @Override
@@ -148,12 +146,16 @@ public class ContinuousStepGeneratorStatusMessage implements ROS2Message<Continu
       are_steps_adjustable_ = buffer.readBoolean();
       snapping_to_heightmap_ = buffer.readBoolean();
       accounting_for_ground_drift_ = buffer.readBoolean();
-
    }
 
    @Override
    public void set(ContinuousStepGeneratorStatusMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       is_walking_ = from.is_walking_;
       are_velocities_normalized_ = from.are_velocities_normalized_;
       current_forward_velocity_ = from.current_forward_velocity_;
@@ -172,7 +174,6 @@ public class ContinuousStepGeneratorStatusMessage implements ROS2Message<Continu
       are_steps_adjustable_ = from.are_steps_adjustable_;
       snapping_to_heightmap_ = from.snapping_to_heightmap_;
       accounting_for_ground_drift_ = from.accounting_for_ground_drift_;
-
    }
 
    public boolean getIsWalking()
@@ -355,7 +356,6 @@ public class ContinuousStepGeneratorStatusMessage implements ROS2Message<Continu
       this.accounting_for_ground_drift_ = accounting_for_ground_drift_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -398,7 +398,7 @@ public class ContinuousStepGeneratorStatusMessage implements ROS2Message<Continu
       builder.append("accounting_for_ground_drift_=");
       builder.append(accounting_for_ground_drift_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

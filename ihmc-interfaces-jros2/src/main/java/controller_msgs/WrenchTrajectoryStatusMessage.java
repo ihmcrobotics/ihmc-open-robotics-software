@@ -38,13 +38,18 @@ public class WrenchTrajectoryStatusMessage implements ROS2Message<WrenchTrajecto
    public static final java.lang.String name = "controller_msgs::msg::dds_::WrenchTrajectoryStatusMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/WrenchTrajectoryStatusMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_9799592c047c5106401fa4dcf4a003da7c5aad93cbbea493f2f7a4554e7c922a";
+
+   /**
       The trajectory input was received and accepted, the execution just started.
    */
-   public static final byte TRAJECTORY_EXECUTION_STATUS_STARTED = 0;
+   public static final byte TRAJECTORY_EXECUTION_STATUS_STARTED = (byte) 0;
    /**
       The trajectory input was received, accepted, and its execution just finished.
    */
-   public static final byte TRAJECTORY_EXECUTION_STATUS_COMPLETED = 1;
+   public static final byte TRAJECTORY_EXECUTION_STATUS_COMPLETED = (byte) 1;
    /**
       Unique ID of the trajectory message this status refers to.
    */
@@ -64,9 +69,8 @@ public class WrenchTrajectoryStatusMessage implements ROS2Message<WrenchTrajecto
 
    public WrenchTrajectoryStatusMessage()
    {
-      end_effector_name_ = new StringBuilder();
+      end_effector_name_ = new StringBuilder(16);
       trajectory_execution_status_ = (byte) 255;
-
    }
 
    public WrenchTrajectoryStatusMessage(WrenchTrajectoryStatusMessage from)
@@ -80,10 +84,10 @@ public class WrenchTrajectoryStatusMessage implements ROS2Message<WrenchTrajecto
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4) + (1 * end_effector_name_.length()) + 1; // end_effector_name_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // trajectory_execution_status_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // timestamp_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4 + CDRBuffer.utf8Length(end_effector_name_) + 1; // end_effector_name_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // trajectory_execution_status_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // timestamp_
 
       return currentAlignment - initialAlignment;
    }
@@ -95,7 +99,6 @@ public class WrenchTrajectoryStatusMessage implements ROS2Message<WrenchTrajecto
       buffer.writeString(end_effector_name_);
       buffer.writeByte(trajectory_execution_status_);
       buffer.writeDouble(timestamp_);
-
    }
 
    @Override
@@ -105,18 +108,21 @@ public class WrenchTrajectoryStatusMessage implements ROS2Message<WrenchTrajecto
       buffer.readString(end_effector_name_);
       trajectory_execution_status_ = buffer.readByte();
       timestamp_ = buffer.readDouble();
-
    }
 
    @Override
    public void set(WrenchTrajectoryStatusMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
-      end_effector_name_.delete(0, end_effector_name_.length());
-      end_effector_name_.insert(0, from.end_effector_name_);
+      end_effector_name_.setLength(0);
+      end_effector_name_.append(from.end_effector_name_);
       trajectory_execution_status_ = from.trajectory_execution_status_;
       timestamp_ = from.timestamp_;
-
    }
 
    public long getSequenceId()
@@ -134,15 +140,35 @@ public class WrenchTrajectoryStatusMessage implements ROS2Message<WrenchTrajecto
       return end_effector_name_;
    }
 
+   /**
+    * Returns a new {@link java.lang.String} with the content of end_effector_name (allocates). {@link #getEndEffectorName()} gives
+    * allocation-free access to the {@link java.lang.StringBuilder} itself.
+    */
    public java.lang.String getEndEffectorNameAsString()
    {
       return end_effector_name_.toString();
    }
 
+   /**
+    * Replaces the content of end_effector_name with {@code s}. Allocation-free while {@code s} fits in the capacity of the field.
+    */
    public void setEndEffectorName(java.lang.String s)
    {
-      this.end_effector_name_.delete(0, this.end_effector_name_.length());
-      this.end_effector_name_.insert(0, s);
+      this.end_effector_name_.setLength(0);
+      this.end_effector_name_.append(s);
+   }
+
+   /**
+    * Replaces the content of end_effector_name with {@code s}, for example a reused {@link java.lang.StringBuilder}. Allocation-free while
+    * {@code s} fits in the capacity of the field.
+    */
+   public void setEndEffectorName(java.lang.CharSequence s)
+   {
+      if (s != this.end_effector_name_)
+      {
+         this.end_effector_name_.setLength(0);
+         this.end_effector_name_.append(s);
+      }
    }
    public byte getTrajectoryExecutionStatus()
    {
@@ -164,7 +190,6 @@ public class WrenchTrajectoryStatusMessage implements ROS2Message<WrenchTrajecto
       this.timestamp_ = timestamp_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -183,7 +208,7 @@ public class WrenchTrajectoryStatusMessage implements ROS2Message<WrenchTrajecto
       builder.append("timestamp_=");
       builder.append(timestamp_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

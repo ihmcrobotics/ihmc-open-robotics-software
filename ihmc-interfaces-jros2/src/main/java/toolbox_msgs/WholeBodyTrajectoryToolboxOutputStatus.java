@@ -33,6 +33,11 @@ public class WholeBodyTrajectoryToolboxOutputStatus implements ROS2Message<Whole
    public static final java.lang.String name = "toolbox_msgs::msg::dds_::WholeBodyTrajectoryToolboxOutputStatus_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of toolbox_msgs/msg/WholeBodyTrajectoryToolboxOutputStatus, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_26c5c5b39147fd7a1e706d3a4128c7b326107411b0620cc42f018caa8c315633";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -44,15 +49,16 @@ public class WholeBodyTrajectoryToolboxOutputStatus implements ROS2Message<Whole
       4: solution is available.
    */
    private int planning_result_;
+   // Bounded sequence: at most 50 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLDoubleSequence trajectory_times_;
+   // Bounded sequence: at most 50 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLObjectSequence<toolbox_msgs.KinematicsToolboxOutputStatus> robot_configurations_;
 
    public WholeBodyTrajectoryToolboxOutputStatus()
    {
-      planning_result_ = (int) 0;
+      planning_result_ = 0;
       trajectory_times_ = new IDLDoubleSequence(0, 50);
       robot_configurations_ = new IDLObjectSequence<toolbox_msgs.KinematicsToolboxOutputStatus>(0, 50, toolbox_msgs.KinematicsToolboxOutputStatus.class);
-
    }
 
    public WholeBodyTrajectoryToolboxOutputStatus(WholeBodyTrajectoryToolboxOutputStatus from)
@@ -66,8 +72,8 @@ public class WholeBodyTrajectoryToolboxOutputStatus implements ROS2Message<Whole
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // planning_result_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // planning_result_
       currentAlignment += trajectory_times_.calculateSizeBytes(currentAlignment);
       currentAlignment += robot_configurations_.calculateSizeBytes(currentAlignment);
 
@@ -81,7 +87,6 @@ public class WholeBodyTrajectoryToolboxOutputStatus implements ROS2Message<Whole
       buffer.writeInt(planning_result_);
       trajectory_times_.serialize(buffer);
       robot_configurations_.serialize(buffer);
-
    }
 
    @Override
@@ -91,17 +96,20 @@ public class WholeBodyTrajectoryToolboxOutputStatus implements ROS2Message<Whole
       planning_result_ = buffer.readInt();
       trajectory_times_.deserialize(buffer);
       robot_configurations_.deserialize(buffer);
-
    }
 
    @Override
    public void set(WholeBodyTrajectoryToolboxOutputStatus from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       planning_result_ = from.planning_result_;
       trajectory_times_.set(from.trajectory_times_);
-      robot_configurations_.set(from.robot_configurations_);
-
+      robot_configurations_.set(from.robot_configurations_, toolbox_msgs.KinematicsToolboxOutputStatus::set); // copies the elements, never shares them
    }
 
    public long getSequenceId()
@@ -134,7 +142,6 @@ public class WholeBodyTrajectoryToolboxOutputStatus implements ROS2Message<Whole
       return robot_configurations_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -149,7 +156,7 @@ public class WholeBodyTrajectoryToolboxOutputStatus implements ROS2Message<Whole
       builder.append("robot_configurations_=");
       builder.append(robot_configurations_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

@@ -58,6 +58,11 @@ public class KinematicsStreamingToolboxInputMessage implements ROS2Message<Kinem
    public static final java.lang.String name = "toolbox_msgs::msg::dds_::KinematicsStreamingToolboxInputMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of toolbox_msgs/msg/KinematicsStreamingToolboxInputMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_d5544c0681ef6f8905827e9bbf77e941d289873077e761ed922dffe419d63b65";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -98,6 +103,7 @@ public class KinematicsStreamingToolboxInputMessage implements ROS2Message<Kinem
       control_frame_orientation_in_end_effector from KinematicsToolboxRigidBodyMessage to adjust the user's controllers with respect
       to the robot's end-effectors.
    */
+   // Bounded sequence: at most 10 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLObjectSequence<toolbox_msgs.KinematicsToolboxRigidBodyMessage> inputs_;
    /**
       When true, the solver will use the center of mass input to control the robot's center of mass.
@@ -117,16 +123,15 @@ public class KinematicsStreamingToolboxInputMessage implements ROS2Message<Kinem
 
    public KinematicsStreamingToolboxInputMessage()
    {
-      timestamp_ = (long) 0;
-      stream_to_controller_ = (boolean) false;
-      stream_initial_blend_duration_ = (double) -1.0;
-      angular_rate_limitation_ = (double) -1.0;
-      linear_rate_limitation_ = (double) -1.0;
+      timestamp_ = 0L;
+      stream_to_controller_ = false;
+      stream_initial_blend_duration_ = -1.0;
+      angular_rate_limitation_ = -1.0;
+      linear_rate_limitation_ = -1.0;
       inputs_ = new IDLObjectSequence<toolbox_msgs.KinematicsToolboxRigidBodyMessage>(0, 10, toolbox_msgs.KinematicsToolboxRigidBodyMessage.class);
-      use_center_of_mass_input_ = (boolean) false;
+      use_center_of_mass_input_ = false;
       center_of_mass_input_ = new toolbox_msgs.KinematicsToolboxCenterOfMassMessage();
-      demonstration_task_id_ = (int) -1;
-
+      demonstration_task_id_ = -1;
    }
 
    public KinematicsStreamingToolboxInputMessage(KinematicsStreamingToolboxInputMessage from)
@@ -140,16 +145,16 @@ public class KinematicsStreamingToolboxInputMessage implements ROS2Message<Kinem
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // timestamp_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // stream_to_controller_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // stream_initial_blend_duration_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // angular_rate_limitation_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // linear_rate_limitation_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // timestamp_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // stream_to_controller_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // stream_initial_blend_duration_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // angular_rate_limitation_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // linear_rate_limitation_
       currentAlignment += inputs_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // use_center_of_mass_input_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // use_center_of_mass_input_
       currentAlignment += center_of_mass_input_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // demonstration_task_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // demonstration_task_id_
 
       return currentAlignment - initialAlignment;
    }
@@ -167,7 +172,6 @@ public class KinematicsStreamingToolboxInputMessage implements ROS2Message<Kinem
       buffer.writeBoolean(use_center_of_mass_input_);
       center_of_mass_input_.serialize(buffer);
       buffer.writeInt(demonstration_task_id_);
-
    }
 
    @Override
@@ -183,23 +187,26 @@ public class KinematicsStreamingToolboxInputMessage implements ROS2Message<Kinem
       use_center_of_mass_input_ = buffer.readBoolean();
       center_of_mass_input_.deserialize(buffer);
       demonstration_task_id_ = buffer.readInt();
-
    }
 
    @Override
    public void set(KinematicsStreamingToolboxInputMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       timestamp_ = from.timestamp_;
       stream_to_controller_ = from.stream_to_controller_;
       stream_initial_blend_duration_ = from.stream_initial_blend_duration_;
       angular_rate_limitation_ = from.angular_rate_limitation_;
       linear_rate_limitation_ = from.linear_rate_limitation_;
-      inputs_.set(from.inputs_);
+      inputs_.set(from.inputs_, toolbox_msgs.KinematicsToolboxRigidBodyMessage::set); // copies the elements, never shares them
       use_center_of_mass_input_ = from.use_center_of_mass_input_;
       center_of_mass_input_.set(from.center_of_mass_input_);
       demonstration_task_id_ = from.demonstration_task_id_;
-
    }
 
    public long getSequenceId()
@@ -292,7 +299,6 @@ public class KinematicsStreamingToolboxInputMessage implements ROS2Message<Kinem
       this.demonstration_task_id_ = demonstration_task_id_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -319,7 +325,7 @@ public class KinematicsStreamingToolboxInputMessage implements ROS2Message<Kinem
       builder.append("demonstration_task_id_=");
       builder.append(demonstration_task_id_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

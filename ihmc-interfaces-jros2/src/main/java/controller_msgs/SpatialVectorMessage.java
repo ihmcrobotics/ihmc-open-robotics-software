@@ -25,6 +25,11 @@ public class SpatialVectorMessage implements ROS2Message<SpatialVectorMessage>
    public static final java.lang.String name = "controller_msgs::msg::dds_::SpatialVectorMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/SpatialVectorMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_71a6a7ee6bc20e30ca3b7a85e65a37bae25d2f5ac573ab4958fefb65daab89ca";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -35,7 +40,6 @@ public class SpatialVectorMessage implements ROS2Message<SpatialVectorMessage>
    {
       angular_part_ = new us.ihmc.euclid.jros2.messages.EuclidVector3DMessage();
       linear_part_ = new us.ihmc.euclid.jros2.messages.EuclidVector3DMessage();
-
    }
 
    public SpatialVectorMessage(SpatialVectorMessage from)
@@ -49,7 +53,7 @@ public class SpatialVectorMessage implements ROS2Message<SpatialVectorMessage>
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
       currentAlignment += angular_part_.calculateSizeBytes(currentAlignment);
       currentAlignment += linear_part_.calculateSizeBytes(currentAlignment);
 
@@ -62,7 +66,6 @@ public class SpatialVectorMessage implements ROS2Message<SpatialVectorMessage>
       buffer.writeLong(sequence_id_);
       angular_part_.serialize(buffer);
       linear_part_.serialize(buffer);
-
    }
 
    @Override
@@ -71,16 +74,19 @@ public class SpatialVectorMessage implements ROS2Message<SpatialVectorMessage>
       sequence_id_ = buffer.readLong();
       angular_part_.deserialize(buffer);
       linear_part_.deserialize(buffer);
-
    }
 
    @Override
    public void set(SpatialVectorMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       angular_part_.set(from.angular_part_);
       linear_part_.set(from.linear_part_);
-
    }
 
    public long getSequenceId()
@@ -103,7 +109,6 @@ public class SpatialVectorMessage implements ROS2Message<SpatialVectorMessage>
       return linear_part_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -116,7 +121,7 @@ public class SpatialVectorMessage implements ROS2Message<SpatialVectorMessage>
       builder.append("linear_part_=");
       builder.append(linear_part_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

@@ -334,9 +334,14 @@ public class FootstepPlannerParametersPacket implements ROS2Message<FootstepPlan
 {
    public static final java.lang.String name = "toolbox_msgs::msg::dds_::FootstepPlannerParametersPacket_";
 
+   /**
+    * RIHS01 type description hash (REP-2011) of toolbox_msgs/msg/FootstepPlannerParametersPacket, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_3a72034185eb48299b137c31166981827286347d1818f63058ac12e5e485c9fd";
+
    public static final double DEFAULT_NO_VALUE = -11.1;
-   public static final byte ROBOT_SIDE_LEFT = 0;
-   public static final byte ROBOT_SIDE_RIGHT = 1;
+   public static final byte ROBOT_SIDE_LEFT = (byte) 0;
+   public static final byte ROBOT_SIDE_RIGHT = (byte) 1;
    /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
@@ -720,75 +725,72 @@ public class FootstepPlannerParametersPacket implements ROS2Message<FootstepPlan
 
    public FootstepPlannerParametersPacket()
    {
-      use_gpu_ = (boolean) false;
-      check_for_body_box_collisions_ = (boolean) false;
-      check_for_path_collisions_ = (boolean) false;
-      ideal_footstep_width_ = (double) -11.1;
-      ideal_footstep_length_ = (double) -11.1;
-      ideal_side_step_width_ = (double) -11.1;
-      ideal_back_step_length_ = (double) -11.1;
-      wiggle_inside_delta_target_ = (double) -11.1;
-      wiggle_inside_delta_minimum_ = (double) -11.1;
-      max_step_reach_ = (double) -11.1;
-      max_step_yaw_ = (double) -11.1;
-      use_reachability_map_ = (boolean) false;
-      solution_quality_threshold_ = (double) -11.1;
-      min_step_width_ = (double) -11.1;
-      min_step_length_ = (double) -11.1;
-      min_step_yaw_ = (double) -11.1;
-      max_step_z_ = (double) -11.1;
-      max_swing_z_ = (double) -11.1;
-      max_swing_reach_ = (double) -11.1;
-      min_foothold_percent_ = (double) 0.9;
-      min_surface_incline_ = (double) -11.1;
-      wiggle_while_planning_ = (boolean) false;
-      reject_if_wiggle_not_satisfied_ = (boolean) false;
-      enable_concave_hull_wiggler_ = (boolean) false;
-      maximum_xy_wiggle_distance_ = (double) -11.1;
-      maximum_yaw_wiggle_ = (double) -11.1;
-      maximum_z_penetration_on_valley_regions_ = (double) -11.1;
-      max_step_width_ = (double) -11.1;
-      cliff_bottom_height_to_avoid_ = (double) -11.1;
-      min_distance_from_cliff_bottoms_ = (double) -11.1;
-      cliff_top_height_to_avoid_ = (double) -11.1;
-      min_distance_from_cliff_tops_ = (double) -11.1;
-      body_box_height_ = (double) -11.1;
-      body_box_depth_ = (double) -11.1;
-      body_box_width_ = (double) -11.1;
-      body_box_base_x_ = (double) -11.1;
-      body_box_base_y_ = (double) -11.1;
-      body_box_base_z_ = (double) -11.1;
-      maximum_snap_height_ = (double) -11.1;
-      min_clearance_from_stance_ = (double) -11.1;
-      final_turn_proximity_ = (double) -11.1;
-      yaw_weight_ = (double) -11.1;
-      pitch_weight_ = (double) -11.1;
-      roll_weight_ = (double) -11.1;
-      forward_weight_ = (double) -11.1;
-      lateral_weight_ = (double) -11.1;
-      step_up_weight_ = (double) -11.1;
-      step_down_weight_ = (double) -11.1;
-      long_step_weight_ = (double) -11.1;
-      foothold_area_weight_ = (double) -11.1;
-      reference_plan_alpha_ = (double) -11.1;
-      cost_per_step_ = (double) -11.1;
-      intermediate_body_box_checks_ = (int) 1;
-      distance_from_path_tolerance_ = (double) -11.1;
-      delta_yaw_from_reference_tolerance_ = (double) -11.1;
-      max_branch_factor_ = (int) -1;
-      enable_expansion_mask_ = (boolean) true;
-      enable_shin_collision_check_ = (boolean) false;
-      shin_toe_clearance_ = (double) -11.1;
-      shin_heel_clearance_ = (double) -11.1;
-      shin_length_ = (double) -11.1;
-      shin_height_offset_ = (double) -11.1;
-      rms_error_threshold_ = (double) -11.1;
-      rms_error_cost_ = (double) -11.1;
-      rms_min_error_to_penalize_ = (double) -11.1;
-      height_map_snap_threshold_ = (double) -11.1;
-      scaled_foot_polygon_percentage_ = (double) -11.1;
-      cliff_height_threshold_ = (double) -11.1;
-
+      check_for_body_box_collisions_ = false;
+      check_for_path_collisions_ = false;
+      ideal_footstep_width_ = -11.1;
+      ideal_footstep_length_ = -11.1;
+      ideal_side_step_width_ = -11.1;
+      ideal_back_step_length_ = -11.1;
+      wiggle_inside_delta_target_ = -11.1;
+      wiggle_inside_delta_minimum_ = -11.1;
+      max_step_reach_ = -11.1;
+      max_step_yaw_ = -11.1;
+      use_reachability_map_ = false;
+      solution_quality_threshold_ = -11.1;
+      min_step_width_ = -11.1;
+      min_step_length_ = -11.1;
+      min_step_yaw_ = -11.1;
+      max_step_z_ = -11.1;
+      max_swing_z_ = -11.1;
+      max_swing_reach_ = -11.1;
+      min_foothold_percent_ = 0.9;
+      min_surface_incline_ = -11.1;
+      wiggle_while_planning_ = false;
+      reject_if_wiggle_not_satisfied_ = false;
+      enable_concave_hull_wiggler_ = false;
+      maximum_xy_wiggle_distance_ = -11.1;
+      maximum_yaw_wiggle_ = -11.1;
+      maximum_z_penetration_on_valley_regions_ = -11.1;
+      max_step_width_ = -11.1;
+      cliff_bottom_height_to_avoid_ = -11.1;
+      min_distance_from_cliff_bottoms_ = -11.1;
+      cliff_top_height_to_avoid_ = -11.1;
+      min_distance_from_cliff_tops_ = -11.1;
+      body_box_height_ = -11.1;
+      body_box_depth_ = -11.1;
+      body_box_width_ = -11.1;
+      body_box_base_x_ = -11.1;
+      body_box_base_y_ = -11.1;
+      body_box_base_z_ = -11.1;
+      maximum_snap_height_ = -11.1;
+      min_clearance_from_stance_ = -11.1;
+      final_turn_proximity_ = -11.1;
+      yaw_weight_ = -11.1;
+      pitch_weight_ = -11.1;
+      roll_weight_ = -11.1;
+      forward_weight_ = -11.1;
+      lateral_weight_ = -11.1;
+      step_up_weight_ = -11.1;
+      step_down_weight_ = -11.1;
+      long_step_weight_ = -11.1;
+      foothold_area_weight_ = -11.1;
+      reference_plan_alpha_ = -11.1;
+      cost_per_step_ = -11.1;
+      intermediate_body_box_checks_ = 1;
+      distance_from_path_tolerance_ = -11.1;
+      delta_yaw_from_reference_tolerance_ = -11.1;
+      max_branch_factor_ = -1;
+      enable_expansion_mask_ = true;
+      shin_toe_clearance_ = -11.1;
+      shin_heel_clearance_ = -11.1;
+      shin_length_ = -11.1;
+      shin_height_offset_ = -11.1;
+      rms_error_threshold_ = -11.1;
+      rms_error_cost_ = -11.1;
+      rms_min_error_to_penalize_ = -11.1;
+      height_map_snap_threshold_ = -11.1;
+      scaled_foot_polygon_percentage_ = -11.1;
+      cliff_height_threshold_ = -11.1;
    }
 
    public FootstepPlannerParametersPacket(FootstepPlannerParametersPacket from)
@@ -802,76 +804,76 @@ public class FootstepPlannerParametersPacket implements ROS2Message<FootstepPlan
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // use_gpu_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // a_star_heuristics_weight_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // check_for_body_box_collisions_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // check_for_path_collisions_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // ideal_footstep_width_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // ideal_footstep_length_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // ideal_side_step_width_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // ideal_back_step_length_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // wiggle_inside_delta_target_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // wiggle_inside_delta_minimum_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // max_step_reach_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // max_step_yaw_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // use_reachability_map_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // solution_quality_threshold_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // min_step_width_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // min_step_length_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // min_step_yaw_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // max_step_z_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // max_swing_z_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // max_swing_reach_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // min_foothold_percent_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // min_surface_incline_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // wiggle_while_planning_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // reject_if_wiggle_not_satisfied_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // enable_concave_hull_wiggler_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // maximum_xy_wiggle_distance_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // maximum_yaw_wiggle_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // maximum_z_penetration_on_valley_regions_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // max_step_width_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // cliff_bottom_height_to_avoid_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // min_distance_from_cliff_bottoms_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // cliff_top_height_to_avoid_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // min_distance_from_cliff_tops_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // body_box_height_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // body_box_depth_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // body_box_width_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // body_box_base_x_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // body_box_base_y_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // body_box_base_z_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // maximum_snap_height_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // min_clearance_from_stance_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // final_turn_proximity_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // yaw_weight_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // pitch_weight_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // roll_weight_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // forward_weight_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // lateral_weight_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // step_up_weight_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // step_down_weight_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // long_step_weight_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // foothold_area_weight_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // reference_plan_alpha_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // cost_per_step_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // intermediate_body_box_checks_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // distance_from_path_tolerance_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // delta_yaw_from_reference_tolerance_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // max_branch_factor_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // enable_expansion_mask_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // enable_shin_collision_check_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // shin_toe_clearance_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // shin_heel_clearance_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // shin_length_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // shin_height_offset_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // rms_error_threshold_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // rms_error_cost_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // rms_min_error_to_penalize_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // height_map_snap_threshold_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // scaled_foot_polygon_percentage_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // cliff_height_threshold_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // use_gpu_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // a_star_heuristics_weight_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // check_for_body_box_collisions_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // check_for_path_collisions_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // ideal_footstep_width_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // ideal_footstep_length_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // ideal_side_step_width_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // ideal_back_step_length_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // wiggle_inside_delta_target_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // wiggle_inside_delta_minimum_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // max_step_reach_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // max_step_yaw_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // use_reachability_map_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // solution_quality_threshold_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // min_step_width_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // min_step_length_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // min_step_yaw_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // max_step_z_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // max_swing_z_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // max_swing_reach_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // min_foothold_percent_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // min_surface_incline_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // wiggle_while_planning_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // reject_if_wiggle_not_satisfied_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // enable_concave_hull_wiggler_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // maximum_xy_wiggle_distance_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // maximum_yaw_wiggle_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // maximum_z_penetration_on_valley_regions_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // max_step_width_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // cliff_bottom_height_to_avoid_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // min_distance_from_cliff_bottoms_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // cliff_top_height_to_avoid_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // min_distance_from_cliff_tops_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // body_box_height_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // body_box_depth_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // body_box_width_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // body_box_base_x_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // body_box_base_y_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // body_box_base_z_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // maximum_snap_height_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // min_clearance_from_stance_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // final_turn_proximity_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // yaw_weight_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // pitch_weight_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // roll_weight_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // forward_weight_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // lateral_weight_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // step_up_weight_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // step_down_weight_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // long_step_weight_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // foothold_area_weight_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // reference_plan_alpha_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // cost_per_step_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // intermediate_body_box_checks_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // distance_from_path_tolerance_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // delta_yaw_from_reference_tolerance_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // max_branch_factor_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // enable_expansion_mask_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // enable_shin_collision_check_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // shin_toe_clearance_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // shin_heel_clearance_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // shin_length_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // shin_height_offset_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // rms_error_threshold_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // rms_error_cost_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // rms_min_error_to_penalize_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // height_map_snap_threshold_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // scaled_foot_polygon_percentage_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // cliff_height_threshold_
 
       return currentAlignment - initialAlignment;
    }
@@ -949,7 +951,6 @@ public class FootstepPlannerParametersPacket implements ROS2Message<FootstepPlan
       buffer.writeDouble(height_map_snap_threshold_);
       buffer.writeDouble(scaled_foot_polygon_percentage_);
       buffer.writeDouble(cliff_height_threshold_);
-
    }
 
    @Override
@@ -1025,12 +1026,16 @@ public class FootstepPlannerParametersPacket implements ROS2Message<FootstepPlan
       height_map_snap_threshold_ = buffer.readDouble();
       scaled_foot_polygon_percentage_ = buffer.readDouble();
       cliff_height_threshold_ = buffer.readDouble();
-
    }
 
    @Override
    public void set(FootstepPlannerParametersPacket from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       use_gpu_ = from.use_gpu_;
       a_star_heuristics_weight_ = from.a_star_heuristics_weight_;
@@ -1101,7 +1106,6 @@ public class FootstepPlannerParametersPacket implements ROS2Message<FootstepPlan
       height_map_snap_threshold_ = from.height_map_snap_threshold_;
       scaled_foot_polygon_percentage_ = from.scaled_foot_polygon_percentage_;
       cliff_height_threshold_ = from.cliff_height_threshold_;
-
    }
 
    public long getSequenceId()
@@ -1804,7 +1808,6 @@ public class FootstepPlannerParametersPacket implements ROS2Message<FootstepPlan
       this.cliff_height_threshold_ = cliff_height_threshold_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -1957,7 +1960,7 @@ public class FootstepPlannerParametersPacket implements ROS2Message<FootstepPlan
       builder.append("cliff_height_threshold_=");
       builder.append(cliff_height_threshold_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

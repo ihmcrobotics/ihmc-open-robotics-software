@@ -24,6 +24,11 @@ public class SystemServiceActionMessage implements ROS2Message<SystemServiceActi
    public static final java.lang.String name = "system_monitor_msgs::msg::dds_::SystemServiceActionMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of system_monitor_msgs/msg/SystemServiceActionMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_0be17ce12895c3837a3323a37afd1aafb2bc96eecd63f86ccc22bae864c426e4";
+
+   /**
       The name of the systemd service
    */
    private final StringBuilder service_name_;
@@ -35,9 +40,8 @@ public class SystemServiceActionMessage implements ROS2Message<SystemServiceActi
 
    public SystemServiceActionMessage()
    {
-      service_name_ = new StringBuilder();
-      systemd_action_ = new StringBuilder();
-
+      service_name_ = new StringBuilder(16);
+      systemd_action_ = new StringBuilder(16);
    }
 
    public SystemServiceActionMessage(SystemServiceActionMessage from)
@@ -51,8 +55,8 @@ public class SystemServiceActionMessage implements ROS2Message<SystemServiceActi
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4) + (1 * service_name_.length()) + 1; // service_name_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4) + (1 * systemd_action_.length()) + 1; // systemd_action_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4 + CDRBuffer.utf8Length(service_name_) + 1; // service_name_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4 + CDRBuffer.utf8Length(systemd_action_) + 1; // systemd_action_
 
       return currentAlignment - initialAlignment;
    }
@@ -62,7 +66,6 @@ public class SystemServiceActionMessage implements ROS2Message<SystemServiceActi
    {
       buffer.writeString(service_name_);
       buffer.writeString(systemd_action_);
-
    }
 
    @Override
@@ -70,17 +73,20 @@ public class SystemServiceActionMessage implements ROS2Message<SystemServiceActi
    {
       buffer.readString(service_name_);
       buffer.readString(systemd_action_);
-
    }
 
    @Override
    public void set(SystemServiceActionMessage from)
    {
-      service_name_.delete(0, service_name_.length());
-      service_name_.insert(0, from.service_name_);
-      systemd_action_.delete(0, systemd_action_.length());
-      systemd_action_.insert(0, from.systemd_action_);
+      if (from == this)
+      {
+         return;
+      }
 
+      service_name_.setLength(0);
+      service_name_.append(from.service_name_);
+      systemd_action_.setLength(0);
+      systemd_action_.append(from.systemd_action_);
    }
 
    public StringBuilder getServiceName()
@@ -88,30 +94,70 @@ public class SystemServiceActionMessage implements ROS2Message<SystemServiceActi
       return service_name_;
    }
 
+   /**
+    * Returns a new {@link java.lang.String} with the content of service_name (allocates). {@link #getServiceName()} gives
+    * allocation-free access to the {@link java.lang.StringBuilder} itself.
+    */
    public java.lang.String getServiceNameAsString()
    {
       return service_name_.toString();
    }
 
+   /**
+    * Replaces the content of service_name with {@code s}. Allocation-free while {@code s} fits in the capacity of the field.
+    */
    public void setServiceName(java.lang.String s)
    {
-      this.service_name_.delete(0, this.service_name_.length());
-      this.service_name_.insert(0, s);
+      this.service_name_.setLength(0);
+      this.service_name_.append(s);
+   }
+
+   /**
+    * Replaces the content of service_name with {@code s}, for example a reused {@link java.lang.StringBuilder}. Allocation-free while
+    * {@code s} fits in the capacity of the field.
+    */
+   public void setServiceName(java.lang.CharSequence s)
+   {
+      if (s != this.service_name_)
+      {
+         this.service_name_.setLength(0);
+         this.service_name_.append(s);
+      }
    }
    public StringBuilder getSystemdAction()
    {
       return systemd_action_;
    }
 
+   /**
+    * Returns a new {@link java.lang.String} with the content of systemd_action (allocates). {@link #getSystemdAction()} gives
+    * allocation-free access to the {@link java.lang.StringBuilder} itself.
+    */
    public java.lang.String getSystemdActionAsString()
    {
       return systemd_action_.toString();
    }
 
+   /**
+    * Replaces the content of systemd_action with {@code s}. Allocation-free while {@code s} fits in the capacity of the field.
+    */
    public void setSystemdAction(java.lang.String s)
    {
-      this.systemd_action_.delete(0, this.systemd_action_.length());
-      this.systemd_action_.insert(0, s);
+      this.systemd_action_.setLength(0);
+      this.systemd_action_.append(s);
+   }
+
+   /**
+    * Replaces the content of systemd_action with {@code s}, for example a reused {@link java.lang.StringBuilder}. Allocation-free while
+    * {@code s} fits in the capacity of the field.
+    */
+   public void setSystemdAction(java.lang.CharSequence s)
+   {
+      if (s != this.systemd_action_)
+      {
+         this.systemd_action_.setLength(0);
+         this.systemd_action_.append(s);
+      }
    }
 
    @Override
@@ -124,7 +170,7 @@ public class SystemServiceActionMessage implements ROS2Message<SystemServiceActi
       builder.append("systemd_action_=");
       builder.append(systemd_action_.toString());
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

@@ -33,6 +33,11 @@ public class WholeBodyJointspaceTrajectoryMessage implements ROS2Message<WholeBo
    public static final java.lang.String name = "controller_msgs::msg::dds_::WholeBodyJointspaceTrajectoryMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/WholeBodyJointspaceTrajectoryMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_3ebe1a7cf69ebd2decbceec8578d49c764c896f343ffb03f1e50809ae778d07e";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -56,7 +61,6 @@ public class WholeBodyJointspaceTrajectoryMessage implements ROS2Message<WholeBo
       joint_hash_codes_ = new IDLIntSequence();
       joint_trajectory_messages_ = new IDLObjectSequence<controller_msgs.OneDoFJointTrajectoryMessage>(controller_msgs.OneDoFJointTrajectoryMessage.class);
       queueing_properties_ = new ihmc_common_msgs.QueueableMessage();
-
    }
 
    public WholeBodyJointspaceTrajectoryMessage(WholeBodyJointspaceTrajectoryMessage from)
@@ -70,7 +74,7 @@ public class WholeBodyJointspaceTrajectoryMessage implements ROS2Message<WholeBo
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
       currentAlignment += joint_hash_codes_.calculateSizeBytes(currentAlignment);
       currentAlignment += joint_trajectory_messages_.calculateSizeBytes(currentAlignment);
       currentAlignment += queueing_properties_.calculateSizeBytes(currentAlignment);
@@ -85,7 +89,6 @@ public class WholeBodyJointspaceTrajectoryMessage implements ROS2Message<WholeBo
       joint_hash_codes_.serialize(buffer);
       joint_trajectory_messages_.serialize(buffer);
       queueing_properties_.serialize(buffer);
-
    }
 
    @Override
@@ -95,17 +98,20 @@ public class WholeBodyJointspaceTrajectoryMessage implements ROS2Message<WholeBo
       joint_hash_codes_.deserialize(buffer);
       joint_trajectory_messages_.deserialize(buffer);
       queueing_properties_.deserialize(buffer);
-
    }
 
    @Override
    public void set(WholeBodyJointspaceTrajectoryMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       joint_hash_codes_.set(from.joint_hash_codes_);
-      joint_trajectory_messages_.set(from.joint_trajectory_messages_);
+      joint_trajectory_messages_.set(from.joint_trajectory_messages_, controller_msgs.OneDoFJointTrajectoryMessage::set); // copies the elements, never shares them
       queueing_properties_.set(from.queueing_properties_);
-
    }
 
    public long getSequenceId()
@@ -133,7 +139,6 @@ public class WholeBodyJointspaceTrajectoryMessage implements ROS2Message<WholeBo
       return queueing_properties_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -148,7 +153,7 @@ public class WholeBodyJointspaceTrajectoryMessage implements ROS2Message<WholeBo
       builder.append("queueing_properties_=");
       builder.append(queueing_properties_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

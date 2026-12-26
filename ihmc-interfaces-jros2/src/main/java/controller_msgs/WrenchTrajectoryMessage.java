@@ -38,12 +38,18 @@ public class WrenchTrajectoryMessage implements ROS2Message<WrenchTrajectoryMess
    public static final java.lang.String name = "controller_msgs::msg::dds_::WrenchTrajectoryMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/WrenchTrajectoryMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_0d5435e57d9421fe80f2c2356929c94552aaa3306a71fdde2170cf161b657061";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
    /**
       List of trajectory points (in taskpsace) to go through while executing the trajectory.
    */
+   // Bounded sequence: at most 50 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLObjectSequence<controller_msgs.WrenchTrajectoryPointMessage> wrench_trajectory_points_;
    /**
       Frame information for this message.
@@ -67,10 +73,9 @@ public class WrenchTrajectoryMessage implements ROS2Message<WrenchTrajectoryMess
    {
       wrench_trajectory_points_ = new IDLObjectSequence<controller_msgs.WrenchTrajectoryPointMessage>(0, 50, controller_msgs.WrenchTrajectoryPointMessage.class);
       frame_information_ = new ihmc_common_msgs.FrameInformation();
-      use_custom_control_frame_ = (boolean) false;
+      use_custom_control_frame_ = false;
       control_frame_pose_ = new us.ihmc.euclid.jros2.messages.EuclidPose3DMessage();
       queueing_properties_ = new ihmc_common_msgs.QueueableMessage();
-
    }
 
    public WrenchTrajectoryMessage(WrenchTrajectoryMessage from)
@@ -84,10 +89,10 @@ public class WrenchTrajectoryMessage implements ROS2Message<WrenchTrajectoryMess
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
       currentAlignment += wrench_trajectory_points_.calculateSizeBytes(currentAlignment);
       currentAlignment += frame_information_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // use_custom_control_frame_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // use_custom_control_frame_
       currentAlignment += control_frame_pose_.calculateSizeBytes(currentAlignment);
       currentAlignment += queueing_properties_.calculateSizeBytes(currentAlignment);
 
@@ -103,7 +108,6 @@ public class WrenchTrajectoryMessage implements ROS2Message<WrenchTrajectoryMess
       buffer.writeBoolean(use_custom_control_frame_);
       control_frame_pose_.serialize(buffer);
       queueing_properties_.serialize(buffer);
-
    }
 
    @Override
@@ -115,19 +119,22 @@ public class WrenchTrajectoryMessage implements ROS2Message<WrenchTrajectoryMess
       use_custom_control_frame_ = buffer.readBoolean();
       control_frame_pose_.deserialize(buffer);
       queueing_properties_.deserialize(buffer);
-
    }
 
    @Override
    public void set(WrenchTrajectoryMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
-      wrench_trajectory_points_.set(from.wrench_trajectory_points_);
+      wrench_trajectory_points_.set(from.wrench_trajectory_points_, controller_msgs.WrenchTrajectoryPointMessage::set); // copies the elements, never shares them
       frame_information_.set(from.frame_information_);
       use_custom_control_frame_ = from.use_custom_control_frame_;
       control_frame_pose_.set(from.control_frame_pose_);
       queueing_properties_.set(from.queueing_properties_);
-
    }
 
    public long getSequenceId()
@@ -170,7 +177,6 @@ public class WrenchTrajectoryMessage implements ROS2Message<WrenchTrajectoryMess
       return queueing_properties_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -189,7 +195,7 @@ public class WrenchTrajectoryMessage implements ROS2Message<WrenchTrajectoryMess
       builder.append("queueing_properties_=");
       builder.append(queueing_properties_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

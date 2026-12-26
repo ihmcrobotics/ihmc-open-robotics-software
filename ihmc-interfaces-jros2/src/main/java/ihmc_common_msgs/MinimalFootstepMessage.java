@@ -32,6 +32,11 @@ public class MinimalFootstepMessage implements ROS2Message<MinimalFootstepMessag
    public static final java.lang.String name = "ihmc_common_msgs::msg::dds_::MinimalFootstepMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of ihmc_common_msgs/msg/MinimalFootstepMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_623cdb0253312454e274aeb9aa3e08527c0eb6133e16853ef77a3a85315cf860";
+
+   /**
       Specifies which foot will swing to reach the footstep.
       Field default value 255
    */
@@ -47,6 +52,7 @@ public class MinimalFootstepMessage implements ROS2Message<MinimalFootstepMessag
    /**
       Support polygon
    */
+   // Bounded sequence: at most 16 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLObjectSequence<ihmc_common_msgs.Point2DMessage> support_polygon_;
    /**
       Description of the footstep
@@ -58,8 +64,7 @@ public class MinimalFootstepMessage implements ROS2Message<MinimalFootstepMessag
       position_ = new us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage();
       orientation_ = new us.ihmc.euclid.jros2.messages.EuclidQuaternionMessage();
       support_polygon_ = new IDLObjectSequence<ihmc_common_msgs.Point2DMessage>(0, 16, ihmc_common_msgs.Point2DMessage.class);
-      description_ = new StringBuilder();
-
+      description_ = new StringBuilder(16);
    }
 
    public MinimalFootstepMessage(MinimalFootstepMessage from)
@@ -73,11 +78,11 @@ public class MinimalFootstepMessage implements ROS2Message<MinimalFootstepMessag
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // robot_side_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // robot_side_
       currentAlignment += position_.calculateSizeBytes(currentAlignment);
       currentAlignment += orientation_.calculateSizeBytes(currentAlignment);
       currentAlignment += support_polygon_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4) + (1 * description_.length()) + 1; // description_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4 + CDRBuffer.utf8Length(description_) + 1; // description_
 
       return currentAlignment - initialAlignment;
    }
@@ -90,7 +95,6 @@ public class MinimalFootstepMessage implements ROS2Message<MinimalFootstepMessag
       orientation_.serialize(buffer);
       support_polygon_.serialize(buffer);
       buffer.writeString(description_);
-
    }
 
    @Override
@@ -101,19 +105,22 @@ public class MinimalFootstepMessage implements ROS2Message<MinimalFootstepMessag
       orientation_.deserialize(buffer);
       support_polygon_.deserialize(buffer);
       buffer.readString(description_);
-
    }
 
    @Override
    public void set(MinimalFootstepMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       robot_side_ = from.robot_side_;
       position_.set(from.position_);
       orientation_.set(from.orientation_);
-      support_polygon_.set(from.support_polygon_);
-      description_.delete(0, description_.length());
-      description_.insert(0, from.description_);
-
+      support_polygon_.set(from.support_polygon_, ihmc_common_msgs.Point2DMessage::set); // copies the elements, never shares them
+      description_.setLength(0);
+      description_.append(from.description_);
    }
 
    public byte getRobotSide()
@@ -146,15 +153,35 @@ public class MinimalFootstepMessage implements ROS2Message<MinimalFootstepMessag
       return description_;
    }
 
+   /**
+    * Returns a new {@link java.lang.String} with the content of description (allocates). {@link #getDescription()} gives
+    * allocation-free access to the {@link java.lang.StringBuilder} itself.
+    */
    public java.lang.String getDescriptionAsString()
    {
       return description_.toString();
    }
 
+   /**
+    * Replaces the content of description with {@code s}. Allocation-free while {@code s} fits in the capacity of the field.
+    */
    public void setDescription(java.lang.String s)
    {
-      this.description_.delete(0, this.description_.length());
-      this.description_.insert(0, s);
+      this.description_.setLength(0);
+      this.description_.append(s);
+   }
+
+   /**
+    * Replaces the content of description with {@code s}, for example a reused {@link java.lang.StringBuilder}. Allocation-free while
+    * {@code s} fits in the capacity of the field.
+    */
+   public void setDescription(java.lang.CharSequence s)
+   {
+      if (s != this.description_)
+      {
+         this.description_.setLength(0);
+         this.description_.append(s);
+      }
    }
 
    @Override
@@ -173,7 +200,7 @@ public class MinimalFootstepMessage implements ROS2Message<MinimalFootstepMessag
       builder.append("description_=");
       builder.append(description_.toString());
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

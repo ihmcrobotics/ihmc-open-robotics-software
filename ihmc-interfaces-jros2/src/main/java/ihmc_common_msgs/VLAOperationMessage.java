@@ -39,6 +39,11 @@ public class VLAOperationMessage implements ROS2Message<VLAOperationMessage>
 {
    public static final java.lang.String name = "ihmc_common_msgs::msg::dds_::VLAOperationMessage_";
 
+   /**
+    * RIHS01 type description hash (REP-2011) of ihmc_common_msgs/msg/VLAOperationMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_a18eef8b9e45bf06802f754aa0899472e19151204568212c2e609f3c9eec6b13";
+
    private final ihmc_common_msgs.LatestModificationMessage latest_timestamp_modifiable_;
    /**
       Monotonically increasing, number of updates of robot thread
@@ -68,8 +73,6 @@ public class VLAOperationMessage implements ROS2Message<VLAOperationMessage>
    public VLAOperationMessage()
    {
       latest_timestamp_modifiable_ = new ihmc_common_msgs.LatestModificationMessage();
-      running_ = (boolean) false;
-      control_robot_ = (boolean) false;
       action_hand_poses_ = new us.ihmc.euclid.jros2.messages.EuclidPose3DMessage[2];
       // action_hand_poses is defined as a fixed-size array, so it is pre-allocated.
       for (int i = 0; i < action_hand_poses_.length; ++i)
@@ -82,8 +85,7 @@ public class VLAOperationMessage implements ROS2Message<VLAOperationMessage>
       {
          action_forearm_poses_[i] = new us.ihmc.euclid.jros2.messages.EuclidPose3DMessage();
       }
-      status_message_ = new StringBuilder();
-
+      status_message_ = new StringBuilder(16);
    }
 
    public VLAOperationMessage(VLAOperationMessage from)
@@ -98,9 +100,9 @@ public class VLAOperationMessage implements ROS2Message<VLAOperationMessage>
       int initialAlignment = currentAlignment;
 
       currentAlignment += latest_timestamp_modifiable_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // sequence_id_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // running_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // control_robot_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // running_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // control_robot_
       for (int i = 0; i < action_hand_poses_.length; ++i)
       {
          currentAlignment += action_hand_poses_[i].calculateSizeBytes(currentAlignment);
@@ -109,7 +111,7 @@ public class VLAOperationMessage implements ROS2Message<VLAOperationMessage>
       {
          currentAlignment += action_forearm_poses_[i].calculateSizeBytes(currentAlignment);
       }
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4) + (1 * status_message_.length()) + 1; // status_message_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4 + CDRBuffer.utf8Length(status_message_) + 1; // status_message_
 
       return currentAlignment - initialAlignment;
    }
@@ -130,7 +132,6 @@ public class VLAOperationMessage implements ROS2Message<VLAOperationMessage>
          action_forearm_poses_[i].serialize(buffer);
       }
       buffer.writeString(status_message_);
-
    }
 
    @Override
@@ -149,12 +150,16 @@ public class VLAOperationMessage implements ROS2Message<VLAOperationMessage>
          action_forearm_poses_[i].deserialize(buffer);
       }
       buffer.readString(status_message_);
-
    }
 
    @Override
    public void set(VLAOperationMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       latest_timestamp_modifiable_.set(from.latest_timestamp_modifiable_);
       sequence_id_ = from.sequence_id_;
       running_ = from.running_;
@@ -167,9 +172,8 @@ public class VLAOperationMessage implements ROS2Message<VLAOperationMessage>
       {
          action_forearm_poses_[i].set(from.action_forearm_poses_[i]);
       }
-      status_message_.delete(0, status_message_.length());
-      status_message_.insert(0, from.status_message_);
-
+      status_message_.setLength(0);
+      status_message_.append(from.status_message_);
    }
 
    public ihmc_common_msgs.LatestModificationMessage getLatestTimestampModifiable()
@@ -222,15 +226,35 @@ public class VLAOperationMessage implements ROS2Message<VLAOperationMessage>
       return status_message_;
    }
 
+   /**
+    * Returns a new {@link java.lang.String} with the content of status_message (allocates). {@link #getStatusMessage()} gives
+    * allocation-free access to the {@link java.lang.StringBuilder} itself.
+    */
    public java.lang.String getStatusMessageAsString()
    {
       return status_message_.toString();
    }
 
+   /**
+    * Replaces the content of status_message with {@code s}. Allocation-free while {@code s} fits in the capacity of the field.
+    */
    public void setStatusMessage(java.lang.String s)
    {
-      this.status_message_.delete(0, this.status_message_.length());
-      this.status_message_.insert(0, s);
+      this.status_message_.setLength(0);
+      this.status_message_.append(s);
+   }
+
+   /**
+    * Replaces the content of status_message with {@code s}, for example a reused {@link java.lang.StringBuilder}. Allocation-free while
+    * {@code s} fits in the capacity of the field.
+    */
+   public void setStatusMessage(java.lang.CharSequence s)
+   {
+      if (s != this.status_message_)
+      {
+         this.status_message_.setLength(0);
+         this.status_message_.append(s);
+      }
    }
 
    @Override
@@ -253,7 +277,7 @@ public class VLAOperationMessage implements ROS2Message<VLAOperationMessage>
       builder.append("status_message_=");
       builder.append(status_message_.toString());
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

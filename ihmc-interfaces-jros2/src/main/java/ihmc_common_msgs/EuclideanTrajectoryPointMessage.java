@@ -35,6 +35,11 @@ public class EuclideanTrajectoryPointMessage implements ROS2Message<EuclideanTra
    public static final java.lang.String name = "ihmc_common_msgs::msg::dds_::EuclideanTrajectoryPointMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of ihmc_common_msgs/msg/EuclideanTrajectoryPointMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_710c9a17f136f235690815dd8c2a2c87b17372b513ead95a548e4137cc3989b1";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -55,7 +60,6 @@ public class EuclideanTrajectoryPointMessage implements ROS2Message<EuclideanTra
    {
       position_ = new us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage();
       linear_velocity_ = new us.ihmc.euclid.jros2.messages.EuclidVector3DMessage();
-
    }
 
    public EuclideanTrajectoryPointMessage(EuclideanTrajectoryPointMessage from)
@@ -69,8 +73,8 @@ public class EuclideanTrajectoryPointMessage implements ROS2Message<EuclideanTra
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // time_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // time_
       currentAlignment += position_.calculateSizeBytes(currentAlignment);
       currentAlignment += linear_velocity_.calculateSizeBytes(currentAlignment);
 
@@ -84,7 +88,6 @@ public class EuclideanTrajectoryPointMessage implements ROS2Message<EuclideanTra
       buffer.writeDouble(time_);
       position_.serialize(buffer);
       linear_velocity_.serialize(buffer);
-
    }
 
    @Override
@@ -94,17 +97,20 @@ public class EuclideanTrajectoryPointMessage implements ROS2Message<EuclideanTra
       time_ = buffer.readDouble();
       position_.deserialize(buffer);
       linear_velocity_.deserialize(buffer);
-
    }
 
    @Override
    public void set(EuclideanTrajectoryPointMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       time_ = from.time_;
       position_.set(from.position_);
       linear_velocity_.set(from.linear_velocity_);
-
    }
 
    public long getSequenceId()
@@ -137,7 +143,6 @@ public class EuclideanTrajectoryPointMessage implements ROS2Message<EuclideanTra
       return linear_velocity_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -152,7 +157,7 @@ public class EuclideanTrajectoryPointMessage implements ROS2Message<EuclideanTra
       builder.append("linear_velocity_=");
       builder.append(linear_velocity_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

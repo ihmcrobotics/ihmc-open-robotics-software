@@ -24,6 +24,11 @@ public class Point2D implements ROS2Message<Point2D>
 {
    public static final java.lang.String name = "vision_msgs::msg::dds_::Point2D_";
 
+   /**
+    * RIHS01 type description hash (REP-2011) of vision_msgs/msg/Point2D, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_eab0e83f44ab4de92ceaf76dd7d0e7638f2bdd1d16ffbe16c7a136c48e407247";
+
    private double x_;
    private double y_;
 
@@ -42,8 +47,8 @@ public class Point2D implements ROS2Message<Point2D>
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // x_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // y_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // x_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // y_
 
       return currentAlignment - initialAlignment;
    }
@@ -53,7 +58,6 @@ public class Point2D implements ROS2Message<Point2D>
    {
       buffer.writeDouble(x_);
       buffer.writeDouble(y_);
-
    }
 
    @Override
@@ -61,15 +65,18 @@ public class Point2D implements ROS2Message<Point2D>
    {
       x_ = buffer.readDouble();
       y_ = buffer.readDouble();
-
    }
 
    @Override
    public void set(Point2D from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       x_ = from.x_;
       y_ = from.y_;
-
    }
 
    public double getX()
@@ -92,7 +99,6 @@ public class Point2D implements ROS2Message<Point2D>
       this.y_ = y_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -103,7 +109,7 @@ public class Point2D implements ROS2Message<Point2D>
       builder.append("y_=");
       builder.append(y_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

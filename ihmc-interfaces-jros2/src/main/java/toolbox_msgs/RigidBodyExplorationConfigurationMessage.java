@@ -38,13 +38,18 @@ public class RigidBodyExplorationConfigurationMessage implements ROS2Message<Rig
 {
    public static final java.lang.String name = "toolbox_msgs::msg::dds_::RigidBodyExplorationConfigurationMessage_";
 
-   public static final byte CONFIGURATION_SPACE_NAME_X = 0;
-   public static final byte CONFIGURATION_SPACE_NAME_Y = 1;
-   public static final byte CONFIGURATION_SPACE_NAME_Z = 2;
-   public static final byte CONFIGURATION_SPACE_NAME_ROLL = 3;
-   public static final byte CONFIGURATION_SPACE_NAME_PITCH = 4;
-   public static final byte CONFIGURATION_SPACE_NAME_YAW = 5;
-   public static final byte CONFIGURATION_SPACE_NAME_SO3 = 6;
+   /**
+    * RIHS01 type description hash (REP-2011) of toolbox_msgs/msg/RigidBodyExplorationConfigurationMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_b3ef85aa922e747c72323d518bdc655e87ab67cf7823c26e29298ea2cd57f12a";
+
+   public static final byte CONFIGURATION_SPACE_NAME_X = (byte) 0;
+   public static final byte CONFIGURATION_SPACE_NAME_Y = (byte) 1;
+   public static final byte CONFIGURATION_SPACE_NAME_Z = (byte) 2;
+   public static final byte CONFIGURATION_SPACE_NAME_ROLL = (byte) 3;
+   public static final byte CONFIGURATION_SPACE_NAME_PITCH = (byte) 4;
+   public static final byte CONFIGURATION_SPACE_NAME_YAW = (byte) 5;
+   public static final byte CONFIGURATION_SPACE_NAME_SO3 = (byte) 6;
    /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
@@ -59,7 +64,6 @@ public class RigidBodyExplorationConfigurationMessage implements ROS2Message<Rig
       configuration_space_names_to_explore_ = new IDLByteSequence();
       exploration_range_upper_limits_ = new IDLDoubleSequence();
       exploration_range_lower_limits_ = new IDLDoubleSequence();
-
    }
 
    public RigidBodyExplorationConfigurationMessage(RigidBodyExplorationConfigurationMessage from)
@@ -73,8 +77,8 @@ public class RigidBodyExplorationConfigurationMessage implements ROS2Message<Rig
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // rigid_body_hash_code_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // rigid_body_hash_code_
       currentAlignment += configuration_space_names_to_explore_.calculateSizeBytes(currentAlignment);
       currentAlignment += exploration_range_upper_limits_.calculateSizeBytes(currentAlignment);
       currentAlignment += exploration_range_lower_limits_.calculateSizeBytes(currentAlignment);
@@ -90,7 +94,6 @@ public class RigidBodyExplorationConfigurationMessage implements ROS2Message<Rig
       configuration_space_names_to_explore_.serialize(buffer);
       exploration_range_upper_limits_.serialize(buffer);
       exploration_range_lower_limits_.serialize(buffer);
-
    }
 
    @Override
@@ -101,18 +104,21 @@ public class RigidBodyExplorationConfigurationMessage implements ROS2Message<Rig
       configuration_space_names_to_explore_.deserialize(buffer);
       exploration_range_upper_limits_.deserialize(buffer);
       exploration_range_lower_limits_.deserialize(buffer);
-
    }
 
    @Override
    public void set(RigidBodyExplorationConfigurationMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       rigid_body_hash_code_ = from.rigid_body_hash_code_;
       configuration_space_names_to_explore_.set(from.configuration_space_names_to_explore_);
       exploration_range_upper_limits_.set(from.exploration_range_upper_limits_);
       exploration_range_lower_limits_.set(from.exploration_range_lower_limits_);
-
    }
 
    public long getSequenceId()
@@ -150,7 +156,6 @@ public class RigidBodyExplorationConfigurationMessage implements ROS2Message<Rig
       return exploration_range_lower_limits_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -181,7 +186,7 @@ public class RigidBodyExplorationConfigurationMessage implements ROS2Message<Rig
       builder.append("exploration_range_lower_limits_=");
       builder.append(exploration_range_lower_limits_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

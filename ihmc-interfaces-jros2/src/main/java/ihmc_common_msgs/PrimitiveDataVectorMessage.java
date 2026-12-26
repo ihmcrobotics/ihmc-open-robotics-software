@@ -34,16 +34,24 @@ public class PrimitiveDataVectorMessage implements ROS2Message<PrimitiveDataVect
    public static final java.lang.String name = "ihmc_common_msgs::msg::dds_::PrimitiveDataVectorMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of ihmc_common_msgs/msg/PrimitiveDataVectorMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_582e1f38283074cbc04f967535f9e389fcf853822729b6d88608943754320df5";
+
+   /**
       double values
    */
+   // Bounded sequence: at most 200 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLDoubleSequence double_values_;
    /**
       integer values
    */
+   // Bounded sequence: at most 200 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLIntSequence integer_values_;
    /**
       boolean values
    */
+   // Bounded sequence: at most 200 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLBoolSequence boolean_values_;
 
    public PrimitiveDataVectorMessage()
@@ -51,7 +59,6 @@ public class PrimitiveDataVectorMessage implements ROS2Message<PrimitiveDataVect
       double_values_ = new IDLDoubleSequence(0, 200);
       integer_values_ = new IDLIntSequence(0, 200);
       boolean_values_ = new IDLBoolSequence(0, 200);
-
    }
 
    public PrimitiveDataVectorMessage(PrimitiveDataVectorMessage from)
@@ -78,7 +85,6 @@ public class PrimitiveDataVectorMessage implements ROS2Message<PrimitiveDataVect
       double_values_.serialize(buffer);
       integer_values_.serialize(buffer);
       boolean_values_.serialize(buffer);
-
    }
 
    @Override
@@ -87,16 +93,19 @@ public class PrimitiveDataVectorMessage implements ROS2Message<PrimitiveDataVect
       double_values_.deserialize(buffer);
       integer_values_.deserialize(buffer);
       boolean_values_.deserialize(buffer);
-
    }
 
    @Override
    public void set(PrimitiveDataVectorMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       double_values_.set(from.double_values_);
       integer_values_.set(from.integer_values_);
       boolean_values_.set(from.boolean_values_);
-
    }
 
    public IDLDoubleSequence getDoubleValues()
@@ -114,7 +123,6 @@ public class PrimitiveDataVectorMessage implements ROS2Message<PrimitiveDataVect
       return boolean_values_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -127,7 +135,7 @@ public class PrimitiveDataVectorMessage implements ROS2Message<PrimitiveDataVect
       builder.append("boolean_values_=");
       builder.append(boolean_values_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

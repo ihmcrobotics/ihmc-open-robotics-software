@@ -29,6 +29,11 @@ public class MessageCollectionNotification implements ROS2Message<MessageCollect
    public static final java.lang.String name = "ihmc_common_msgs::msg::dds_::MessageCollectionNotification_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of ihmc_common_msgs/msg/MessageCollectionNotification, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_cd00209aa1d8356d69e226273e5948e65d010842abc3cb8005fce6c94f824ee8";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -52,8 +57,8 @@ public class MessageCollectionNotification implements ROS2Message<MessageCollect
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // message_collection_sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // message_collection_sequence_id_
 
       return currentAlignment - initialAlignment;
    }
@@ -63,7 +68,6 @@ public class MessageCollectionNotification implements ROS2Message<MessageCollect
    {
       buffer.writeLong(sequence_id_);
       buffer.writeInt(message_collection_sequence_id_);
-
    }
 
    @Override
@@ -71,15 +75,18 @@ public class MessageCollectionNotification implements ROS2Message<MessageCollect
    {
       sequence_id_ = buffer.readLong();
       message_collection_sequence_id_ = buffer.readInt();
-
    }
 
    @Override
    public void set(MessageCollectionNotification from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       message_collection_sequence_id_ = from.message_collection_sequence_id_;
-
    }
 
    public long getSequenceId()
@@ -102,7 +109,6 @@ public class MessageCollectionNotification implements ROS2Message<MessageCollect
       this.message_collection_sequence_id_ = message_collection_sequence_id_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -113,7 +119,7 @@ public class MessageCollectionNotification implements ROS2Message<MessageCollect
       builder.append("message_collection_sequence_id_=");
       builder.append(message_collection_sequence_id_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

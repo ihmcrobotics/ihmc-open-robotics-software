@@ -47,13 +47,18 @@ public class TaskspaceTrajectoryStatusMessage implements ROS2Message<TaskspaceTr
    public static final java.lang.String name = "controller_msgs::msg::dds_::TaskspaceTrajectoryStatusMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/TaskspaceTrajectoryStatusMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_0f2a8b45cc8fb35fd6dc355fcd5726ff9943722d02637c8be8bc7924aa39027d";
+
+   /**
       The trajectory input was received and accepted, the execution just started.
    */
-   public static final byte TRAJECTORY_EXECUTION_STATUS_STARTED = 0;
+   public static final byte TRAJECTORY_EXECUTION_STATUS_STARTED = (byte) 0;
    /**
       The trajectory input was received, accepted, and its execution just finished.
    */
-   public static final byte TRAJECTORY_EXECUTION_STATUS_COMPLETED = 1;
+   public static final byte TRAJECTORY_EXECUTION_STATUS_COMPLETED = (byte) 1;
    /**
       Unique ID of the trajectory message this status refers to.
    */
@@ -89,13 +94,12 @@ public class TaskspaceTrajectoryStatusMessage implements ROS2Message<TaskspaceTr
 
    public TaskspaceTrajectoryStatusMessage()
    {
-      end_effector_name_ = new StringBuilder();
+      end_effector_name_ = new StringBuilder(16);
       trajectory_execution_status_ = (byte) 255;
       desired_end_effector_position_ = new us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage();
       desired_end_effector_orientation_ = new us.ihmc.euclid.jros2.messages.EuclidQuaternionMessage();
       actual_end_effector_position_ = new us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage();
       actual_end_effector_orientation_ = new us.ihmc.euclid.jros2.messages.EuclidQuaternionMessage();
-
    }
 
    public TaskspaceTrajectoryStatusMessage(TaskspaceTrajectoryStatusMessage from)
@@ -109,10 +113,10 @@ public class TaskspaceTrajectoryStatusMessage implements ROS2Message<TaskspaceTr
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4) + (1 * end_effector_name_.length()) + 1; // end_effector_name_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // trajectory_execution_status_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // timestamp_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4 + CDRBuffer.utf8Length(end_effector_name_) + 1; // end_effector_name_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // trajectory_execution_status_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // timestamp_
       currentAlignment += desired_end_effector_position_.calculateSizeBytes(currentAlignment);
       currentAlignment += desired_end_effector_orientation_.calculateSizeBytes(currentAlignment);
       currentAlignment += actual_end_effector_position_.calculateSizeBytes(currentAlignment);
@@ -132,7 +136,6 @@ public class TaskspaceTrajectoryStatusMessage implements ROS2Message<TaskspaceTr
       desired_end_effector_orientation_.serialize(buffer);
       actual_end_effector_position_.serialize(buffer);
       actual_end_effector_orientation_.serialize(buffer);
-
    }
 
    @Override
@@ -146,22 +149,25 @@ public class TaskspaceTrajectoryStatusMessage implements ROS2Message<TaskspaceTr
       desired_end_effector_orientation_.deserialize(buffer);
       actual_end_effector_position_.deserialize(buffer);
       actual_end_effector_orientation_.deserialize(buffer);
-
    }
 
    @Override
    public void set(TaskspaceTrajectoryStatusMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
-      end_effector_name_.delete(0, end_effector_name_.length());
-      end_effector_name_.insert(0, from.end_effector_name_);
+      end_effector_name_.setLength(0);
+      end_effector_name_.append(from.end_effector_name_);
       trajectory_execution_status_ = from.trajectory_execution_status_;
       timestamp_ = from.timestamp_;
       desired_end_effector_position_.set(from.desired_end_effector_position_);
       desired_end_effector_orientation_.set(from.desired_end_effector_orientation_);
       actual_end_effector_position_.set(from.actual_end_effector_position_);
       actual_end_effector_orientation_.set(from.actual_end_effector_orientation_);
-
    }
 
    public long getSequenceId()
@@ -179,15 +185,35 @@ public class TaskspaceTrajectoryStatusMessage implements ROS2Message<TaskspaceTr
       return end_effector_name_;
    }
 
+   /**
+    * Returns a new {@link java.lang.String} with the content of end_effector_name (allocates). {@link #getEndEffectorName()} gives
+    * allocation-free access to the {@link java.lang.StringBuilder} itself.
+    */
    public java.lang.String getEndEffectorNameAsString()
    {
       return end_effector_name_.toString();
    }
 
+   /**
+    * Replaces the content of end_effector_name with {@code s}. Allocation-free while {@code s} fits in the capacity of the field.
+    */
    public void setEndEffectorName(java.lang.String s)
    {
-      this.end_effector_name_.delete(0, this.end_effector_name_.length());
-      this.end_effector_name_.insert(0, s);
+      this.end_effector_name_.setLength(0);
+      this.end_effector_name_.append(s);
+   }
+
+   /**
+    * Replaces the content of end_effector_name with {@code s}, for example a reused {@link java.lang.StringBuilder}. Allocation-free while
+    * {@code s} fits in the capacity of the field.
+    */
+   public void setEndEffectorName(java.lang.CharSequence s)
+   {
+      if (s != this.end_effector_name_)
+      {
+         this.end_effector_name_.setLength(0);
+         this.end_effector_name_.append(s);
+      }
    }
    public byte getTrajectoryExecutionStatus()
    {
@@ -229,7 +255,6 @@ public class TaskspaceTrajectoryStatusMessage implements ROS2Message<TaskspaceTr
       return actual_end_effector_orientation_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -256,7 +281,7 @@ public class TaskspaceTrajectoryStatusMessage implements ROS2Message<TaskspaceTr
       builder.append("actual_end_effector_orientation_=");
       builder.append(actual_end_effector_orientation_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

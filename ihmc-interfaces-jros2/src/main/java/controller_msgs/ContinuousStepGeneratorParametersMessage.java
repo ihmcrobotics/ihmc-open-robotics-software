@@ -40,6 +40,11 @@ public class ContinuousStepGeneratorParametersMessage implements ROS2Message<Con
    public static final java.lang.String name = "controller_msgs::msg::dds_::ContinuousStepGeneratorParametersMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/ContinuousStepGeneratorParametersMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_56b470be478db1bca9f95fc170dfaee14f7bdc71f514e6f18208dd7f67dcd2a8";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -61,22 +66,18 @@ public class ContinuousStepGeneratorParametersMessage implements ROS2Message<Con
 
    public ContinuousStepGeneratorParametersMessage()
    {
-      number_of_footsteps_to_plan_ = (int) -1;
-      number_of_fixed_footsteps_ = (int) -1;
-      swing_height_ = (double) -1;
-      swing_duration_ = (double) -1;
-      transfer_duration_ = (double) -1;
-      max_step_length_forwards_ = (double) -1;
-      max_step_length_backwards_ = (double) -1;
-      default_step_width_ = (double) -1;
-      min_step_width_ = (double) -1;
-      max_step_width_ = (double) -1;
-      turn_max_angle_inward_ = (double) -1;
-      turn_max_angle_outward_ = (double) -1;
-      steps_are_adjustable_ = (boolean) false;
-      snap_to_heightmap_ = (boolean) false;
-      account_for_ground_drift_ = (boolean) false;
-
+      number_of_footsteps_to_plan_ = -1;
+      number_of_fixed_footsteps_ = -1;
+      swing_height_ = -1.0;
+      swing_duration_ = -1.0;
+      transfer_duration_ = -1.0;
+      max_step_length_forwards_ = -1.0;
+      max_step_length_backwards_ = -1.0;
+      default_step_width_ = -1.0;
+      min_step_width_ = -1.0;
+      max_step_width_ = -1.0;
+      turn_max_angle_inward_ = -1.0;
+      turn_max_angle_outward_ = -1.0;
    }
 
    public ContinuousStepGeneratorParametersMessage(ContinuousStepGeneratorParametersMessage from)
@@ -90,22 +91,22 @@ public class ContinuousStepGeneratorParametersMessage implements ROS2Message<Con
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // number_of_footsteps_to_plan_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // number_of_fixed_footsteps_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // swing_height_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // swing_duration_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // transfer_duration_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // max_step_length_forwards_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // max_step_length_backwards_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // default_step_width_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // min_step_width_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // max_step_width_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // turn_max_angle_inward_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // turn_max_angle_outward_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // steps_are_adjustable_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // snap_to_heightmap_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // account_for_ground_drift_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // number_of_footsteps_to_plan_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // number_of_fixed_footsteps_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // swing_height_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // swing_duration_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // transfer_duration_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // max_step_length_forwards_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // max_step_length_backwards_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // default_step_width_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // min_step_width_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // max_step_width_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // turn_max_angle_inward_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // turn_max_angle_outward_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // steps_are_adjustable_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // snap_to_heightmap_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // account_for_ground_drift_
 
       return currentAlignment - initialAlignment;
    }
@@ -129,7 +130,6 @@ public class ContinuousStepGeneratorParametersMessage implements ROS2Message<Con
       buffer.writeBoolean(steps_are_adjustable_);
       buffer.writeBoolean(snap_to_heightmap_);
       buffer.writeBoolean(account_for_ground_drift_);
-
    }
 
    @Override
@@ -151,12 +151,16 @@ public class ContinuousStepGeneratorParametersMessage implements ROS2Message<Con
       steps_are_adjustable_ = buffer.readBoolean();
       snap_to_heightmap_ = buffer.readBoolean();
       account_for_ground_drift_ = buffer.readBoolean();
-
    }
 
    @Override
    public void set(ContinuousStepGeneratorParametersMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       number_of_footsteps_to_plan_ = from.number_of_footsteps_to_plan_;
       number_of_fixed_footsteps_ = from.number_of_fixed_footsteps_;
@@ -173,7 +177,6 @@ public class ContinuousStepGeneratorParametersMessage implements ROS2Message<Con
       steps_are_adjustable_ = from.steps_are_adjustable_;
       snap_to_heightmap_ = from.snap_to_heightmap_;
       account_for_ground_drift_ = from.account_for_ground_drift_;
-
    }
 
    public long getSequenceId()
@@ -336,7 +339,6 @@ public class ContinuousStepGeneratorParametersMessage implements ROS2Message<Con
       this.account_for_ground_drift_ = account_for_ground_drift_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -375,7 +377,7 @@ public class ContinuousStepGeneratorParametersMessage implements ROS2Message<Con
       builder.append("account_for_ground_drift_=");
       builder.append(account_for_ground_drift_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

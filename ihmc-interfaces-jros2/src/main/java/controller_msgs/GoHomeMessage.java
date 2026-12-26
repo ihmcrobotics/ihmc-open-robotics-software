@@ -41,11 +41,16 @@ public class GoHomeMessage implements ROS2Message<GoHomeMessage>
 {
    public static final java.lang.String name = "controller_msgs::msg::dds_::GoHomeMessage_";
 
-   public static final byte HUMANOID_BODY_PART_ARM = 0;
-   public static final byte HUMANOID_BODY_PART_CHEST = 1;
-   public static final byte HUMANOID_BODY_PART_PELVIS = 2;
-   public static final byte ROBOT_SIDE_LEFT = 0;
-   public static final byte ROBOT_SIDE_RIGHT = 1;
+   /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/GoHomeMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_16b12890992efc0e88a9b7f597b12a5f759dfea5330b900ca501e635595c284a";
+
+   public static final byte HUMANOID_BODY_PART_ARM = (byte) 0;
+   public static final byte HUMANOID_BODY_PART_CHEST = (byte) 1;
+   public static final byte HUMANOID_BODY_PART_PELVIS = (byte) 2;
+   public static final byte ROBOT_SIDE_LEFT = (byte) 0;
+   public static final byte ROBOT_SIDE_RIGHT = (byte) 1;
    /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
@@ -71,8 +76,7 @@ public class GoHomeMessage implements ROS2Message<GoHomeMessage>
    {
       humanoid_body_part_ = (byte) 255;
       robot_side_ = (byte) 255;
-      execution_delay_time_ = (double) 0.0;
-
+      execution_delay_time_ = 0.0;
    }
 
    public GoHomeMessage(GoHomeMessage from)
@@ -86,11 +90,11 @@ public class GoHomeMessage implements ROS2Message<GoHomeMessage>
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // humanoid_body_part_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // robot_side_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // trajectory_time_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // execution_delay_time_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // humanoid_body_part_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // robot_side_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // trajectory_time_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // execution_delay_time_
 
       return currentAlignment - initialAlignment;
    }
@@ -103,7 +107,6 @@ public class GoHomeMessage implements ROS2Message<GoHomeMessage>
       buffer.writeByte(robot_side_);
       buffer.writeDouble(trajectory_time_);
       buffer.writeDouble(execution_delay_time_);
-
    }
 
    @Override
@@ -114,18 +117,21 @@ public class GoHomeMessage implements ROS2Message<GoHomeMessage>
       robot_side_ = buffer.readByte();
       trajectory_time_ = buffer.readDouble();
       execution_delay_time_ = buffer.readDouble();
-
    }
 
    @Override
    public void set(GoHomeMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       humanoid_body_part_ = from.humanoid_body_part_;
       robot_side_ = from.robot_side_;
       trajectory_time_ = from.trajectory_time_;
       execution_delay_time_ = from.execution_delay_time_;
-
    }
 
    public long getSequenceId()
@@ -178,7 +184,6 @@ public class GoHomeMessage implements ROS2Message<GoHomeMessage>
       this.execution_delay_time_ = execution_delay_time_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -205,7 +210,7 @@ public class GoHomeMessage implements ROS2Message<GoHomeMessage>
       builder.append("execution_delay_time_=");
       builder.append(execution_delay_time_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

@@ -34,6 +34,11 @@ public class RobotFrameData implements ROS2Message<RobotFrameData>
    public static final java.lang.String name = "ihmc_common_msgs::msg::dds_::RobotFrameData_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of ihmc_common_msgs/msg/RobotFrameData, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_3eda4a2046b4733689a30145c382bf997bd3d3485560b4bc691b5fe39f455737";
+
+   /**
       Platform dependent.
       Time signal in nanoseconds that can be used to synchronize two time sources.
    */
@@ -54,8 +59,7 @@ public class RobotFrameData implements ROS2Message<RobotFrameData>
    public RobotFrameData()
    {
       frame_pose_in_world_ = new us.ihmc.euclid.jros2.messages.EuclidPose3DMessage();
-      frame_name_ = new StringBuilder();
-
+      frame_name_ = new StringBuilder(16);
    }
 
    public RobotFrameData(RobotFrameData from)
@@ -69,10 +73,10 @@ public class RobotFrameData implements ROS2Message<RobotFrameData>
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // timestamp_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // frame_name_hash_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // timestamp_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // frame_name_hash_
       currentAlignment += frame_pose_in_world_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4) + (1 * frame_name_.length()) + 1; // frame_name_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4 + CDRBuffer.utf8Length(frame_name_) + 1; // frame_name_
 
       return currentAlignment - initialAlignment;
    }
@@ -84,7 +88,6 @@ public class RobotFrameData implements ROS2Message<RobotFrameData>
       buffer.writeInt(frame_name_hash_);
       frame_pose_in_world_.serialize(buffer);
       buffer.writeString(frame_name_);
-
    }
 
    @Override
@@ -94,18 +97,21 @@ public class RobotFrameData implements ROS2Message<RobotFrameData>
       frame_name_hash_ = buffer.readInt();
       frame_pose_in_world_.deserialize(buffer);
       buffer.readString(frame_name_);
-
    }
 
    @Override
    public void set(RobotFrameData from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       timestamp_ = from.timestamp_;
       frame_name_hash_ = from.frame_name_hash_;
       frame_pose_in_world_.set(from.frame_pose_in_world_);
-      frame_name_.delete(0, frame_name_.length());
-      frame_name_.insert(0, from.frame_name_);
-
+      frame_name_.setLength(0);
+      frame_name_.append(from.frame_name_);
    }
 
    public long getTimestamp()
@@ -138,15 +144,35 @@ public class RobotFrameData implements ROS2Message<RobotFrameData>
       return frame_name_;
    }
 
+   /**
+    * Returns a new {@link java.lang.String} with the content of frame_name (allocates). {@link #getFrameName()} gives
+    * allocation-free access to the {@link java.lang.StringBuilder} itself.
+    */
    public java.lang.String getFrameNameAsString()
    {
       return frame_name_.toString();
    }
 
+   /**
+    * Replaces the content of frame_name with {@code s}. Allocation-free while {@code s} fits in the capacity of the field.
+    */
    public void setFrameName(java.lang.String s)
    {
-      this.frame_name_.delete(0, this.frame_name_.length());
-      this.frame_name_.insert(0, s);
+      this.frame_name_.setLength(0);
+      this.frame_name_.append(s);
+   }
+
+   /**
+    * Replaces the content of frame_name with {@code s}, for example a reused {@link java.lang.StringBuilder}. Allocation-free while
+    * {@code s} fits in the capacity of the field.
+    */
+   public void setFrameName(java.lang.CharSequence s)
+   {
+      if (s != this.frame_name_)
+      {
+         this.frame_name_.setLength(0);
+         this.frame_name_.append(s);
+      }
    }
 
    @Override
@@ -163,7 +189,7 @@ public class RobotFrameData implements ROS2Message<RobotFrameData>
       builder.append("frame_name_=");
       builder.append(frame_name_.toString());
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

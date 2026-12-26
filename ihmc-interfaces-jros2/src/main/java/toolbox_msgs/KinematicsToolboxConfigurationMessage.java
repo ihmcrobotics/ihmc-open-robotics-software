@@ -68,6 +68,11 @@ public class KinematicsToolboxConfigurationMessage implements ROS2Message<Kinema
    public static final java.lang.String name = "toolbox_msgs::msg::dds_::KinematicsToolboxConfigurationMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of toolbox_msgs/msg/KinematicsToolboxConfigurationMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_89cc81ac9f69fa18946c06aff4ed8cd6329ec40c835eb968476928e9101f3daf";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -127,27 +132,26 @@ public class KinematicsToolboxConfigurationMessage implements ROS2Message<Kinema
    /**
       Hash codes of the joints to be deactivated in the solver
    */
+   // Bounded sequence: at most 10 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLIntSequence joints_to_deactivate_;
    /**
       Hash codes of the joints to be re-activated in the solver
    */
+   // Bounded sequence: at most 10 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLIntSequence joints_to_activate_;
 
    public KinematicsToolboxConfigurationMessage()
    {
-      joint_velocity_weight_ = (double) -1;
-      joint_acceleration_weight_ = (double) -1;
-      enable_joint_velocity_limits_ = (boolean) false;
-      disable_joint_velocity_limits_ = (boolean) false;
-      disable_collision_avoidance_ = (boolean) false;
-      enable_collision_avoidance_ = (boolean) false;
-      disable_input_persistence_ = (boolean) false;
-      enable_input_persistence_ = (boolean) false;
-      enable_support_polygon_constraint_ = (boolean) false;
-      disable_support_polygon_constraint_ = (boolean) false;
+      joint_velocity_weight_ = -1.0;
+      joint_acceleration_weight_ = -1.0;
+      enable_joint_velocity_limits_ = false;
+      disable_joint_velocity_limits_ = false;
+      disable_collision_avoidance_ = false;
+      enable_collision_avoidance_ = false;
+      disable_input_persistence_ = false;
+      enable_input_persistence_ = false;
       joints_to_deactivate_ = new IDLIntSequence(0, 10);
       joints_to_activate_ = new IDLIntSequence(0, 10);
-
    }
 
    public KinematicsToolboxConfigurationMessage(KinematicsToolboxConfigurationMessage from)
@@ -161,17 +165,17 @@ public class KinematicsToolboxConfigurationMessage implements ROS2Message<Kinema
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // joint_velocity_weight_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // joint_acceleration_weight_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // enable_joint_velocity_limits_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // disable_joint_velocity_limits_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // disable_collision_avoidance_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // enable_collision_avoidance_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // disable_input_persistence_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // enable_input_persistence_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // enable_support_polygon_constraint_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // disable_support_polygon_constraint_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // joint_velocity_weight_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // joint_acceleration_weight_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // enable_joint_velocity_limits_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // disable_joint_velocity_limits_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // disable_collision_avoidance_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // enable_collision_avoidance_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // disable_input_persistence_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // enable_input_persistence_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // enable_support_polygon_constraint_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // disable_support_polygon_constraint_
       currentAlignment += joints_to_deactivate_.calculateSizeBytes(currentAlignment);
       currentAlignment += joints_to_activate_.calculateSizeBytes(currentAlignment);
 
@@ -194,7 +198,6 @@ public class KinematicsToolboxConfigurationMessage implements ROS2Message<Kinema
       buffer.writeBoolean(disable_support_polygon_constraint_);
       joints_to_deactivate_.serialize(buffer);
       joints_to_activate_.serialize(buffer);
-
    }
 
    @Override
@@ -213,12 +216,16 @@ public class KinematicsToolboxConfigurationMessage implements ROS2Message<Kinema
       disable_support_polygon_constraint_ = buffer.readBoolean();
       joints_to_deactivate_.deserialize(buffer);
       joints_to_activate_.deserialize(buffer);
-
    }
 
    @Override
    public void set(KinematicsToolboxConfigurationMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       joint_velocity_weight_ = from.joint_velocity_weight_;
       joint_acceleration_weight_ = from.joint_acceleration_weight_;
@@ -232,7 +239,6 @@ public class KinematicsToolboxConfigurationMessage implements ROS2Message<Kinema
       disable_support_polygon_constraint_ = from.disable_support_polygon_constraint_;
       joints_to_deactivate_.set(from.joints_to_deactivate_);
       joints_to_activate_.set(from.joints_to_activate_);
-
    }
 
    public long getSequenceId()
@@ -355,7 +361,6 @@ public class KinematicsToolboxConfigurationMessage implements ROS2Message<Kinema
       return joints_to_activate_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -388,7 +393,7 @@ public class KinematicsToolboxConfigurationMessage implements ROS2Message<Kinema
       builder.append("joints_to_activate_=");
       builder.append(joints_to_activate_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

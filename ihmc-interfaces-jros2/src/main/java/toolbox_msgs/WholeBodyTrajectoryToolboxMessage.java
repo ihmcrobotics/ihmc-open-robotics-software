@@ -29,12 +29,20 @@ public class WholeBodyTrajectoryToolboxMessage implements ROS2Message<WholeBodyT
    public static final java.lang.String name = "toolbox_msgs::msg::dds_::WholeBodyTrajectoryToolboxMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of toolbox_msgs/msg/WholeBodyTrajectoryToolboxMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_cc2449699109b96027f32b2f964f22e33f733352aa4070d7533ffbb392ba4628";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
    private final toolbox_msgs.WholeBodyTrajectoryToolboxConfigurationMessage configuration_;
+   // Bounded sequence: at most 10 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLObjectSequence<toolbox_msgs.WaypointBasedTrajectoryMessage> end_effector_trajectories_;
+   // Bounded sequence: at most 10 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLObjectSequence<toolbox_msgs.RigidBodyExplorationConfigurationMessage> exploration_configurations_;
+   // Bounded sequence: at most 10 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLObjectSequence<toolbox_msgs.ReachingManifoldMessage> reaching_manifolds_;
 
    public WholeBodyTrajectoryToolboxMessage()
@@ -43,7 +51,6 @@ public class WholeBodyTrajectoryToolboxMessage implements ROS2Message<WholeBodyT
       end_effector_trajectories_ = new IDLObjectSequence<toolbox_msgs.WaypointBasedTrajectoryMessage>(0, 10, toolbox_msgs.WaypointBasedTrajectoryMessage.class);
       exploration_configurations_ = new IDLObjectSequence<toolbox_msgs.RigidBodyExplorationConfigurationMessage>(0, 10, toolbox_msgs.RigidBodyExplorationConfigurationMessage.class);
       reaching_manifolds_ = new IDLObjectSequence<toolbox_msgs.ReachingManifoldMessage>(0, 10, toolbox_msgs.ReachingManifoldMessage.class);
-
    }
 
    public WholeBodyTrajectoryToolboxMessage(WholeBodyTrajectoryToolboxMessage from)
@@ -57,7 +64,7 @@ public class WholeBodyTrajectoryToolboxMessage implements ROS2Message<WholeBodyT
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
       currentAlignment += configuration_.calculateSizeBytes(currentAlignment);
       currentAlignment += end_effector_trajectories_.calculateSizeBytes(currentAlignment);
       currentAlignment += exploration_configurations_.calculateSizeBytes(currentAlignment);
@@ -74,7 +81,6 @@ public class WholeBodyTrajectoryToolboxMessage implements ROS2Message<WholeBodyT
       end_effector_trajectories_.serialize(buffer);
       exploration_configurations_.serialize(buffer);
       reaching_manifolds_.serialize(buffer);
-
    }
 
    @Override
@@ -85,18 +91,21 @@ public class WholeBodyTrajectoryToolboxMessage implements ROS2Message<WholeBodyT
       end_effector_trajectories_.deserialize(buffer);
       exploration_configurations_.deserialize(buffer);
       reaching_manifolds_.deserialize(buffer);
-
    }
 
    @Override
    public void set(WholeBodyTrajectoryToolboxMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       configuration_.set(from.configuration_);
-      end_effector_trajectories_.set(from.end_effector_trajectories_);
-      exploration_configurations_.set(from.exploration_configurations_);
-      reaching_manifolds_.set(from.reaching_manifolds_);
-
+      end_effector_trajectories_.set(from.end_effector_trajectories_, toolbox_msgs.WaypointBasedTrajectoryMessage::set); // copies the elements, never shares them
+      exploration_configurations_.set(from.exploration_configurations_, toolbox_msgs.RigidBodyExplorationConfigurationMessage::set); // copies the elements, never shares them
+      reaching_manifolds_.set(from.reaching_manifolds_, toolbox_msgs.ReachingManifoldMessage::set); // copies the elements, never shares them
    }
 
    public long getSequenceId()
@@ -129,7 +138,6 @@ public class WholeBodyTrajectoryToolboxMessage implements ROS2Message<WholeBodyT
       return reaching_manifolds_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -146,7 +154,7 @@ public class WholeBodyTrajectoryToolboxMessage implements ROS2Message<WholeBodyT
       builder.append("reaching_manifolds_=");
       builder.append(reaching_manifolds_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

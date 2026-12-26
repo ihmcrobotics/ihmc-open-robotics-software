@@ -40,6 +40,11 @@ public class FootstepStreamingToolboxInputMessage implements ROS2Message<Footste
    public static final java.lang.String name = "toolbox_msgs::msg::dds_::FootstepStreamingToolboxInputMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of toolbox_msgs/msg/FootstepStreamingToolboxInputMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_07a229e679f2d63cf860e741f2a8915672e814aac3284f055b9ab2da46731a4a";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing
    */
    private long sequence_id_;
@@ -66,14 +71,13 @@ public class FootstepStreamingToolboxInputMessage implements ROS2Message<Footste
    /**
       The list of sides used as input for the toolbox to estimate footsteps for the robot
    */
+   // Bounded sequence: at most 2 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLObjectSequence<toolbox_msgs.FootstepStreamingToolboxSideMessage> side_;
 
    public FootstepStreamingToolboxInputMessage()
    {
       robot_swing_side_ = (byte) 255;
-      is_robot_swing_foot_landing_ = (boolean) false;
       side_ = new IDLObjectSequence<toolbox_msgs.FootstepStreamingToolboxSideMessage>(0, 2, toolbox_msgs.FootstepStreamingToolboxSideMessage.class);
-
    }
 
    public FootstepStreamingToolboxInputMessage(FootstepStreamingToolboxInputMessage from)
@@ -87,12 +91,12 @@ public class FootstepStreamingToolboxInputMessage implements ROS2Message<Footste
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // robot_step_duration_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // robot_swing_duration_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // robot_step_elapsed_time_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // robot_swing_side_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // is_robot_swing_foot_landing_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // robot_step_duration_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // robot_swing_duration_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // robot_step_elapsed_time_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // robot_swing_side_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // is_robot_swing_foot_landing_
       currentAlignment += side_.calculateSizeBytes(currentAlignment);
 
       return currentAlignment - initialAlignment;
@@ -108,7 +112,6 @@ public class FootstepStreamingToolboxInputMessage implements ROS2Message<Footste
       buffer.writeByte(robot_swing_side_);
       buffer.writeBoolean(is_robot_swing_foot_landing_);
       side_.serialize(buffer);
-
    }
 
    @Override
@@ -121,20 +124,23 @@ public class FootstepStreamingToolboxInputMessage implements ROS2Message<Footste
       robot_swing_side_ = buffer.readByte();
       is_robot_swing_foot_landing_ = buffer.readBoolean();
       side_.deserialize(buffer);
-
    }
 
    @Override
    public void set(FootstepStreamingToolboxInputMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       robot_step_duration_ = from.robot_step_duration_;
       robot_swing_duration_ = from.robot_swing_duration_;
       robot_step_elapsed_time_ = from.robot_step_elapsed_time_;
       robot_swing_side_ = from.robot_swing_side_;
       is_robot_swing_foot_landing_ = from.is_robot_swing_foot_landing_;
-      side_.set(from.side_);
-
+      side_.set(from.side_, toolbox_msgs.FootstepStreamingToolboxSideMessage::set); // copies the elements, never shares them
    }
 
    public long getSequenceId()
@@ -202,7 +208,6 @@ public class FootstepStreamingToolboxInputMessage implements ROS2Message<Footste
       return side_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -223,7 +228,7 @@ public class FootstepStreamingToolboxInputMessage implements ROS2Message<Footste
       builder.append("side_=");
       builder.append(side_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

@@ -30,18 +30,21 @@ public class MimicManeuverCommandMessage implements ROS2Message<MimicManeuverCom
 {
    public static final java.lang.String name = "controller_msgs::msg::dds_::MimicManeuverCommandMessage_";
 
-   public static final byte ACTION_NONE = 0;
-   public static final byte ACTION_STAND_UP = 1;
-   public static final byte ACTION_LIE_DOWN = 2;
-   public static final byte ACTION_COVER = 3;
-   public static final byte ACTION_CANCEL = 8;
+   /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/MimicManeuverCommandMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_dc6774b1a5014b35e68dec78e9c9a3c7e5cce7aad1458a59e4bb4a490d590331";
+
+   public static final byte ACTION_NONE = (byte) 0;
+   public static final byte ACTION_STAND_UP = (byte) 1;
+   public static final byte ACTION_LIE_DOWN = (byte) 2;
+   public static final byte ACTION_COVER = (byte) 3;
+   public static final byte ACTION_CANCEL = (byte) 8;
    private byte requested_action_;
    private boolean execute_;
 
    public MimicManeuverCommandMessage()
    {
-      execute_ = (boolean) false;
-
    }
 
    public MimicManeuverCommandMessage(MimicManeuverCommandMessage from)
@@ -55,8 +58,8 @@ public class MimicManeuverCommandMessage implements ROS2Message<MimicManeuverCom
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // requested_action_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // execute_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // requested_action_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // execute_
 
       return currentAlignment - initialAlignment;
    }
@@ -66,7 +69,6 @@ public class MimicManeuverCommandMessage implements ROS2Message<MimicManeuverCom
    {
       buffer.writeByte(requested_action_);
       buffer.writeBoolean(execute_);
-
    }
 
    @Override
@@ -74,15 +76,18 @@ public class MimicManeuverCommandMessage implements ROS2Message<MimicManeuverCom
    {
       requested_action_ = buffer.readByte();
       execute_ = buffer.readBoolean();
-
    }
 
    @Override
    public void set(MimicManeuverCommandMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       requested_action_ = from.requested_action_;
       execute_ = from.execute_;
-
    }
 
    public byte getRequestedAction()
@@ -105,7 +110,6 @@ public class MimicManeuverCommandMessage implements ROS2Message<MimicManeuverCom
       this.execute_ = execute_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -126,7 +130,7 @@ public class MimicManeuverCommandMessage implements ROS2Message<MimicManeuverCom
       builder.append("execute_=");
       builder.append(execute_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

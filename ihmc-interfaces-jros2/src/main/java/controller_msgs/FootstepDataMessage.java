@@ -107,12 +107,17 @@ public class FootstepDataMessage implements ROS2Message<FootstepDataMessage>
 {
    public static final java.lang.String name = "controller_msgs::msg::dds_::FootstepDataMessage_";
 
-   public static final byte ROBOT_SIDE_LEFT = 0;
-   public static final byte ROBOT_SIDE_RIGHT = 1;
-   public static final byte TRAJECTORY_TYPE_DEFAULT = 0;
-   public static final byte TRAJECTORY_TYPE_OBSTACLE_CLEARANCE = 1;
-   public static final byte TRAJECTORY_TYPE_CUSTOM = 2;
-   public static final byte TRAJECTORY_TYPE_WAYPOINTS = 3;
+   /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/FootstepDataMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_2c0babed99c2bb2f03baf694ddb3824c711a84d9da37731c7f5a864065aedc38";
+
+   public static final byte ROBOT_SIDE_LEFT = (byte) 0;
+   public static final byte ROBOT_SIDE_RIGHT = (byte) 1;
+   public static final byte TRAJECTORY_TYPE_DEFAULT = (byte) 0;
+   public static final byte TRAJECTORY_TYPE_OBSTACLE_CLEARANCE = (byte) 1;
+   public static final byte TRAJECTORY_TYPE_CUSTOM = (byte) 2;
+   public static final byte TRAJECTORY_TYPE_WAYPOINTS = (byte) 3;
    /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
@@ -140,6 +145,7 @@ public class FootstepDataMessage implements ROS2Message<FootstepDataMessage>
       - x: -0.5 * foot_length, y: 0.5 * heel_width
       Note: The z coordinate of each point is ignored.
    */
+   // Bounded sequence: at most 10 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLObjectSequence<us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage> predicted_contact_points_2d_;
    /**
       This contains information on what the swing trajectory should be for each step. Recommended is TRAJECTORY_TYPE_DEFAULT.
@@ -156,6 +162,7 @@ public class FootstepDataMessage implements ROS2Message<FootstepDataMessage>
       can be requested. These proportions encode the xy positions of the swing trajectory's two waypoints. A proportion of 0.0 and 1.0 will
       place a waypoint's xy-position at the start and end of the trajectory, respectively. If this value is empty, the default proportions are used.
    */
+   // Bounded sequence: at most 2 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLDoubleSequence custom_waypoint_proportions_;
    /**
       In case the trajectory type is set to TRAJECTORY_TYPE_CUSTOM two swing waypoints can be specified here.
@@ -165,6 +172,7 @@ public class FootstepDataMessage implements ROS2Message<FootstepDataMessage>
       If full control over the swing trajectory is desired use the trajectory type TRAJECTORY_TYPE_WAYPOINTS instead.
       The position waypoints are expected in the trajectory frame.
    */
+   // Bounded sequence: at most 12 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLObjectSequence<us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage> custom_position_waypoints_;
    /**
       In case the trajectory type is set to TRAJECTORY_TYPE_WAYPOINTS, swing waypoints can be specified here.
@@ -173,6 +181,7 @@ public class FootstepDataMessage implements ROS2Message<FootstepDataMessage>
       All waypoints are for the sole frame and expressed in the trajectory frame.
       The maximum number of points can be found in the Footstep class.
    */
+   // Bounded sequence: at most 12 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLObjectSequence<ihmc_common_msgs.SE3TrajectoryPointMessage> swing_trajectory_;
    /**
       In case the trajectory type is set to TRAJECTORY_TYPE_WAYPOINTS, this value can be used to specify the trajectory blend duration in seconds.
@@ -233,21 +242,20 @@ public class FootstepDataMessage implements ROS2Message<FootstepDataMessage>
       orientation_ = new us.ihmc.euclid.jros2.messages.EuclidQuaternionMessage();
       predicted_contact_points_2d_ = new IDLObjectSequence<us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage>(0, 10, us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage.class);
       trajectory_type_ = (byte) 0;
-      swing_height_ = (double) -1.0;
+      swing_height_ = -1.0;
       custom_waypoint_proportions_ = new IDLDoubleSequence(0, 2);
       custom_position_waypoints_ = new IDLObjectSequence<us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage>(0, 12, us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage.class);
       swing_trajectory_ = new IDLObjectSequence<ihmc_common_msgs.SE3TrajectoryPointMessage>(0, 12, ihmc_common_msgs.SE3TrajectoryPointMessage.class);
-      swing_trajectory_blend_duration_ = (double) 0.0;
-      swing_duration_ = (double) -1.0;
-      transfer_duration_ = (double) -1.0;
-      execution_delay_time_ = (double) 0.0;
-      touchdown_duration_ = (double) -1.0;
-      liftoff_duration_ = (double) -1.0;
+      swing_trajectory_blend_duration_ = 0.0;
+      swing_duration_ = -1.0;
+      transfer_duration_ = -1.0;
+      execution_delay_time_ = 0.0;
+      touchdown_duration_ = -1.0;
+      liftoff_duration_ = -1.0;
       step_constraints_ = new controller_msgs.StepConstraintsListMessage();
-      should_check_for_reachability_ = (boolean) false;
-      update_footstep_reference_continuously_ = (boolean) false;
-      disable_cop_feedback_control_ = (boolean) false;
-
+      should_check_for_reachability_ = false;
+      update_footstep_reference_continuously_ = false;
+      disable_cop_feedback_control_ = false;
    }
 
    public FootstepDataMessage(FootstepDataMessage from)
@@ -261,26 +269,26 @@ public class FootstepDataMessage implements ROS2Message<FootstepDataMessage>
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // robot_side_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // robot_side_
       currentAlignment += location_.calculateSizeBytes(currentAlignment);
       currentAlignment += orientation_.calculateSizeBytes(currentAlignment);
       currentAlignment += predicted_contact_points_2d_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // trajectory_type_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // swing_height_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // trajectory_type_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // swing_height_
       currentAlignment += custom_waypoint_proportions_.calculateSizeBytes(currentAlignment);
       currentAlignment += custom_position_waypoints_.calculateSizeBytes(currentAlignment);
       currentAlignment += swing_trajectory_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // swing_trajectory_blend_duration_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // swing_duration_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // transfer_duration_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // execution_delay_time_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // touchdown_duration_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // liftoff_duration_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // swing_trajectory_blend_duration_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // swing_duration_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // transfer_duration_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // execution_delay_time_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // touchdown_duration_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // liftoff_duration_
       currentAlignment += step_constraints_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // should_check_for_reachability_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // update_footstep_reference_continuously_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // disable_cop_feedback_control_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // should_check_for_reachability_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // update_footstep_reference_continuously_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // disable_cop_feedback_control_
 
       return currentAlignment - initialAlignment;
    }
@@ -308,7 +316,6 @@ public class FootstepDataMessage implements ROS2Message<FootstepDataMessage>
       buffer.writeBoolean(should_check_for_reachability_);
       buffer.writeBoolean(update_footstep_reference_continuously_);
       buffer.writeBoolean(disable_cop_feedback_control_);
-
    }
 
    @Override
@@ -334,22 +341,26 @@ public class FootstepDataMessage implements ROS2Message<FootstepDataMessage>
       should_check_for_reachability_ = buffer.readBoolean();
       update_footstep_reference_continuously_ = buffer.readBoolean();
       disable_cop_feedback_control_ = buffer.readBoolean();
-
    }
 
    @Override
    public void set(FootstepDataMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       robot_side_ = from.robot_side_;
       location_.set(from.location_);
       orientation_.set(from.orientation_);
-      predicted_contact_points_2d_.set(from.predicted_contact_points_2d_);
+      predicted_contact_points_2d_.set(from.predicted_contact_points_2d_, us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage::set); // copies the elements, never shares them
       trajectory_type_ = from.trajectory_type_;
       swing_height_ = from.swing_height_;
       custom_waypoint_proportions_.set(from.custom_waypoint_proportions_);
-      custom_position_waypoints_.set(from.custom_position_waypoints_);
-      swing_trajectory_.set(from.swing_trajectory_);
+      custom_position_waypoints_.set(from.custom_position_waypoints_, us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage::set); // copies the elements, never shares them
+      swing_trajectory_.set(from.swing_trajectory_, ihmc_common_msgs.SE3TrajectoryPointMessage::set); // copies the elements, never shares them
       swing_trajectory_blend_duration_ = from.swing_trajectory_blend_duration_;
       swing_duration_ = from.swing_duration_;
       transfer_duration_ = from.transfer_duration_;
@@ -360,7 +371,6 @@ public class FootstepDataMessage implements ROS2Message<FootstepDataMessage>
       should_check_for_reachability_ = from.should_check_for_reachability_;
       update_footstep_reference_continuously_ = from.update_footstep_reference_continuously_;
       disable_cop_feedback_control_ = from.disable_cop_feedback_control_;
-
    }
 
    public long getSequenceId()
@@ -528,7 +538,6 @@ public class FootstepDataMessage implements ROS2Message<FootstepDataMessage>
       this.disable_cop_feedback_control_ = disable_cop_feedback_control_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -587,7 +596,7 @@ public class FootstepDataMessage implements ROS2Message<FootstepDataMessage>
       builder.append("disable_cop_feedback_control_=");
       builder.append(disable_cop_feedback_control_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

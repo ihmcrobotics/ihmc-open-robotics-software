@@ -50,9 +50,14 @@ vision_msgs/VisionClass[] class_map
 float32 threshold
 }</pre>
 */
-public class LabelInfo implements ROS2Message<LabelInfo>
+public class LabelInfo implements ROS2Message<LabelInfo>, ROS2Message.WithHeader
 {
    public static final java.lang.String name = "vision_msgs::msg::dds_::LabelInfo_";
+
+   /**
+    * RIHS01 type description hash (REP-2011) of vision_msgs/msg/LabelInfo, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_3d37df4015cdf660cc851c51897f2acd957e1ca6205ba0a99aebffb9406b0783";
 
    /**
       Used for sequencing
@@ -75,7 +80,6 @@ public class LabelInfo implements ROS2Message<LabelInfo>
    {
       header_ = new std_msgs.Header();
       class_map_ = new IDLObjectSequence<vision_msgs.VisionClass>(vision_msgs.VisionClass.class);
-
    }
 
    public LabelInfo(LabelInfo from)
@@ -91,7 +95,7 @@ public class LabelInfo implements ROS2Message<LabelInfo>
 
       currentAlignment += header_.calculateSizeBytes(currentAlignment);
       currentAlignment += class_map_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // threshold_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // threshold_
 
       return currentAlignment - initialAlignment;
    }
@@ -102,7 +106,6 @@ public class LabelInfo implements ROS2Message<LabelInfo>
       header_.serialize(buffer);
       class_map_.serialize(buffer);
       buffer.writeFloat(threshold_);
-
    }
 
    @Override
@@ -111,16 +114,19 @@ public class LabelInfo implements ROS2Message<LabelInfo>
       header_.deserialize(buffer);
       class_map_.deserialize(buffer);
       threshold_ = buffer.readFloat();
-
    }
 
    @Override
    public void set(LabelInfo from)
    {
-      header_.set(from.header_);
-      class_map_.set(from.class_map_);
-      threshold_ = from.threshold_;
+      if (from == this)
+      {
+         return;
+      }
 
+      header_.set(from.header_);
+      class_map_.set(from.class_map_, vision_msgs.VisionClass::set); // copies the elements, never shares them
+      threshold_ = from.threshold_;
    }
 
    public std_msgs.Header getHeader()
@@ -143,7 +149,6 @@ public class LabelInfo implements ROS2Message<LabelInfo>
       this.threshold_ = threshold_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -156,7 +161,7 @@ public class LabelInfo implements ROS2Message<LabelInfo>
       builder.append("threshold_=");
       builder.append(threshold_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

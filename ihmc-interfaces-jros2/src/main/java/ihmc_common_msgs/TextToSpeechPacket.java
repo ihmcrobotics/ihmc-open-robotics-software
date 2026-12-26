@@ -34,6 +34,11 @@ public class TextToSpeechPacket implements ROS2Message<TextToSpeechPacket>
 {
    public static final java.lang.String name = "ihmc_common_msgs::msg::dds_::TextToSpeechPacket_";
 
+   /**
+    * RIHS01 type description hash (REP-2011) of ihmc_common_msgs/msg/TextToSpeechPacket, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_a4725b7d1e791f91c77c0058e555b010e8c1bed42040ecc73378f8847585ff6a";
+
    public static final String FOOTSTEP_COMPLETED = "Finished Taking Footstep";
    public static final String FINISHED_WALKING = "Finished walking";
    public static final String WALKING_ABORTED = "walking aborted";
@@ -52,10 +57,9 @@ public class TextToSpeechPacket implements ROS2Message<TextToSpeechPacket>
 
    public TextToSpeechPacket()
    {
-      speak_packet_ = (boolean) false;
-      beep_ = (boolean) true;
-      text_to_speak_ = new StringBuilder();
-
+      speak_packet_ = false;
+      beep_ = true;
+      text_to_speak_ = new StringBuilder(16);
    }
 
    public TextToSpeechPacket(TextToSpeechPacket from)
@@ -69,10 +73,10 @@ public class TextToSpeechPacket implements ROS2Message<TextToSpeechPacket>
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // speak_packet_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // beep_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4) + (1 * text_to_speak_.length()) + 1; // text_to_speak_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // speak_packet_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // beep_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4 + CDRBuffer.utf8Length(text_to_speak_) + 1; // text_to_speak_
 
       return currentAlignment - initialAlignment;
    }
@@ -84,7 +88,6 @@ public class TextToSpeechPacket implements ROS2Message<TextToSpeechPacket>
       buffer.writeBoolean(speak_packet_);
       buffer.writeBoolean(beep_);
       buffer.writeString(text_to_speak_);
-
    }
 
    @Override
@@ -94,18 +97,21 @@ public class TextToSpeechPacket implements ROS2Message<TextToSpeechPacket>
       speak_packet_ = buffer.readBoolean();
       beep_ = buffer.readBoolean();
       buffer.readString(text_to_speak_);
-
    }
 
    @Override
    public void set(TextToSpeechPacket from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       speak_packet_ = from.speak_packet_;
       beep_ = from.beep_;
-      text_to_speak_.delete(0, text_to_speak_.length());
-      text_to_speak_.insert(0, from.text_to_speak_);
-
+      text_to_speak_.setLength(0);
+      text_to_speak_.append(from.text_to_speak_);
    }
 
    public long getSequenceId()
@@ -143,15 +149,35 @@ public class TextToSpeechPacket implements ROS2Message<TextToSpeechPacket>
       return text_to_speak_;
    }
 
+   /**
+    * Returns a new {@link java.lang.String} with the content of text_to_speak (allocates). {@link #getTextToSpeak()} gives
+    * allocation-free access to the {@link java.lang.StringBuilder} itself.
+    */
    public java.lang.String getTextToSpeakAsString()
    {
       return text_to_speak_.toString();
    }
 
+   /**
+    * Replaces the content of text_to_speak with {@code s}. Allocation-free while {@code s} fits in the capacity of the field.
+    */
    public void setTextToSpeak(java.lang.String s)
    {
-      this.text_to_speak_.delete(0, this.text_to_speak_.length());
-      this.text_to_speak_.insert(0, s);
+      this.text_to_speak_.setLength(0);
+      this.text_to_speak_.append(s);
+   }
+
+   /**
+    * Replaces the content of text_to_speak with {@code s}, for example a reused {@link java.lang.StringBuilder}. Allocation-free while
+    * {@code s} fits in the capacity of the field.
+    */
+   public void setTextToSpeak(java.lang.CharSequence s)
+   {
+      if (s != this.text_to_speak_)
+      {
+         this.text_to_speak_.setLength(0);
+         this.text_to_speak_.append(s);
+      }
    }
 
    @Override
@@ -184,7 +210,7 @@ public class TextToSpeechPacket implements ROS2Message<TextToSpeechPacket>
       builder.append("text_to_speak_=");
       builder.append(text_to_speak_.toString());
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

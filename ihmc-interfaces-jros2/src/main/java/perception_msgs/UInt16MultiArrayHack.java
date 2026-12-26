@@ -25,14 +25,19 @@ public class UInt16MultiArrayHack implements ROS2Message<UInt16MultiArrayHack>
 {
    public static final java.lang.String name = "perception_msgs::msg::dds_::UInt16MultiArrayHack_";
 
+   /**
+    * RIHS01 type description hash (REP-2011) of perception_msgs/msg/UInt16MultiArrayHack, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_7c38f6b9daafd916b1dd42f51fea851823d2afad896c125cfac51c4f7d524781";
+
    private final std_msgs.MultiArrayLayout layout_; // specification of data layout
+   // Bounded sequence: at most 1024 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLShortSequence data_; // array of data
 
    public UInt16MultiArrayHack()
    {
       layout_ = new std_msgs.MultiArrayLayout();
       data_ = new IDLShortSequence(0, 1024);
-
    }
 
    public UInt16MultiArrayHack(UInt16MultiArrayHack from)
@@ -57,7 +62,6 @@ public class UInt16MultiArrayHack implements ROS2Message<UInt16MultiArrayHack>
    {
       layout_.serialize(buffer);
       data_.serialize(buffer);
-
    }
 
    @Override
@@ -65,15 +69,18 @@ public class UInt16MultiArrayHack implements ROS2Message<UInt16MultiArrayHack>
    {
       layout_.deserialize(buffer);
       data_.deserialize(buffer);
-
    }
 
    @Override
    public void set(UInt16MultiArrayHack from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       layout_.set(from.layout_);
       data_.set(from.data_);
-
    }
 
    public std_msgs.MultiArrayLayout getLayout()
@@ -86,7 +93,6 @@ public class UInt16MultiArrayHack implements ROS2Message<UInt16MultiArrayHack>
       return data_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -97,7 +103,7 @@ public class UInt16MultiArrayHack implements ROS2Message<UInt16MultiArrayHack>
       builder.append("data_=");
       builder.append(data_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

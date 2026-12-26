@@ -37,6 +37,11 @@ public class VideoFrameExtraData implements ROS2Message<VideoFrameExtraData>
    public static final java.lang.String name = "perception_msgs::msg::dds_::VideoFrameExtraData_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of perception_msgs/msg/VideoFrameExtraData, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_37c7304ac5dc201dc0ecedba597f127e71536e4118dd008108dd9d51bd176038";
+
+   /**
       Frame sequence number
    */
    private int sequence_number_;
@@ -53,7 +58,6 @@ public class VideoFrameExtraData implements ROS2Message<VideoFrameExtraData>
    {
       acquisition_time_ = new ihmc_common_msgs.InstantMessage();
       sensor_pose_ = new us.ihmc.euclid.jros2.messages.EuclidPose3DMessage();
-
    }
 
    public VideoFrameExtraData(VideoFrameExtraData from)
@@ -67,7 +71,7 @@ public class VideoFrameExtraData implements ROS2Message<VideoFrameExtraData>
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // sequence_number_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // sequence_number_
       currentAlignment += acquisition_time_.calculateSizeBytes(currentAlignment);
       currentAlignment += sensor_pose_.calculateSizeBytes(currentAlignment);
 
@@ -80,7 +84,6 @@ public class VideoFrameExtraData implements ROS2Message<VideoFrameExtraData>
       buffer.writeInt(sequence_number_);
       acquisition_time_.serialize(buffer);
       sensor_pose_.serialize(buffer);
-
    }
 
    @Override
@@ -89,16 +92,19 @@ public class VideoFrameExtraData implements ROS2Message<VideoFrameExtraData>
       sequence_number_ = buffer.readInt();
       acquisition_time_.deserialize(buffer);
       sensor_pose_.deserialize(buffer);
-
    }
 
    @Override
    public void set(VideoFrameExtraData from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_number_ = from.sequence_number_;
       acquisition_time_.set(from.acquisition_time_);
       sensor_pose_.set(from.sensor_pose_);
-
    }
 
    public int getSequenceNumber()
@@ -121,7 +127,6 @@ public class VideoFrameExtraData implements ROS2Message<VideoFrameExtraData>
       return sensor_pose_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -134,7 +139,7 @@ public class VideoFrameExtraData implements ROS2Message<VideoFrameExtraData>
       builder.append("sensor_pose_=");
       builder.append(sensor_pose_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

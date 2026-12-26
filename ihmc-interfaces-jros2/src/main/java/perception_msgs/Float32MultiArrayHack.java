@@ -26,14 +26,19 @@ public class Float32MultiArrayHack implements ROS2Message<Float32MultiArrayHack>
 {
    public static final java.lang.String name = "perception_msgs::msg::dds_::Float32MultiArrayHack_";
 
+   /**
+    * RIHS01 type description hash (REP-2011) of perception_msgs/msg/Float32MultiArrayHack, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_f1cb45e5a526cd5d4818ee342e4ca93eb3959256ee0a303c520fe39e6e6da206";
+
    private final std_msgs.MultiArrayLayout layout_; // specification of data layout
+   // Bounded sequence: at most 1024 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLFloatSequence data_; // array of data
 
    public Float32MultiArrayHack()
    {
       layout_ = new std_msgs.MultiArrayLayout();
       data_ = new IDLFloatSequence(0, 1024);
-
    }
 
    public Float32MultiArrayHack(Float32MultiArrayHack from)
@@ -58,7 +63,6 @@ public class Float32MultiArrayHack implements ROS2Message<Float32MultiArrayHack>
    {
       layout_.serialize(buffer);
       data_.serialize(buffer);
-
    }
 
    @Override
@@ -66,15 +70,18 @@ public class Float32MultiArrayHack implements ROS2Message<Float32MultiArrayHack>
    {
       layout_.deserialize(buffer);
       data_.deserialize(buffer);
-
    }
 
    @Override
    public void set(Float32MultiArrayHack from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       layout_.set(from.layout_);
       data_.set(from.data_);
-
    }
 
    public std_msgs.MultiArrayLayout getLayout()
@@ -87,7 +94,6 @@ public class Float32MultiArrayHack implements ROS2Message<Float32MultiArrayHack>
       return data_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -98,7 +104,7 @@ public class Float32MultiArrayHack implements ROS2Message<Float32MultiArrayHack>
       builder.append("data_=");
       builder.append(data_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

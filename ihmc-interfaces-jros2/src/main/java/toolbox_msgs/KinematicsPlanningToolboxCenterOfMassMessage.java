@@ -41,6 +41,11 @@ public class KinematicsPlanningToolboxCenterOfMassMessage implements ROS2Message
    public static final java.lang.String name = "toolbox_msgs::msg::dds_::KinematicsPlanningToolboxCenterOfMassMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of toolbox_msgs/msg/KinematicsPlanningToolboxCenterOfMassMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_05b20455fb1d2ef8994f20cf2102465407969b15dda220763dd5c48e912b5028";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -76,7 +81,6 @@ public class KinematicsPlanningToolboxCenterOfMassMessage implements ROS2Message
       desired_way_point_positions_in_world_ = new IDLObjectSequence<us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage>(us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage.class);
       selection_matrix_ = new ihmc_common_msgs.SelectionMatrix3DMessage();
       weights_ = new ihmc_common_msgs.WeightMatrix3DMessage();
-
    }
 
    public KinematicsPlanningToolboxCenterOfMassMessage(KinematicsPlanningToolboxCenterOfMassMessage from)
@@ -90,7 +94,7 @@ public class KinematicsPlanningToolboxCenterOfMassMessage implements ROS2Message
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
       currentAlignment += way_point_times_.calculateSizeBytes(currentAlignment);
       currentAlignment += desired_way_point_positions_in_world_.calculateSizeBytes(currentAlignment);
       currentAlignment += selection_matrix_.calculateSizeBytes(currentAlignment);
@@ -107,7 +111,6 @@ public class KinematicsPlanningToolboxCenterOfMassMessage implements ROS2Message
       desired_way_point_positions_in_world_.serialize(buffer);
       selection_matrix_.serialize(buffer);
       weights_.serialize(buffer);
-
    }
 
    @Override
@@ -118,18 +121,21 @@ public class KinematicsPlanningToolboxCenterOfMassMessage implements ROS2Message
       desired_way_point_positions_in_world_.deserialize(buffer);
       selection_matrix_.deserialize(buffer);
       weights_.deserialize(buffer);
-
    }
 
    @Override
    public void set(KinematicsPlanningToolboxCenterOfMassMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       way_point_times_.set(from.way_point_times_);
-      desired_way_point_positions_in_world_.set(from.desired_way_point_positions_in_world_);
+      desired_way_point_positions_in_world_.set(from.desired_way_point_positions_in_world_, us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage::set); // copies the elements, never shares them
       selection_matrix_.set(from.selection_matrix_);
       weights_.set(from.weights_);
-
    }
 
    public long getSequenceId()
@@ -162,7 +168,6 @@ public class KinematicsPlanningToolboxCenterOfMassMessage implements ROS2Message
       return weights_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -179,7 +184,7 @@ public class KinematicsPlanningToolboxCenterOfMassMessage implements ROS2Message
       builder.append("weights_=");
       builder.append(weights_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

@@ -46,10 +46,15 @@ public class FootstepStatusMessage implements ROS2Message<FootstepStatusMessage>
 {
    public static final java.lang.String name = "controller_msgs::msg::dds_::FootstepStatusMessage_";
 
-   public static final byte FOOTSTEP_STATUS_STARTED = 0;
-   public static final byte FOOTSTEP_STATUS_COMPLETED = 1;
-   public static final byte ROBOT_SIDE_LEFT = 0;
-   public static final byte ROBOT_SIDE_RIGHT = 1;
+   /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/FootstepStatusMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_73d331271036542a8200a84fe10eccce8187fec6262f4134dd4604f09862204d";
+
+   public static final byte FOOTSTEP_STATUS_STARTED = (byte) 0;
+   public static final byte FOOTSTEP_STATUS_COMPLETED = (byte) 1;
+   public static final byte ROBOT_SIDE_LEFT = (byte) 0;
+   public static final byte ROBOT_SIDE_RIGHT = (byte) 1;
    /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
@@ -95,7 +100,6 @@ public class FootstepStatusMessage implements ROS2Message<FootstepStatusMessage>
       desired_foot_orientation_in_world_ = new us.ihmc.euclid.jros2.messages.EuclidQuaternionMessage();
       actual_foot_position_in_world_ = new us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage();
       actual_foot_orientation_in_world_ = new us.ihmc.euclid.jros2.messages.EuclidQuaternionMessage();
-
    }
 
    public FootstepStatusMessage(FootstepStatusMessage from)
@@ -109,15 +113,15 @@ public class FootstepStatusMessage implements ROS2Message<FootstepStatusMessage>
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // footstep_status_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // footstep_index_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // robot_side_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // footstep_status_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // footstep_index_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // robot_side_
       currentAlignment += desired_foot_position_in_world_.calculateSizeBytes(currentAlignment);
       currentAlignment += desired_foot_orientation_in_world_.calculateSizeBytes(currentAlignment);
       currentAlignment += actual_foot_position_in_world_.calculateSizeBytes(currentAlignment);
       currentAlignment += actual_foot_orientation_in_world_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // swing_duration_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // swing_duration_
 
       return currentAlignment - initialAlignment;
    }
@@ -134,7 +138,6 @@ public class FootstepStatusMessage implements ROS2Message<FootstepStatusMessage>
       actual_foot_position_in_world_.serialize(buffer);
       actual_foot_orientation_in_world_.serialize(buffer);
       buffer.writeDouble(swing_duration_);
-
    }
 
    @Override
@@ -149,12 +152,16 @@ public class FootstepStatusMessage implements ROS2Message<FootstepStatusMessage>
       actual_foot_position_in_world_.deserialize(buffer);
       actual_foot_orientation_in_world_.deserialize(buffer);
       swing_duration_ = buffer.readDouble();
-
    }
 
    @Override
    public void set(FootstepStatusMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       footstep_status_ = from.footstep_status_;
       footstep_index_ = from.footstep_index_;
@@ -164,7 +171,6 @@ public class FootstepStatusMessage implements ROS2Message<FootstepStatusMessage>
       actual_foot_position_in_world_.set(from.actual_foot_position_in_world_);
       actual_foot_orientation_in_world_.set(from.actual_foot_orientation_in_world_);
       swing_duration_ = from.swing_duration_;
-
    }
 
    public long getSequenceId()
@@ -237,7 +243,6 @@ public class FootstepStatusMessage implements ROS2Message<FootstepStatusMessage>
       this.swing_duration_ = swing_duration_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -270,7 +275,7 @@ public class FootstepStatusMessage implements ROS2Message<FootstepStatusMessage>
       builder.append("swing_duration_=");
       builder.append(swing_duration_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

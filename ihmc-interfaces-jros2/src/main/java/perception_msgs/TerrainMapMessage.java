@@ -55,6 +55,11 @@ public class TerrainMapMessage implements ROS2Message<TerrainMapMessage>
    public static final java.lang.String name = "perception_msgs::msg::dds_::TerrainMapMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of perception_msgs/msg/TerrainMapMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_ccab6c751c6ad3fb35c1ab1515e31bc999403a75b93c9f6ca9cf1666fa026a8a";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -81,36 +86,43 @@ public class TerrainMapMessage implements ROS2Message<TerrainMapMessage>
    /**
       Height map in metric values
    */
+   // Bounded sequence: at most 255000 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLFloatSequence height_map_;
    /**
       Obstacle clearance score, on a 0 to 1 scale
    */
+   // Bounded sequence: at most 255000 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLFloatSequence obstacle_clearance_score_;
    /**
       Traversability score, on a 0 to 1 scale
    */
+   // Bounded sequence: at most 255000 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLFloatSequence traversability_score_;
    /**
       Classifying traversability according to SnapResult
    */
+   // Bounded sequence: at most 255000 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLByteSequence traversability_class_;
    /**
       The raw data for the snap normal x value, which are stored as chars.
    */
+   // Bounded sequence: at most 255000 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLByteSequence snapped_normal_x_data_;
    /**
       The raw data for the snap normal y value, which are stored as chars.
    */
+   // Bounded sequence: at most 255000 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLByteSequence snapped_normal_y_data_;
    /**
       The raw data for the snap normal z value, which are stored as chars.
    */
+   // Bounded sequence: at most 255000 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLByteSequence snapped_normal_z_data_;
 
    public TerrainMapMessage()
    {
-      grid_center_x_ = (double) 0.0;
-      grid_center_y_ = (double) 0.0;
+      grid_center_x_ = 0.0;
+      grid_center_y_ = 0.0;
       height_map_ = new IDLFloatSequence(0, 255000);
       obstacle_clearance_score_ = new IDLFloatSequence(0, 255000);
       traversability_score_ = new IDLFloatSequence(0, 255000);
@@ -118,7 +130,6 @@ public class TerrainMapMessage implements ROS2Message<TerrainMapMessage>
       snapped_normal_x_data_ = new IDLByteSequence(0, 255000);
       snapped_normal_y_data_ = new IDLByteSequence(0, 255000);
       snapped_normal_z_data_ = new IDLByteSequence(0, 255000);
-
    }
 
    public TerrainMapMessage(TerrainMapMessage from)
@@ -132,12 +143,12 @@ public class TerrainMapMessage implements ROS2Message<TerrainMapMessage>
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // grid_center_x_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // grid_center_y_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // width_in_meters_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // cell_size_in_meters_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // cells_per_axis_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // grid_center_x_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // grid_center_y_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // width_in_meters_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // cell_size_in_meters_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // cells_per_axis_
       currentAlignment += height_map_.calculateSizeBytes(currentAlignment);
       currentAlignment += obstacle_clearance_score_.calculateSizeBytes(currentAlignment);
       currentAlignment += traversability_score_.calculateSizeBytes(currentAlignment);
@@ -165,7 +176,6 @@ public class TerrainMapMessage implements ROS2Message<TerrainMapMessage>
       snapped_normal_x_data_.serialize(buffer);
       snapped_normal_y_data_.serialize(buffer);
       snapped_normal_z_data_.serialize(buffer);
-
    }
 
    @Override
@@ -184,12 +194,16 @@ public class TerrainMapMessage implements ROS2Message<TerrainMapMessage>
       snapped_normal_x_data_.deserialize(buffer);
       snapped_normal_y_data_.deserialize(buffer);
       snapped_normal_z_data_.deserialize(buffer);
-
    }
 
    @Override
    public void set(TerrainMapMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       grid_center_x_ = from.grid_center_x_;
       grid_center_y_ = from.grid_center_y_;
@@ -203,7 +217,6 @@ public class TerrainMapMessage implements ROS2Message<TerrainMapMessage>
       snapped_normal_x_data_.set(from.snapped_normal_x_data_);
       snapped_normal_y_data_.set(from.snapped_normal_y_data_);
       snapped_normal_z_data_.set(from.snapped_normal_z_data_);
-
    }
 
    public long getSequenceId()
@@ -301,7 +314,6 @@ public class TerrainMapMessage implements ROS2Message<TerrainMapMessage>
       return snapped_normal_z_data_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -334,7 +346,7 @@ public class TerrainMapMessage implements ROS2Message<TerrainMapMessage>
       builder.append("snapped_normal_z_data_=");
       builder.append(snapped_normal_z_data_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

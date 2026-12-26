@@ -32,6 +32,11 @@ public class MomentumTrajectoryMessage implements ROS2Message<MomentumTrajectory
    public static final java.lang.String name = "controller_msgs::msg::dds_::MomentumTrajectoryMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/MomentumTrajectoryMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_5e769e2eb95f58205134b402ff5e49d1dab48752d791e719f303cebb0dbdcc1d";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -45,7 +50,6 @@ public class MomentumTrajectoryMessage implements ROS2Message<MomentumTrajectory
    public MomentumTrajectoryMessage()
    {
       angular_momentum_trajectory_ = new ihmc_common_msgs.EuclideanTrajectoryMessage();
-
    }
 
    public MomentumTrajectoryMessage(MomentumTrajectoryMessage from)
@@ -59,7 +63,7 @@ public class MomentumTrajectoryMessage implements ROS2Message<MomentumTrajectory
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
       currentAlignment += angular_momentum_trajectory_.calculateSizeBytes(currentAlignment);
 
       return currentAlignment - initialAlignment;
@@ -70,7 +74,6 @@ public class MomentumTrajectoryMessage implements ROS2Message<MomentumTrajectory
    {
       buffer.writeLong(sequence_id_);
       angular_momentum_trajectory_.serialize(buffer);
-
    }
 
    @Override
@@ -78,15 +81,18 @@ public class MomentumTrajectoryMessage implements ROS2Message<MomentumTrajectory
    {
       sequence_id_ = buffer.readLong();
       angular_momentum_trajectory_.deserialize(buffer);
-
    }
 
    @Override
    public void set(MomentumTrajectoryMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       angular_momentum_trajectory_.set(from.angular_momentum_trajectory_);
-
    }
 
    public long getSequenceId()
@@ -104,7 +110,6 @@ public class MomentumTrajectoryMessage implements ROS2Message<MomentumTrajectory
       return angular_momentum_trajectory_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -115,7 +120,7 @@ public class MomentumTrajectoryMessage implements ROS2Message<MomentumTrajectory
       builder.append("angular_momentum_trajectory_=");
       builder.append(angular_momentum_trajectory_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

@@ -22,6 +22,11 @@ public class FastWalkingGaitParametersMessage implements ROS2Message<FastWalking
 {
    public static final java.lang.String name = "controller_msgs::msg::dds_::FastWalkingGaitParametersMessage_";
 
+   /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/FastWalkingGaitParametersMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_12309761c166d0d0bd9834f9014a2def98776b8f583601991fbe3baf0063d49a";
+
    private double swing_height_;
    private double swing_duration_;
    private double double_support_fraction_;
@@ -41,9 +46,9 @@ public class FastWalkingGaitParametersMessage implements ROS2Message<FastWalking
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // swing_height_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // swing_duration_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // double_support_fraction_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // swing_height_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // swing_duration_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // double_support_fraction_
 
       return currentAlignment - initialAlignment;
    }
@@ -54,7 +59,6 @@ public class FastWalkingGaitParametersMessage implements ROS2Message<FastWalking
       buffer.writeDouble(swing_height_);
       buffer.writeDouble(swing_duration_);
       buffer.writeDouble(double_support_fraction_);
-
    }
 
    @Override
@@ -63,16 +67,19 @@ public class FastWalkingGaitParametersMessage implements ROS2Message<FastWalking
       swing_height_ = buffer.readDouble();
       swing_duration_ = buffer.readDouble();
       double_support_fraction_ = buffer.readDouble();
-
    }
 
    @Override
    public void set(FastWalkingGaitParametersMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       swing_height_ = from.swing_height_;
       swing_duration_ = from.swing_duration_;
       double_support_fraction_ = from.double_support_fraction_;
-
    }
 
    public double getSwingHeight()
@@ -105,7 +112,6 @@ public class FastWalkingGaitParametersMessage implements ROS2Message<FastWalking
       this.double_support_fraction_ = double_support_fraction_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -118,7 +124,7 @@ public class FastWalkingGaitParametersMessage implements ROS2Message<FastWalking
       builder.append("double_support_fraction_=");
       builder.append(double_support_fraction_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

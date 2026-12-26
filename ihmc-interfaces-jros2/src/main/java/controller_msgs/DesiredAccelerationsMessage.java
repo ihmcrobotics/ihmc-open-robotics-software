@@ -32,6 +32,11 @@ public class DesiredAccelerationsMessage implements ROS2Message<DesiredAccelerat
    public static final java.lang.String name = "controller_msgs::msg::dds_::DesiredAccelerationsMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/DesiredAccelerationsMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_0791f889f94b6f21f7304b2de0dacbceac664151ba2bf100be3f4a6d26ca4ca9";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -48,7 +53,6 @@ public class DesiredAccelerationsMessage implements ROS2Message<DesiredAccelerat
    {
       desired_joint_accelerations_ = new IDLDoubleSequence();
       queueing_properties_ = new ihmc_common_msgs.QueueableMessage();
-
    }
 
    public DesiredAccelerationsMessage(DesiredAccelerationsMessage from)
@@ -62,7 +66,7 @@ public class DesiredAccelerationsMessage implements ROS2Message<DesiredAccelerat
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
       currentAlignment += desired_joint_accelerations_.calculateSizeBytes(currentAlignment);
       currentAlignment += queueing_properties_.calculateSizeBytes(currentAlignment);
 
@@ -75,7 +79,6 @@ public class DesiredAccelerationsMessage implements ROS2Message<DesiredAccelerat
       buffer.writeLong(sequence_id_);
       desired_joint_accelerations_.serialize(buffer);
       queueing_properties_.serialize(buffer);
-
    }
 
    @Override
@@ -84,16 +87,19 @@ public class DesiredAccelerationsMessage implements ROS2Message<DesiredAccelerat
       sequence_id_ = buffer.readLong();
       desired_joint_accelerations_.deserialize(buffer);
       queueing_properties_.deserialize(buffer);
-
    }
 
    @Override
    public void set(DesiredAccelerationsMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       desired_joint_accelerations_.set(from.desired_joint_accelerations_);
       queueing_properties_.set(from.queueing_properties_);
-
    }
 
    public long getSequenceId()
@@ -116,7 +122,6 @@ public class DesiredAccelerationsMessage implements ROS2Message<DesiredAccelerat
       return queueing_properties_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -129,7 +134,7 @@ public class DesiredAccelerationsMessage implements ROS2Message<DesiredAccelerat
       builder.append("queueing_properties_=");
       builder.append(queueing_properties_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

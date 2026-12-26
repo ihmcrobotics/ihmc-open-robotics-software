@@ -26,19 +26,24 @@ public class YOLOv8ModelInfo implements ROS2Message<YOLOv8ModelInfo>
    public static final java.lang.String name = "perception_msgs::msg::dds_::YOLOv8ModelInfo_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of perception_msgs/msg/YOLOv8ModelInfo, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_427e9c24564cc840e2151cabe8672a61db9cf94ef5363dc69a3335fcb413aa64";
+
+   /**
       Model's name
    */
    private final StringBuilder model_name_;
    /**
       Names of object classes the model can detect
    */
+   // Bounded sequence: at most 96 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLStringSequence detectable_object_classes_;
 
    public YOLOv8ModelInfo()
    {
-      model_name_ = new StringBuilder();
-      detectable_object_classes_ = new IDLStringSequence(0);
-
+      model_name_ = new StringBuilder(16);
+      detectable_object_classes_ = new IDLStringSequence(0, 96);
    }
 
    public YOLOv8ModelInfo(YOLOv8ModelInfo from)
@@ -52,7 +57,7 @@ public class YOLOv8ModelInfo implements ROS2Message<YOLOv8ModelInfo>
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4) + (1 * model_name_.length()) + 1; // model_name_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4 + CDRBuffer.utf8Length(model_name_) + 1; // model_name_
       currentAlignment += detectable_object_classes_.calculateSizeBytes(currentAlignment);
 
       return currentAlignment - initialAlignment;
@@ -63,7 +68,6 @@ public class YOLOv8ModelInfo implements ROS2Message<YOLOv8ModelInfo>
    {
       buffer.writeString(model_name_);
       detectable_object_classes_.serialize(buffer);
-
    }
 
    @Override
@@ -71,16 +75,19 @@ public class YOLOv8ModelInfo implements ROS2Message<YOLOv8ModelInfo>
    {
       buffer.readString(model_name_);
       detectable_object_classes_.deserialize(buffer);
-
    }
 
    @Override
    public void set(YOLOv8ModelInfo from)
    {
-      model_name_.delete(0, model_name_.length());
-      model_name_.insert(0, from.model_name_);
-      detectable_object_classes_.set(from.detectable_object_classes_);
+      if (from == this)
+      {
+         return;
+      }
 
+      model_name_.setLength(0);
+      model_name_.append(from.model_name_);
+      detectable_object_classes_.set(from.detectable_object_classes_);
    }
 
    public StringBuilder getModelName()
@@ -88,21 +95,40 @@ public class YOLOv8ModelInfo implements ROS2Message<YOLOv8ModelInfo>
       return model_name_;
    }
 
+   /**
+    * Returns a new {@link java.lang.String} with the content of model_name (allocates). {@link #getModelName()} gives
+    * allocation-free access to the {@link java.lang.StringBuilder} itself.
+    */
    public java.lang.String getModelNameAsString()
    {
       return model_name_.toString();
    }
 
+   /**
+    * Replaces the content of model_name with {@code s}. Allocation-free while {@code s} fits in the capacity of the field.
+    */
    public void setModelName(java.lang.String s)
    {
-      this.model_name_.delete(0, this.model_name_.length());
-      this.model_name_.insert(0, s);
+      this.model_name_.setLength(0);
+      this.model_name_.append(s);
+   }
+
+   /**
+    * Replaces the content of model_name with {@code s}, for example a reused {@link java.lang.StringBuilder}. Allocation-free while
+    * {@code s} fits in the capacity of the field.
+    */
+   public void setModelName(java.lang.CharSequence s)
+   {
+      if (s != this.model_name_)
+      {
+         this.model_name_.setLength(0);
+         this.model_name_.append(s);
+      }
    }
    public IDLStringSequence getDetectableObjectClasses()
    {
       return detectable_object_classes_;
    }
-
 
    @Override
    public java.lang.String toString()
@@ -114,7 +140,7 @@ public class YOLOv8ModelInfo implements ROS2Message<YOLOv8ModelInfo>
       builder.append("detectable_object_classes_=");
       builder.append(detectable_object_classes_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

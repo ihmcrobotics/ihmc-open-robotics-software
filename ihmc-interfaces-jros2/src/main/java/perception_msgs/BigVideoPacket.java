@@ -25,16 +25,21 @@ public class BigVideoPacket implements ROS2Message<BigVideoPacket>
 {
    public static final java.lang.String name = "perception_msgs::msg::dds_::BigVideoPacket_";
 
+   /**
+    * RIHS01 type description hash (REP-2011) of perception_msgs/msg/BigVideoPacket, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_2d155ce5ae7a97f95a596ad4e608bc48b2c3222c92cbc072c0fee6a0e4b4a3b7";
+
    private long acquisition_time_seconds_since_epoch_;
    private long acquisition_time_additional_nanos_;
    private int image_width_;
    private int image_height_;
+   // Bounded sequence: at most 25000000 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLByteSequence data_;
 
    public BigVideoPacket()
    {
       data_ = new IDLByteSequence(0, 25000000);
-
    }
 
    public BigVideoPacket(BigVideoPacket from)
@@ -48,10 +53,10 @@ public class BigVideoPacket implements ROS2Message<BigVideoPacket>
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // acquisition_time_seconds_since_epoch_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // acquisition_time_additional_nanos_
-      currentAlignment += 2 + CDRBuffer.alignment(currentAlignment, 2); // image_width_
-      currentAlignment += 2 + CDRBuffer.alignment(currentAlignment, 2); // image_height_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // acquisition_time_seconds_since_epoch_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // acquisition_time_additional_nanos_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 2) + 2; // image_width_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 2) + 2; // image_height_
       currentAlignment += data_.calculateSizeBytes(currentAlignment);
 
       return currentAlignment - initialAlignment;
@@ -65,7 +70,6 @@ public class BigVideoPacket implements ROS2Message<BigVideoPacket>
       buffer.writeUInt16(image_width_);
       buffer.writeUInt16(image_height_);
       data_.serialize(buffer);
-
    }
 
    @Override
@@ -76,18 +80,21 @@ public class BigVideoPacket implements ROS2Message<BigVideoPacket>
       image_width_ = buffer.readUInt16();
       image_height_ = buffer.readUInt16();
       data_.deserialize(buffer);
-
    }
 
    @Override
    public void set(BigVideoPacket from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       acquisition_time_seconds_since_epoch_ = from.acquisition_time_seconds_since_epoch_;
       acquisition_time_additional_nanos_ = from.acquisition_time_additional_nanos_;
       image_width_ = from.image_width_;
       image_height_ = from.image_height_;
       data_.set(from.data_);
-
    }
 
    public long getAcquisitionTimeSecondsSinceEpoch()
@@ -135,7 +142,6 @@ public class BigVideoPacket implements ROS2Message<BigVideoPacket>
       return data_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -152,7 +158,7 @@ public class BigVideoPacket implements ROS2Message<BigVideoPacket>
       builder.append("data_=");
       builder.append(data_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

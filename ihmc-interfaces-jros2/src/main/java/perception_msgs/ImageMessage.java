@@ -75,6 +75,11 @@ public class ImageMessage implements ROS2Message<ImageMessage>
    public static final java.lang.String name = "perception_msgs::msg::dds_::ImageMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of perception_msgs/msg/ImageMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_5b1f5a9baa9b93296a0014d1730c16bbd2f6283ff6ffe7dd7977c783f1d43018";
+
+   /**
       Sequence number. Used for detecting out of order or dropped messages
    */
    private int sequence_number_;
@@ -141,10 +146,12 @@ public class ImageMessage implements ROS2Message<ImageMessage>
    /**
       If Ouster camera model, the calibrated beam altitude angles used to get 3D points.
    */
+   // Bounded sequence: at most 128 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLFloatSequence ouster_beam_altitude_angles_;
    /**
       If Ouster camera model, the calibrated beam azimuth angles used to get 3D points.
    */
+   // Bounded sequence: at most 128 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLFloatSequence ouster_beam_azimuth_angles_;
 
    public ImageMessage()
@@ -155,7 +162,6 @@ public class ImageMessage implements ROS2Message<ImageMessage>
       orientation_ = new us.ihmc.euclid.jros2.messages.EuclidQuaternionMessage();
       ouster_beam_altitude_angles_ = new IDLFloatSequence(0, 128);
       ouster_beam_azimuth_angles_ = new IDLFloatSequence(0, 128);
-
    }
 
    public ImageMessage(ImageMessage from)
@@ -169,21 +175,21 @@ public class ImageMessage implements ROS2Message<ImageMessage>
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // sequence_number_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // sequence_number_
       currentAlignment += acquisition_time_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 2 + CDRBuffer.alignment(currentAlignment, 2); // image_width_
-      currentAlignment += 2 + CDRBuffer.alignment(currentAlignment, 2); // image_height_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // depth_discretization_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 2) + 2; // image_width_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 2) + 2; // image_height_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // depth_discretization_
       currentAlignment += data_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // pixel_format_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // compression_type_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // pixel_format_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // compression_type_
       currentAlignment += position_.calculateSizeBytes(currentAlignment);
       currentAlignment += orientation_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // camera_model_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // focal_length_x_pixels_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // focal_length_y_pixels_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // principal_point_x_pixels_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // principal_point_y_pixels_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // camera_model_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // focal_length_x_pixels_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // focal_length_y_pixels_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // principal_point_x_pixels_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // principal_point_y_pixels_
       currentAlignment += ouster_beam_altitude_angles_.calculateSizeBytes(currentAlignment);
       currentAlignment += ouster_beam_azimuth_angles_.calculateSizeBytes(currentAlignment);
 
@@ -210,7 +216,6 @@ public class ImageMessage implements ROS2Message<ImageMessage>
       buffer.writeFloat(principal_point_y_pixels_);
       ouster_beam_altitude_angles_.serialize(buffer);
       ouster_beam_azimuth_angles_.serialize(buffer);
-
    }
 
    @Override
@@ -233,12 +238,16 @@ public class ImageMessage implements ROS2Message<ImageMessage>
       principal_point_y_pixels_ = buffer.readFloat();
       ouster_beam_altitude_angles_.deserialize(buffer);
       ouster_beam_azimuth_angles_.deserialize(buffer);
-
    }
 
    @Override
    public void set(ImageMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_number_ = from.sequence_number_;
       acquisition_time_.set(from.acquisition_time_);
       image_width_ = from.image_width_;
@@ -256,7 +265,6 @@ public class ImageMessage implements ROS2Message<ImageMessage>
       principal_point_y_pixels_ = from.principal_point_y_pixels_;
       ouster_beam_altitude_angles_.set(from.ouster_beam_altitude_angles_);
       ouster_beam_azimuth_angles_.set(from.ouster_beam_azimuth_angles_);
-
    }
 
    public int getSequenceNumber()
@@ -399,7 +407,6 @@ public class ImageMessage implements ROS2Message<ImageMessage>
       return ouster_beam_azimuth_angles_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -440,7 +447,7 @@ public class ImageMessage implements ROS2Message<ImageMessage>
       builder.append("ouster_beam_azimuth_angles_=");
       builder.append(ouster_beam_azimuth_angles_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

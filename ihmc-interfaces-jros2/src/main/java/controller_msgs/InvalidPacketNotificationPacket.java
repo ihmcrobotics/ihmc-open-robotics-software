@@ -25,6 +25,11 @@ public class InvalidPacketNotificationPacket implements ROS2Message<InvalidPacke
    public static final java.lang.String name = "controller_msgs::msg::dds_::InvalidPacketNotificationPacket_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/InvalidPacketNotificationPacket, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_7c517033beb098b7193694d04f49f8397777ebb36bfbcba961c03828ec03a5e6";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -33,9 +38,8 @@ public class InvalidPacketNotificationPacket implements ROS2Message<InvalidPacke
 
    public InvalidPacketNotificationPacket()
    {
-      packet_class_simple_name_ = new StringBuilder();
-      error_message_ = new StringBuilder();
-
+      packet_class_simple_name_ = new StringBuilder(16);
+      error_message_ = new StringBuilder(16);
    }
 
    public InvalidPacketNotificationPacket(InvalidPacketNotificationPacket from)
@@ -49,9 +53,9 @@ public class InvalidPacketNotificationPacket implements ROS2Message<InvalidPacke
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4) + (1 * packet_class_simple_name_.length()) + 1; // packet_class_simple_name_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4) + (1 * error_message_.length()) + 1; // error_message_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4 + CDRBuffer.utf8Length(packet_class_simple_name_) + 1; // packet_class_simple_name_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4 + CDRBuffer.utf8Length(error_message_) + 1; // error_message_
 
       return currentAlignment - initialAlignment;
    }
@@ -62,7 +66,6 @@ public class InvalidPacketNotificationPacket implements ROS2Message<InvalidPacke
       buffer.writeLong(sequence_id_);
       buffer.writeString(packet_class_simple_name_);
       buffer.writeString(error_message_);
-
    }
 
    @Override
@@ -71,18 +74,21 @@ public class InvalidPacketNotificationPacket implements ROS2Message<InvalidPacke
       sequence_id_ = buffer.readLong();
       buffer.readString(packet_class_simple_name_);
       buffer.readString(error_message_);
-
    }
 
    @Override
    public void set(InvalidPacketNotificationPacket from)
    {
-      sequence_id_ = from.sequence_id_;
-      packet_class_simple_name_.delete(0, packet_class_simple_name_.length());
-      packet_class_simple_name_.insert(0, from.packet_class_simple_name_);
-      error_message_.delete(0, error_message_.length());
-      error_message_.insert(0, from.error_message_);
+      if (from == this)
+      {
+         return;
+      }
 
+      sequence_id_ = from.sequence_id_;
+      packet_class_simple_name_.setLength(0);
+      packet_class_simple_name_.append(from.packet_class_simple_name_);
+      error_message_.setLength(0);
+      error_message_.append(from.error_message_);
    }
 
    public long getSequenceId()
@@ -100,30 +106,70 @@ public class InvalidPacketNotificationPacket implements ROS2Message<InvalidPacke
       return packet_class_simple_name_;
    }
 
+   /**
+    * Returns a new {@link java.lang.String} with the content of packet_class_simple_name (allocates). {@link #getPacketClassSimpleName()} gives
+    * allocation-free access to the {@link java.lang.StringBuilder} itself.
+    */
    public java.lang.String getPacketClassSimpleNameAsString()
    {
       return packet_class_simple_name_.toString();
    }
 
+   /**
+    * Replaces the content of packet_class_simple_name with {@code s}. Allocation-free while {@code s} fits in the capacity of the field.
+    */
    public void setPacketClassSimpleName(java.lang.String s)
    {
-      this.packet_class_simple_name_.delete(0, this.packet_class_simple_name_.length());
-      this.packet_class_simple_name_.insert(0, s);
+      this.packet_class_simple_name_.setLength(0);
+      this.packet_class_simple_name_.append(s);
+   }
+
+   /**
+    * Replaces the content of packet_class_simple_name with {@code s}, for example a reused {@link java.lang.StringBuilder}. Allocation-free while
+    * {@code s} fits in the capacity of the field.
+    */
+   public void setPacketClassSimpleName(java.lang.CharSequence s)
+   {
+      if (s != this.packet_class_simple_name_)
+      {
+         this.packet_class_simple_name_.setLength(0);
+         this.packet_class_simple_name_.append(s);
+      }
    }
    public StringBuilder getErrorMessage()
    {
       return error_message_;
    }
 
+   /**
+    * Returns a new {@link java.lang.String} with the content of error_message (allocates). {@link #getErrorMessage()} gives
+    * allocation-free access to the {@link java.lang.StringBuilder} itself.
+    */
    public java.lang.String getErrorMessageAsString()
    {
       return error_message_.toString();
    }
 
+   /**
+    * Replaces the content of error_message with {@code s}. Allocation-free while {@code s} fits in the capacity of the field.
+    */
    public void setErrorMessage(java.lang.String s)
    {
-      this.error_message_.delete(0, this.error_message_.length());
-      this.error_message_.insert(0, s);
+      this.error_message_.setLength(0);
+      this.error_message_.append(s);
+   }
+
+   /**
+    * Replaces the content of error_message with {@code s}, for example a reused {@link java.lang.StringBuilder}. Allocation-free while
+    * {@code s} fits in the capacity of the field.
+    */
+   public void setErrorMessage(java.lang.CharSequence s)
+   {
+      if (s != this.error_message_)
+      {
+         this.error_message_.setLength(0);
+         this.error_message_.append(s);
+      }
    }
 
    @Override
@@ -138,7 +184,7 @@ public class InvalidPacketNotificationPacket implements ROS2Message<InvalidPacke
       builder.append("error_message_=");
       builder.append(error_message_.toString());
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

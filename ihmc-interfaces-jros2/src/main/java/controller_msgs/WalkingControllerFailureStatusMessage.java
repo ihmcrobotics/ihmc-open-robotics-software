@@ -27,6 +27,11 @@ public class WalkingControllerFailureStatusMessage implements ROS2Message<Walkin
    public static final java.lang.String name = "controller_msgs::msg::dds_::WalkingControllerFailureStatusMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/WalkingControllerFailureStatusMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_d1958996a65b544288d57396dba6627bf890cc61cd8ee9e2e9eee45fee340587";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -38,7 +43,6 @@ public class WalkingControllerFailureStatusMessage implements ROS2Message<Walkin
    public WalkingControllerFailureStatusMessage()
    {
       falling_direction_ = new us.ihmc.euclid.jros2.messages.EuclidVector3DMessage();
-
    }
 
    public WalkingControllerFailureStatusMessage(WalkingControllerFailureStatusMessage from)
@@ -52,7 +56,7 @@ public class WalkingControllerFailureStatusMessage implements ROS2Message<Walkin
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
       currentAlignment += falling_direction_.calculateSizeBytes(currentAlignment);
 
       return currentAlignment - initialAlignment;
@@ -63,7 +67,6 @@ public class WalkingControllerFailureStatusMessage implements ROS2Message<Walkin
    {
       buffer.writeLong(sequence_id_);
       falling_direction_.serialize(buffer);
-
    }
 
    @Override
@@ -71,15 +74,18 @@ public class WalkingControllerFailureStatusMessage implements ROS2Message<Walkin
    {
       sequence_id_ = buffer.readLong();
       falling_direction_.deserialize(buffer);
-
    }
 
    @Override
    public void set(WalkingControllerFailureStatusMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       falling_direction_.set(from.falling_direction_);
-
    }
 
    public long getSequenceId()
@@ -97,7 +103,6 @@ public class WalkingControllerFailureStatusMessage implements ROS2Message<Walkin
       return falling_direction_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -108,7 +113,7 @@ public class WalkingControllerFailureStatusMessage implements ROS2Message<Walkin
       builder.append("falling_direction_=");
       builder.append(falling_direction_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

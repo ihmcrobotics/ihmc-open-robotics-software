@@ -19,6 +19,11 @@ public class PoseListMessage implements ROS2Message<PoseListMessage>
    public static final java.lang.String name = "ihmc_common_msgs::msg::dds_::PoseListMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of ihmc_common_msgs/msg/PoseListMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_b18a153f914049ab3cf1ba3d2d970dfdbf034792b04f3b29e08b62a47d5cd36f";
+
+   /**
       A list of poses
    */
    private final IDLObjectSequence<us.ihmc.euclid.jros2.messages.EuclidPose3DMessage> poses_;
@@ -26,7 +31,6 @@ public class PoseListMessage implements ROS2Message<PoseListMessage>
    public PoseListMessage()
    {
       poses_ = new IDLObjectSequence<us.ihmc.euclid.jros2.messages.EuclidPose3DMessage>(us.ihmc.euclid.jros2.messages.EuclidPose3DMessage.class);
-
    }
 
    public PoseListMessage(PoseListMessage from)
@@ -49,28 +53,29 @@ public class PoseListMessage implements ROS2Message<PoseListMessage>
    public void serialize(CDRBuffer buffer)
    {
       poses_.serialize(buffer);
-
    }
 
    @Override
    public void deserialize(CDRBuffer buffer)
    {
       poses_.deserialize(buffer);
-
    }
 
    @Override
    public void set(PoseListMessage from)
    {
-      poses_.set(from.poses_);
+      if (from == this)
+      {
+         return;
+      }
 
+      poses_.set(from.poses_, us.ihmc.euclid.jros2.messages.EuclidPose3DMessage::set); // copies the elements, never shares them
    }
 
    public IDLObjectSequence<us.ihmc.euclid.jros2.messages.EuclidPose3DMessage> getPoses()
    {
       return poses_;
    }
-
 
    @Override
    public java.lang.String toString()
@@ -80,7 +85,7 @@ public class PoseListMessage implements ROS2Message<PoseListMessage>
       builder.append("poses_=");
       builder.append(poses_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

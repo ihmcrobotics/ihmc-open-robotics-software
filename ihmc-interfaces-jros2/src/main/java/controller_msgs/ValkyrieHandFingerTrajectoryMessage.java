@@ -39,16 +39,21 @@ public class ValkyrieHandFingerTrajectoryMessage implements ROS2Message<Valkyrie
    public static final java.lang.String name = "controller_msgs::msg::dds_::ValkyrieHandFingerTrajectoryMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/ValkyrieHandFingerTrajectoryMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_c60a474fa93bb2b3ba0574acaabccc100f7d4bc8f798b0fa9ae2500ff953b8c6";
+
+   /**
       This message commands the finger controller to move robot valkyrie finger.
    */
-   public static final byte ROBOT_SIDE_LEFT = 0;
-   public static final byte ROBOT_SIDE_RIGHT = 1;
-   public static final byte THUMB_MOTOR_ROLL = 0;
-   public static final byte THUMB_MOTOR_PITCH1 = 1;
-   public static final byte THUMB_MOTOR_PITCH2 = 2;
-   public static final byte INDEX_FINGER_MOTOR_PITCH1 = 3;
-   public static final byte MIDDLE_FINGER_MOTOR_PITCH1 = 4;
-   public static final byte PINKY_MOTOR_PITCH1 = 5;
+   public static final byte ROBOT_SIDE_LEFT = (byte) 0;
+   public static final byte ROBOT_SIDE_RIGHT = (byte) 1;
+   public static final byte THUMB_MOTOR_ROLL = (byte) 0;
+   public static final byte THUMB_MOTOR_PITCH1 = (byte) 1;
+   public static final byte THUMB_MOTOR_PITCH2 = (byte) 2;
+   public static final byte INDEX_FINGER_MOTOR_PITCH1 = (byte) 3;
+   public static final byte MIDDLE_FINGER_MOTOR_PITCH1 = (byte) 4;
+   public static final byte PINKY_MOTOR_PITCH1 = (byte) 5;
    /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
@@ -60,6 +65,7 @@ public class ValkyrieHandFingerTrajectoryMessage implements ROS2Message<Valkyrie
    /**
       Specifies the list of finger motor names that we want to control.
    */
+   // Bounded sequence: at most 6 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLByteSequence valkyrie_finger_motor_names_;
    /**
       The indexing for the joints refers the list of finger motor names.
@@ -71,7 +77,6 @@ public class ValkyrieHandFingerTrajectoryMessage implements ROS2Message<Valkyrie
       robot_side_ = (byte) 255;
       valkyrie_finger_motor_names_ = new IDLByteSequence(0, 6);
       jointspace_trajectory_ = new controller_msgs.JointspaceTrajectoryMessage();
-
    }
 
    public ValkyrieHandFingerTrajectoryMessage(ValkyrieHandFingerTrajectoryMessage from)
@@ -85,8 +90,8 @@ public class ValkyrieHandFingerTrajectoryMessage implements ROS2Message<Valkyrie
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // robot_side_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // robot_side_
       currentAlignment += valkyrie_finger_motor_names_.calculateSizeBytes(currentAlignment);
       currentAlignment += jointspace_trajectory_.calculateSizeBytes(currentAlignment);
 
@@ -100,7 +105,6 @@ public class ValkyrieHandFingerTrajectoryMessage implements ROS2Message<Valkyrie
       buffer.writeByte(robot_side_);
       valkyrie_finger_motor_names_.serialize(buffer);
       jointspace_trajectory_.serialize(buffer);
-
    }
 
    @Override
@@ -110,17 +114,20 @@ public class ValkyrieHandFingerTrajectoryMessage implements ROS2Message<Valkyrie
       robot_side_ = buffer.readByte();
       valkyrie_finger_motor_names_.deserialize(buffer);
       jointspace_trajectory_.deserialize(buffer);
-
    }
 
    @Override
    public void set(ValkyrieHandFingerTrajectoryMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       robot_side_ = from.robot_side_;
       valkyrie_finger_motor_names_.set(from.valkyrie_finger_motor_names_);
       jointspace_trajectory_.set(from.jointspace_trajectory_);
-
    }
 
    public long getSequenceId()
@@ -153,7 +160,6 @@ public class ValkyrieHandFingerTrajectoryMessage implements ROS2Message<Valkyrie
       return jointspace_trajectory_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -184,7 +190,7 @@ public class ValkyrieHandFingerTrajectoryMessage implements ROS2Message<Valkyrie
       builder.append("jointspace_trajectory_=");
       builder.append(jointspace_trajectory_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

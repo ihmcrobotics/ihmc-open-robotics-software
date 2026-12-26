@@ -48,6 +48,11 @@ public class DetectedObjectPacket implements ROS2Message<DetectedObjectPacket>
    public static final java.lang.String name = "perception_msgs::msg::dds_::DetectedObjectPacket_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of perception_msgs/msg/DetectedObjectPacket, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_dd384f65d3c10bc038ef62d69f91d6677086c41771d86e5122264d1b88dfe762";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -82,14 +87,16 @@ public class DetectedObjectPacket implements ROS2Message<DetectedObjectPacket>
    /**
       Optional point cloud for ICP tracked object
    */
+   // Bounded sequence: at most 32768 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLObjectSequence<geometry_msgs.Point32> object_point_cloud_;
+   // Bounded sequence: at most 32768 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLObjectSequence<geometry_msgs.Point32> segmented_point_cloud_;
 
    public DetectedObjectPacket()
    {
       sensor_pose_ = new us.ihmc.euclid.jros2.messages.EuclidPose3DMessage();
       pose_ = new us.ihmc.euclid.jros2.messages.EuclidPose3DMessage();
-      object_type_ = new StringBuilder();
+      object_type_ = new StringBuilder(16);
       bounding_box_2d_vertices_ = new us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage[8];
       // bounding_box_2d_vertices is defined as a fixed-size array, so it is pre-allocated.
       for (int i = 0; i < bounding_box_2d_vertices_.length; ++i)
@@ -104,7 +111,6 @@ public class DetectedObjectPacket implements ROS2Message<DetectedObjectPacket>
       }
       object_point_cloud_ = new IDLObjectSequence<geometry_msgs.Point32>(0, 32768, geometry_msgs.Point32.class);
       segmented_point_cloud_ = new IDLObjectSequence<geometry_msgs.Point32>(0, 32768, geometry_msgs.Point32.class);
-
    }
 
    public DetectedObjectPacket(DetectedObjectPacket from)
@@ -118,12 +124,12 @@ public class DetectedObjectPacket implements ROS2Message<DetectedObjectPacket>
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // id_
       currentAlignment += sensor_pose_.calculateSizeBytes(currentAlignment);
       currentAlignment += pose_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // confidence_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4) + (1 * object_type_.length()) + 1; // object_type_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // confidence_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4 + CDRBuffer.utf8Length(object_type_) + 1; // object_type_
       for (int i = 0; i < bounding_box_2d_vertices_.length; ++i)
       {
          currentAlignment += bounding_box_2d_vertices_[i].calculateSizeBytes(currentAlignment);
@@ -157,7 +163,6 @@ public class DetectedObjectPacket implements ROS2Message<DetectedObjectPacket>
       }
       object_point_cloud_.serialize(buffer);
       segmented_point_cloud_.serialize(buffer);
-
    }
 
    @Override
@@ -179,19 +184,23 @@ public class DetectedObjectPacket implements ROS2Message<DetectedObjectPacket>
       }
       object_point_cloud_.deserialize(buffer);
       segmented_point_cloud_.deserialize(buffer);
-
    }
 
    @Override
    public void set(DetectedObjectPacket from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       id_ = from.id_;
       sensor_pose_.set(from.sensor_pose_);
       pose_.set(from.pose_);
       confidence_ = from.confidence_;
-      object_type_.delete(0, object_type_.length());
-      object_type_.insert(0, from.object_type_);
+      object_type_.setLength(0);
+      object_type_.append(from.object_type_);
       for (int i = 0; i < bounding_box_2d_vertices_.length; ++i)
       {
          bounding_box_2d_vertices_[i].set(from.bounding_box_2d_vertices_[i]);
@@ -200,9 +209,8 @@ public class DetectedObjectPacket implements ROS2Message<DetectedObjectPacket>
       {
          bounding_box_vertices_[i].set(from.bounding_box_vertices_[i]);
       }
-      object_point_cloud_.set(from.object_point_cloud_);
-      segmented_point_cloud_.set(from.segmented_point_cloud_);
-
+      object_point_cloud_.set(from.object_point_cloud_, geometry_msgs.Point32::set); // copies the elements, never shares them
+      segmented_point_cloud_.set(from.segmented_point_cloud_, geometry_msgs.Point32::set); // copies the elements, never shares them
    }
 
    public long getSequenceId()
@@ -250,15 +258,35 @@ public class DetectedObjectPacket implements ROS2Message<DetectedObjectPacket>
       return object_type_;
    }
 
+   /**
+    * Returns a new {@link java.lang.String} with the content of object_type (allocates). {@link #getObjectType()} gives
+    * allocation-free access to the {@link java.lang.StringBuilder} itself.
+    */
    public java.lang.String getObjectTypeAsString()
    {
       return object_type_.toString();
    }
 
+   /**
+    * Replaces the content of object_type with {@code s}. Allocation-free while {@code s} fits in the capacity of the field.
+    */
    public void setObjectType(java.lang.String s)
    {
-      this.object_type_.delete(0, this.object_type_.length());
-      this.object_type_.insert(0, s);
+      this.object_type_.setLength(0);
+      this.object_type_.append(s);
+   }
+
+   /**
+    * Replaces the content of object_type with {@code s}, for example a reused {@link java.lang.StringBuilder}. Allocation-free while
+    * {@code s} fits in the capacity of the field.
+    */
+   public void setObjectType(java.lang.CharSequence s)
+   {
+      if (s != this.object_type_)
+      {
+         this.object_type_.setLength(0);
+         this.object_type_.append(s);
+      }
    }
    public us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage[] getBoundingBox2dVertices()
    {
@@ -279,7 +307,6 @@ public class DetectedObjectPacket implements ROS2Message<DetectedObjectPacket>
    {
       return segmented_point_cloud_;
    }
-
 
    @Override
    public java.lang.String toString()
@@ -307,7 +334,7 @@ public class DetectedObjectPacket implements ROS2Message<DetectedObjectPacket>
       builder.append("segmented_point_cloud_=");
       builder.append(segmented_point_cloud_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

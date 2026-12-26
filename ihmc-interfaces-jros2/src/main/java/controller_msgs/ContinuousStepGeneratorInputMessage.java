@@ -34,6 +34,11 @@ public class ContinuousStepGeneratorInputMessage implements ROS2Message<Continuo
    public static final java.lang.String name = "controller_msgs::msg::dds_::ContinuousStepGeneratorInputMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/ContinuousStepGeneratorInputMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_25aaa0cac5db121616a52902c26e5c401f0024c9c2f1a71ad721bc80bb3ad07e";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -55,9 +60,6 @@ public class ContinuousStepGeneratorInputMessage implements ROS2Message<Continuo
 
    public ContinuousStepGeneratorInputMessage()
    {
-      walk_ = (boolean) false;
-      are_velocities_normalized_ = (boolean) false;
-
    }
 
    public ContinuousStepGeneratorInputMessage(ContinuousStepGeneratorInputMessage from)
@@ -71,12 +73,12 @@ public class ContinuousStepGeneratorInputMessage implements ROS2Message<Continuo
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // walk_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // forward_velocity_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // lateral_velocity_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // turn_velocity_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // are_velocities_normalized_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // walk_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // forward_velocity_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // lateral_velocity_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // turn_velocity_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // are_velocities_normalized_
 
       return currentAlignment - initialAlignment;
    }
@@ -90,7 +92,6 @@ public class ContinuousStepGeneratorInputMessage implements ROS2Message<Continuo
       buffer.writeDouble(lateral_velocity_);
       buffer.writeDouble(turn_velocity_);
       buffer.writeBoolean(are_velocities_normalized_);
-
    }
 
    @Override
@@ -102,19 +103,22 @@ public class ContinuousStepGeneratorInputMessage implements ROS2Message<Continuo
       lateral_velocity_ = buffer.readDouble();
       turn_velocity_ = buffer.readDouble();
       are_velocities_normalized_ = buffer.readBoolean();
-
    }
 
    @Override
    public void set(ContinuousStepGeneratorInputMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       walk_ = from.walk_;
       forward_velocity_ = from.forward_velocity_;
       lateral_velocity_ = from.lateral_velocity_;
       turn_velocity_ = from.turn_velocity_;
       are_velocities_normalized_ = from.are_velocities_normalized_;
-
    }
 
    public long getSequenceId()
@@ -177,7 +181,6 @@ public class ContinuousStepGeneratorInputMessage implements ROS2Message<Continuo
       this.are_velocities_normalized_ = are_velocities_normalized_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -196,7 +199,7 @@ public class ContinuousStepGeneratorInputMessage implements ROS2Message<Continuo
       builder.append("are_velocities_normalized_=");
       builder.append(are_velocities_normalized_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

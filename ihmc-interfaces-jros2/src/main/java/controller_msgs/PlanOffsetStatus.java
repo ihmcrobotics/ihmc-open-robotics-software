@@ -27,6 +27,11 @@ public class PlanOffsetStatus implements ROS2Message<PlanOffsetStatus>
    public static final java.lang.String name = "controller_msgs::msg::dds_::PlanOffsetStatus_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/PlanOffsetStatus, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_5823d78b372cfc87e87150245a42dd9b29de2f35b6d5c3cc6e859a08b7a5a874";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -38,7 +43,6 @@ public class PlanOffsetStatus implements ROS2Message<PlanOffsetStatus>
    public PlanOffsetStatus()
    {
       offset_vector_ = new us.ihmc.euclid.jros2.messages.EuclidVector3DMessage();
-
    }
 
    public PlanOffsetStatus(PlanOffsetStatus from)
@@ -52,7 +56,7 @@ public class PlanOffsetStatus implements ROS2Message<PlanOffsetStatus>
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
       currentAlignment += offset_vector_.calculateSizeBytes(currentAlignment);
 
       return currentAlignment - initialAlignment;
@@ -63,7 +67,6 @@ public class PlanOffsetStatus implements ROS2Message<PlanOffsetStatus>
    {
       buffer.writeLong(sequence_id_);
       offset_vector_.serialize(buffer);
-
    }
 
    @Override
@@ -71,15 +74,18 @@ public class PlanOffsetStatus implements ROS2Message<PlanOffsetStatus>
    {
       sequence_id_ = buffer.readLong();
       offset_vector_.deserialize(buffer);
-
    }
 
    @Override
    public void set(PlanOffsetStatus from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       offset_vector_.set(from.offset_vector_);
-
    }
 
    public long getSequenceId()
@@ -97,7 +103,6 @@ public class PlanOffsetStatus implements ROS2Message<PlanOffsetStatus>
       return offset_vector_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -108,7 +113,7 @@ public class PlanOffsetStatus implements ROS2Message<PlanOffsetStatus>
       builder.append("offset_vector_=");
       builder.append(offset_vector_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

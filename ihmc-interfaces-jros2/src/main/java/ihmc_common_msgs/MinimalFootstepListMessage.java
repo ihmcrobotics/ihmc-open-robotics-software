@@ -19,14 +19,19 @@ public class MinimalFootstepListMessage implements ROS2Message<MinimalFootstepLi
    public static final java.lang.String name = "ihmc_common_msgs::msg::dds_::MinimalFootstepListMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of ihmc_common_msgs/msg/MinimalFootstepListMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_c6c08a688c254f2faf362ca257874289abef91e97460b6061acbd066452c3960";
+
+   /**
       List of minimal footsteps
    */
+   // Bounded sequence: at most 200 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLObjectSequence<ihmc_common_msgs.MinimalFootstepMessage> minimal_footsteps_;
 
    public MinimalFootstepListMessage()
    {
       minimal_footsteps_ = new IDLObjectSequence<ihmc_common_msgs.MinimalFootstepMessage>(0, 200, ihmc_common_msgs.MinimalFootstepMessage.class);
-
    }
 
    public MinimalFootstepListMessage(MinimalFootstepListMessage from)
@@ -49,28 +54,29 @@ public class MinimalFootstepListMessage implements ROS2Message<MinimalFootstepLi
    public void serialize(CDRBuffer buffer)
    {
       minimal_footsteps_.serialize(buffer);
-
    }
 
    @Override
    public void deserialize(CDRBuffer buffer)
    {
       minimal_footsteps_.deserialize(buffer);
-
    }
 
    @Override
    public void set(MinimalFootstepListMessage from)
    {
-      minimal_footsteps_.set(from.minimal_footsteps_);
+      if (from == this)
+      {
+         return;
+      }
 
+      minimal_footsteps_.set(from.minimal_footsteps_, ihmc_common_msgs.MinimalFootstepMessage::set); // copies the elements, never shares them
    }
 
    public IDLObjectSequence<ihmc_common_msgs.MinimalFootstepMessage> getMinimalFootsteps()
    {
       return minimal_footsteps_;
    }
-
 
    @Override
    public java.lang.String toString()
@@ -80,7 +86,7 @@ public class MinimalFootstepListMessage implements ROS2Message<MinimalFootstepLi
       builder.append("minimal_footsteps_=");
       builder.append(minimal_footsteps_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

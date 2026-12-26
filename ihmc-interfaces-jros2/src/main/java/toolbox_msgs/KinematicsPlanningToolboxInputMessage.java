@@ -32,6 +32,11 @@ public class KinematicsPlanningToolboxInputMessage implements ROS2Message<Kinema
    public static final java.lang.String name = "toolbox_msgs::msg::dds_::KinematicsPlanningToolboxInputMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of toolbox_msgs/msg/KinematicsPlanningToolboxInputMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_2f6da2acf5720975bfbbd07188576248b53d79cf33138230600414f1b3deb393";
+
+   /**
       This message is part of the IHMC whole-body inverse kinematics module: KinematicsPlanningToolbox.
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
@@ -57,7 +62,6 @@ public class KinematicsPlanningToolboxInputMessage implements ROS2Message<Kinema
       rigid_body_messages_ = new IDLObjectSequence<toolbox_msgs.KinematicsPlanningToolboxRigidBodyMessage>(toolbox_msgs.KinematicsPlanningToolboxRigidBodyMessage.class);
       center_of_mass_message_ = new toolbox_msgs.KinematicsPlanningToolboxCenterOfMassMessage();
       kinematics_configuration_message_ = new toolbox_msgs.KinematicsToolboxConfigurationMessage();
-
    }
 
    public KinematicsPlanningToolboxInputMessage(KinematicsPlanningToolboxInputMessage from)
@@ -71,7 +75,7 @@ public class KinematicsPlanningToolboxInputMessage implements ROS2Message<Kinema
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
       currentAlignment += rigid_body_messages_.calculateSizeBytes(currentAlignment);
       currentAlignment += center_of_mass_message_.calculateSizeBytes(currentAlignment);
       currentAlignment += kinematics_configuration_message_.calculateSizeBytes(currentAlignment);
@@ -86,7 +90,6 @@ public class KinematicsPlanningToolboxInputMessage implements ROS2Message<Kinema
       rigid_body_messages_.serialize(buffer);
       center_of_mass_message_.serialize(buffer);
       kinematics_configuration_message_.serialize(buffer);
-
    }
 
    @Override
@@ -96,17 +99,20 @@ public class KinematicsPlanningToolboxInputMessage implements ROS2Message<Kinema
       rigid_body_messages_.deserialize(buffer);
       center_of_mass_message_.deserialize(buffer);
       kinematics_configuration_message_.deserialize(buffer);
-
    }
 
    @Override
    public void set(KinematicsPlanningToolboxInputMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
-      rigid_body_messages_.set(from.rigid_body_messages_);
+      rigid_body_messages_.set(from.rigid_body_messages_, toolbox_msgs.KinematicsPlanningToolboxRigidBodyMessage::set); // copies the elements, never shares them
       center_of_mass_message_.set(from.center_of_mass_message_);
       kinematics_configuration_message_.set(from.kinematics_configuration_message_);
-
    }
 
    public long getSequenceId()
@@ -134,7 +140,6 @@ public class KinematicsPlanningToolboxInputMessage implements ROS2Message<Kinema
       return kinematics_configuration_message_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -149,7 +154,7 @@ public class KinematicsPlanningToolboxInputMessage implements ROS2Message<Kinema
       builder.append("kinematics_configuration_message_=");
       builder.append(kinematics_configuration_message_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

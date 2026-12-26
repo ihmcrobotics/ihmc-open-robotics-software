@@ -38,6 +38,11 @@ public class OneDoFJointTrajectoryMessage implements ROS2Message<OneDoFJointTraj
    public static final java.lang.String name = "controller_msgs::msg::dds_::OneDoFJointTrajectoryMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/OneDoFJointTrajectoryMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_b2fee96dd493b45222d46c95e5d40ea817a2ca6f197297cea619d4fcaf5fe2d6";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -45,6 +50,7 @@ public class OneDoFJointTrajectoryMessage implements ROS2Message<OneDoFJointTraj
       The list of trajectory points to go through while executing the trajectory.
       The time has to be strictly increasing.
    */
+   // Bounded sequence: at most 10000 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLObjectSequence<ihmc_common_msgs.TrajectoryPoint1DMessage> trajectory_points_;
    /**
       Weight used to encode the priority for achieving this trajectory:
@@ -58,8 +64,7 @@ public class OneDoFJointTrajectoryMessage implements ROS2Message<OneDoFJointTraj
    public OneDoFJointTrajectoryMessage()
    {
       trajectory_points_ = new IDLObjectSequence<ihmc_common_msgs.TrajectoryPoint1DMessage>(0, 10000, ihmc_common_msgs.TrajectoryPoint1DMessage.class);
-      weight_ = (double) -1;
-
+      weight_ = -1.0;
    }
 
    public OneDoFJointTrajectoryMessage(OneDoFJointTrajectoryMessage from)
@@ -73,9 +78,9 @@ public class OneDoFJointTrajectoryMessage implements ROS2Message<OneDoFJointTraj
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
       currentAlignment += trajectory_points_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // weight_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // weight_
 
       return currentAlignment - initialAlignment;
    }
@@ -86,7 +91,6 @@ public class OneDoFJointTrajectoryMessage implements ROS2Message<OneDoFJointTraj
       buffer.writeLong(sequence_id_);
       trajectory_points_.serialize(buffer);
       buffer.writeDouble(weight_);
-
    }
 
    @Override
@@ -95,16 +99,19 @@ public class OneDoFJointTrajectoryMessage implements ROS2Message<OneDoFJointTraj
       sequence_id_ = buffer.readLong();
       trajectory_points_.deserialize(buffer);
       weight_ = buffer.readDouble();
-
    }
 
    @Override
    public void set(OneDoFJointTrajectoryMessage from)
    {
-      sequence_id_ = from.sequence_id_;
-      trajectory_points_.set(from.trajectory_points_);
-      weight_ = from.weight_;
+      if (from == this)
+      {
+         return;
+      }
 
+      sequence_id_ = from.sequence_id_;
+      trajectory_points_.set(from.trajectory_points_, ihmc_common_msgs.TrajectoryPoint1DMessage::set); // copies the elements, never shares them
+      weight_ = from.weight_;
    }
 
    public long getSequenceId()
@@ -132,7 +139,6 @@ public class OneDoFJointTrajectoryMessage implements ROS2Message<OneDoFJointTraj
       this.weight_ = weight_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -145,7 +151,7 @@ public class OneDoFJointTrajectoryMessage implements ROS2Message<OneDoFJointTraj
       builder.append("weight_=");
       builder.append(weight_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

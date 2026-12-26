@@ -26,6 +26,11 @@ public class PelvisPoseErrorPacket implements ROS2Message<PelvisPoseErrorPacket>
    public static final java.lang.String name = "controller_msgs::msg::dds_::PelvisPoseErrorPacket_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/PelvisPoseErrorPacket, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_6397f1a2db936ba8e87d56fbba6914d6cd9699b548b498657d4a0dbd5590f420";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -35,8 +40,6 @@ public class PelvisPoseErrorPacket implements ROS2Message<PelvisPoseErrorPacket>
 
    public PelvisPoseErrorPacket()
    {
-      has_map_been_reset_ = (boolean) false;
-
    }
 
    public PelvisPoseErrorPacket(PelvisPoseErrorPacket from)
@@ -50,10 +53,10 @@ public class PelvisPoseErrorPacket implements ROS2Message<PelvisPoseErrorPacket>
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // residual_error_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // total_error_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // has_map_been_reset_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // residual_error_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // total_error_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // has_map_been_reset_
 
       return currentAlignment - initialAlignment;
    }
@@ -65,7 +68,6 @@ public class PelvisPoseErrorPacket implements ROS2Message<PelvisPoseErrorPacket>
       buffer.writeFloat(residual_error_);
       buffer.writeFloat(total_error_);
       buffer.writeBoolean(has_map_been_reset_);
-
    }
 
    @Override
@@ -75,17 +77,20 @@ public class PelvisPoseErrorPacket implements ROS2Message<PelvisPoseErrorPacket>
       residual_error_ = buffer.readFloat();
       total_error_ = buffer.readFloat();
       has_map_been_reset_ = buffer.readBoolean();
-
    }
 
    @Override
    public void set(PelvisPoseErrorPacket from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       residual_error_ = from.residual_error_;
       total_error_ = from.total_error_;
       has_map_been_reset_ = from.has_map_been_reset_;
-
    }
 
    public long getSequenceId()
@@ -128,7 +133,6 @@ public class PelvisPoseErrorPacket implements ROS2Message<PelvisPoseErrorPacket>
       this.has_map_been_reset_ = has_map_been_reset_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -143,7 +147,7 @@ public class PelvisPoseErrorPacket implements ROS2Message<PelvisPoseErrorPacket>
       builder.append("has_map_been_reset_=");
       builder.append(has_map_been_reset_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

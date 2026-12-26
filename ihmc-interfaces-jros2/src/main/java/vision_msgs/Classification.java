@@ -35,9 +35,14 @@ ObjectHypothesis[] results
 # data.
 }</pre>
 */
-public class Classification implements ROS2Message<Classification>
+public class Classification implements ROS2Message<Classification>, ROS2Message.WithHeader
 {
    public static final java.lang.String name = "vision_msgs::msg::dds_::Classification_";
+
+   /**
+    * RIHS01 type description hash (REP-2011) of vision_msgs/msg/Classification, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_f74db28d0eaef3afb78f48bf2161cd709a1383a0309d3454383b25be11345143";
 
    private final std_msgs.Header header_;
    /**
@@ -51,7 +56,6 @@ public class Classification implements ROS2Message<Classification>
    {
       header_ = new std_msgs.Header();
       results_ = new IDLObjectSequence<vision_msgs.ObjectHypothesis>(vision_msgs.ObjectHypothesis.class);
-
    }
 
    public Classification(Classification from)
@@ -76,7 +80,6 @@ public class Classification implements ROS2Message<Classification>
    {
       header_.serialize(buffer);
       results_.serialize(buffer);
-
    }
 
    @Override
@@ -84,15 +87,18 @@ public class Classification implements ROS2Message<Classification>
    {
       header_.deserialize(buffer);
       results_.deserialize(buffer);
-
    }
 
    @Override
    public void set(Classification from)
    {
-      header_.set(from.header_);
-      results_.set(from.results_);
+      if (from == this)
+      {
+         return;
+      }
 
+      header_.set(from.header_);
+      results_.set(from.results_, vision_msgs.ObjectHypothesis::set); // copies the elements, never shares them
    }
 
    public std_msgs.Header getHeader()
@@ -105,7 +111,6 @@ public class Classification implements ROS2Message<Classification>
       return results_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -116,7 +121,7 @@ public class Classification implements ROS2Message<Classification>
       builder.append("results_=");
       builder.append(results_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

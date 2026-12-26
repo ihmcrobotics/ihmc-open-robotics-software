@@ -22,6 +22,11 @@ public class UUIDMessage implements ROS2Message<UUIDMessage>
 {
    public static final java.lang.String name = "ihmc_common_msgs::msg::dds_::UUIDMessage_";
 
+   /**
+    * RIHS01 type description hash (REP-2011) of ihmc_common_msgs/msg/UUIDMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_8c2909d22320e6d5cae47d30d5fc757d3cfc2bec0b7e7d9a81047bbc97242b12";
+
    private long least_significant_bits_;
    private long most_significant_bits_;
 
@@ -40,8 +45,8 @@ public class UUIDMessage implements ROS2Message<UUIDMessage>
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // least_significant_bits_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // most_significant_bits_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // least_significant_bits_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // most_significant_bits_
 
       return currentAlignment - initialAlignment;
    }
@@ -51,7 +56,6 @@ public class UUIDMessage implements ROS2Message<UUIDMessage>
    {
       buffer.writeLong(least_significant_bits_);
       buffer.writeLong(most_significant_bits_);
-
    }
 
    @Override
@@ -59,15 +63,18 @@ public class UUIDMessage implements ROS2Message<UUIDMessage>
    {
       least_significant_bits_ = buffer.readLong();
       most_significant_bits_ = buffer.readLong();
-
    }
 
    @Override
    public void set(UUIDMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       least_significant_bits_ = from.least_significant_bits_;
       most_significant_bits_ = from.most_significant_bits_;
-
    }
 
    public long getLeastSignificantBits()
@@ -90,7 +97,6 @@ public class UUIDMessage implements ROS2Message<UUIDMessage>
       this.most_significant_bits_ = most_significant_bits_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -101,7 +107,7 @@ public class UUIDMessage implements ROS2Message<UUIDMessage>
       builder.append("most_significant_bits_=");
       builder.append(most_significant_bits_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

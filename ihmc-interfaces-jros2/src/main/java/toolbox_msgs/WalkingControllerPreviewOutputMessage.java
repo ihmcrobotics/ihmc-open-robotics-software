@@ -29,6 +29,11 @@ public class WalkingControllerPreviewOutputMessage implements ROS2Message<Walkin
    public static final java.lang.String name = "toolbox_msgs::msg::dds_::WalkingControllerPreviewOutputMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of toolbox_msgs/msg/WalkingControllerPreviewOutputMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_9a6985856677a78498c5c294cbe70ac519b4b4fa2566aedd50e40ec781664213";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -39,12 +44,12 @@ public class WalkingControllerPreviewOutputMessage implements ROS2Message<Walkin
    /**
       List of configurations for each key frames.
    */
+   // Bounded sequence: at most 1000 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLObjectSequence<toolbox_msgs.KinematicsToolboxOutputStatus> robot_configurations_;
 
    public WalkingControllerPreviewOutputMessage()
    {
       robot_configurations_ = new IDLObjectSequence<toolbox_msgs.KinematicsToolboxOutputStatus>(0, 1000, toolbox_msgs.KinematicsToolboxOutputStatus.class);
-
    }
 
    public WalkingControllerPreviewOutputMessage(WalkingControllerPreviewOutputMessage from)
@@ -58,8 +63,8 @@ public class WalkingControllerPreviewOutputMessage implements ROS2Message<Walkin
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // frame_dt_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // frame_dt_
       currentAlignment += robot_configurations_.calculateSizeBytes(currentAlignment);
 
       return currentAlignment - initialAlignment;
@@ -71,7 +76,6 @@ public class WalkingControllerPreviewOutputMessage implements ROS2Message<Walkin
       buffer.writeLong(sequence_id_);
       buffer.writeDouble(frame_dt_);
       robot_configurations_.serialize(buffer);
-
    }
 
    @Override
@@ -80,16 +84,19 @@ public class WalkingControllerPreviewOutputMessage implements ROS2Message<Walkin
       sequence_id_ = buffer.readLong();
       frame_dt_ = buffer.readDouble();
       robot_configurations_.deserialize(buffer);
-
    }
 
    @Override
    public void set(WalkingControllerPreviewOutputMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       frame_dt_ = from.frame_dt_;
-      robot_configurations_.set(from.robot_configurations_);
-
+      robot_configurations_.set(from.robot_configurations_, toolbox_msgs.KinematicsToolboxOutputStatus::set); // copies the elements, never shares them
    }
 
    public long getSequenceId()
@@ -117,7 +124,6 @@ public class WalkingControllerPreviewOutputMessage implements ROS2Message<Walkin
       return robot_configurations_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -130,7 +136,7 @@ public class WalkingControllerPreviewOutputMessage implements ROS2Message<Walkin
       builder.append("robot_configurations_=");
       builder.append(robot_configurations_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

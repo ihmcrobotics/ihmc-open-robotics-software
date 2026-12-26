@@ -19,6 +19,11 @@ public class ChunkedMapMessage implements ROS2Message<ChunkedMapMessage>
    public static final java.lang.String name = "perception_msgs::msg::dds_::ChunkedMapMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of perception_msgs/msg/ChunkedMapMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_6b3e986abd391ab0055e6114c3c6a7d93882d21277a601573129e3d33b8332ed";
+
+   /**
       Contains all the chunks to created the map (chunked map)
    */
    private final IDLObjectSequence<perception_msgs.ChunkMessage> chunks_;
@@ -26,7 +31,6 @@ public class ChunkedMapMessage implements ROS2Message<ChunkedMapMessage>
    public ChunkedMapMessage()
    {
       chunks_ = new IDLObjectSequence<perception_msgs.ChunkMessage>(perception_msgs.ChunkMessage.class);
-
    }
 
    public ChunkedMapMessage(ChunkedMapMessage from)
@@ -49,28 +53,29 @@ public class ChunkedMapMessage implements ROS2Message<ChunkedMapMessage>
    public void serialize(CDRBuffer buffer)
    {
       chunks_.serialize(buffer);
-
    }
 
    @Override
    public void deserialize(CDRBuffer buffer)
    {
       chunks_.deserialize(buffer);
-
    }
 
    @Override
    public void set(ChunkedMapMessage from)
    {
-      chunks_.set(from.chunks_);
+      if (from == this)
+      {
+         return;
+      }
 
+      chunks_.set(from.chunks_, perception_msgs.ChunkMessage::set); // copies the elements, never shares them
    }
 
    public IDLObjectSequence<perception_msgs.ChunkMessage> getChunks()
    {
       return chunks_;
    }
-
 
    @Override
    public java.lang.String toString()
@@ -80,7 +85,7 @@ public class ChunkedMapMessage implements ROS2Message<ChunkedMapMessage>
       builder.append("chunks_=");
       builder.append(chunks_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

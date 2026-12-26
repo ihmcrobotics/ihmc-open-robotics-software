@@ -12,6 +12,7 @@ public class PubSubSubscriberStats extends PubSubCommonStats
    {
       super(node);
       this.subscription = subscription;
+      this.subscription.setStatisticsEnabled(true);
    }
 
    @Override

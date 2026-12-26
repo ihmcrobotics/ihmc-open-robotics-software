@@ -35,6 +35,11 @@ public class WaypointBasedTrajectoryMessage implements ROS2Message<WaypointBased
    public static final java.lang.String name = "toolbox_msgs::msg::dds_::WaypointBasedTrajectoryMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of toolbox_msgs/msg/WaypointBasedTrajectoryMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_ef34628d2c335b4adf39c5fbe592a835432bfb13d96c4ca99f439cce355ed333";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -55,8 +60,7 @@ public class WaypointBasedTrajectoryMessage implements ROS2Message<WaypointBased
       linear_selection_matrix_ = new ihmc_common_msgs.SelectionMatrix3DMessage();
       control_frame_position_in_end_effector_ = new us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage();
       control_frame_orientation_in_end_effector_ = new us.ihmc.euclid.jros2.messages.EuclidQuaternionMessage();
-      weight_ = (double) -1;
-
+      weight_ = -1.0;
    }
 
    public WaypointBasedTrajectoryMessage(WaypointBasedTrajectoryMessage from)
@@ -70,15 +74,15 @@ public class WaypointBasedTrajectoryMessage implements ROS2Message<WaypointBased
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // end_effector_hash_code_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // end_effector_hash_code_
       currentAlignment += waypoint_times_.calculateSizeBytes(currentAlignment);
       currentAlignment += waypoints_.calculateSizeBytes(currentAlignment);
       currentAlignment += angular_selection_matrix_.calculateSizeBytes(currentAlignment);
       currentAlignment += linear_selection_matrix_.calculateSizeBytes(currentAlignment);
       currentAlignment += control_frame_position_in_end_effector_.calculateSizeBytes(currentAlignment);
       currentAlignment += control_frame_orientation_in_end_effector_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // weight_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // weight_
 
       return currentAlignment - initialAlignment;
    }
@@ -95,7 +99,6 @@ public class WaypointBasedTrajectoryMessage implements ROS2Message<WaypointBased
       control_frame_position_in_end_effector_.serialize(buffer);
       control_frame_orientation_in_end_effector_.serialize(buffer);
       buffer.writeDouble(weight_);
-
    }
 
    @Override
@@ -110,22 +113,25 @@ public class WaypointBasedTrajectoryMessage implements ROS2Message<WaypointBased
       control_frame_position_in_end_effector_.deserialize(buffer);
       control_frame_orientation_in_end_effector_.deserialize(buffer);
       weight_ = buffer.readDouble();
-
    }
 
    @Override
    public void set(WaypointBasedTrajectoryMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       end_effector_hash_code_ = from.end_effector_hash_code_;
       waypoint_times_.set(from.waypoint_times_);
-      waypoints_.set(from.waypoints_);
+      waypoints_.set(from.waypoints_, us.ihmc.euclid.jros2.messages.EuclidPose3DMessage::set); // copies the elements, never shares them
       angular_selection_matrix_.set(from.angular_selection_matrix_);
       linear_selection_matrix_.set(from.linear_selection_matrix_);
       control_frame_position_in_end_effector_.set(from.control_frame_position_in_end_effector_);
       control_frame_orientation_in_end_effector_.set(from.control_frame_orientation_in_end_effector_);
       weight_ = from.weight_;
-
    }
 
    public long getSequenceId()
@@ -188,7 +194,6 @@ public class WaypointBasedTrajectoryMessage implements ROS2Message<WaypointBased
       this.weight_ = weight_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -213,7 +218,7 @@ public class WaypointBasedTrajectoryMessage implements ROS2Message<WaypointBased
       builder.append("weight_=");
       builder.append(weight_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

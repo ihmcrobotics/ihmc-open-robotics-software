@@ -61,6 +61,11 @@ public class WholeBodyTrajectoryMessage implements ROS2Message<WholeBodyTrajecto
    public static final java.lang.String name = "controller_msgs::msg::dds_::WholeBodyTrajectoryMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/WholeBodyTrajectoryMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_0b8ed3111d89f29a2ebdba24b48facc1924d58526834d3daad1e95e5a6c9c021";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -137,7 +142,6 @@ public class WholeBodyTrajectoryMessage implements ROS2Message<WholeBodyTrajecto
       neck_trajectory_message_ = new controller_msgs.NeckTrajectoryMessage();
       head_trajectory_message_ = new controller_msgs.HeadTrajectoryMessage();
       center_of_mass_trajectory_message_ = new controller_msgs.CenterOfMassTrajectoryMessage();
-
    }
 
    public WholeBodyTrajectoryMessage(WholeBodyTrajectoryMessage from)
@@ -151,7 +155,7 @@ public class WholeBodyTrajectoryMessage implements ROS2Message<WholeBodyTrajecto
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
       currentAlignment += left_hand_trajectory_message_.calculateSizeBytes(currentAlignment);
       currentAlignment += right_hand_trajectory_message_.calculateSizeBytes(currentAlignment);
       currentAlignment += left_arm_trajectory_message_.calculateSizeBytes(currentAlignment);
@@ -188,7 +192,6 @@ public class WholeBodyTrajectoryMessage implements ROS2Message<WholeBodyTrajecto
       neck_trajectory_message_.serialize(buffer);
       head_trajectory_message_.serialize(buffer);
       center_of_mass_trajectory_message_.serialize(buffer);
-
    }
 
    @Override
@@ -209,12 +212,16 @@ public class WholeBodyTrajectoryMessage implements ROS2Message<WholeBodyTrajecto
       neck_trajectory_message_.deserialize(buffer);
       head_trajectory_message_.deserialize(buffer);
       center_of_mass_trajectory_message_.deserialize(buffer);
-
    }
 
    @Override
    public void set(WholeBodyTrajectoryMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       left_hand_trajectory_message_.set(from.left_hand_trajectory_message_);
       right_hand_trajectory_message_.set(from.right_hand_trajectory_message_);
@@ -230,7 +237,6 @@ public class WholeBodyTrajectoryMessage implements ROS2Message<WholeBodyTrajecto
       neck_trajectory_message_.set(from.neck_trajectory_message_);
       head_trajectory_message_.set(from.head_trajectory_message_);
       center_of_mass_trajectory_message_.set(from.center_of_mass_trajectory_message_);
-
    }
 
    public long getSequenceId()
@@ -313,7 +319,6 @@ public class WholeBodyTrajectoryMessage implements ROS2Message<WholeBodyTrajecto
       return center_of_mass_trajectory_message_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -350,7 +355,7 @@ public class WholeBodyTrajectoryMessage implements ROS2Message<WholeBodyTrajecto
       builder.append("center_of_mass_trajectory_message_=");
       builder.append(center_of_mass_trajectory_message_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

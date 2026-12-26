@@ -63,14 +63,19 @@ public class JointDesiredOutputMessage implements ROS2Message<JointDesiredOutput
    public static final java.lang.String name = "controller_msgs::msg::dds_::JointDesiredOutputMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/JointDesiredOutputMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_57bc3ca4efc34a55de1301a35b7c2b778f248cff9d66756ad409a9f19196602c";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
    private final StringBuilder joint_name_;
-   public static final byte CONTROL_MODE_POSITION = 0;
-   public static final byte CONTROL_VELOCITY = 1;
-   public static final byte CONTROL_EFFORT = 2;
-   public static final byte CONTROL_DISABLED = 3;
+   public static final byte CONTROL_MODE_POSITION = (byte) 0;
+   public static final byte CONTROL_VELOCITY = (byte) 1;
+   public static final byte CONTROL_EFFORT = (byte) 2;
+   public static final byte CONTROL_DISABLED = (byte) 3;
    private byte control_mode_;
    private boolean has_desired_torque_;
    private boolean has_desired_position_;
@@ -103,23 +108,8 @@ public class JointDesiredOutputMessage implements ROS2Message<JointDesiredOutput
 
    public JointDesiredOutputMessage()
    {
-      joint_name_ = new StringBuilder();
+      joint_name_ = new StringBuilder(16);
       control_mode_ = (byte) 255;
-      has_desired_torque_ = (boolean) false;
-      has_desired_position_ = (boolean) false;
-      has_desired_velocity_ = (boolean) false;
-      has_desired_acceleration_ = (boolean) false;
-      has_stiffness_ = (boolean) false;
-      has_damping_ = (boolean) false;
-      has_master_gain_ = (boolean) false;
-      has_velocity_scaling_ = (boolean) false;
-      has_position_integration_break_frequency_ = (boolean) false;
-      has_velocity_integration_break_frequency_ = (boolean) false;
-      has_position_integration_max_error_ = (boolean) false;
-      has_velocity_integration_max_error_ = (boolean) false;
-      has_position_feedback_max_error_ = (boolean) false;
-      has_velocity_feedback_max_error_ = (boolean) false;
-
    }
 
    public JointDesiredOutputMessage(JointDesiredOutputMessage from)
@@ -133,37 +123,37 @@ public class JointDesiredOutputMessage implements ROS2Message<JointDesiredOutput
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4) + (1 * joint_name_.length()) + 1; // joint_name_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // control_mode_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // has_desired_torque_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // has_desired_position_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // has_desired_velocity_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // has_desired_acceleration_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // has_stiffness_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // has_damping_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // has_master_gain_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // has_velocity_scaling_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // has_position_integration_break_frequency_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // has_velocity_integration_break_frequency_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // has_position_integration_max_error_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // has_velocity_integration_max_error_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // has_position_feedback_max_error_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // has_velocity_feedback_max_error_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // desired_torque_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // desired_position_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // desired_velocity_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // desired_acceleration_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // stiffness_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // damping_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // master_gain_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // velocity_scaling_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // position_integration_break_frequency_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // velocity_integration_break_frequency_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // position_integration_max_error_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // velocity_integration_max_error_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // position_feedback_max_error_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // velocity_feedback_max_error_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4 + CDRBuffer.utf8Length(joint_name_) + 1; // joint_name_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // control_mode_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // has_desired_torque_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // has_desired_position_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // has_desired_velocity_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // has_desired_acceleration_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // has_stiffness_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // has_damping_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // has_master_gain_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // has_velocity_scaling_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // has_position_integration_break_frequency_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // has_velocity_integration_break_frequency_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // has_position_integration_max_error_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // has_velocity_integration_max_error_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // has_position_feedback_max_error_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // has_velocity_feedback_max_error_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // desired_torque_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // desired_position_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // desired_velocity_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // desired_acceleration_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // stiffness_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // damping_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // master_gain_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // velocity_scaling_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // position_integration_break_frequency_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // velocity_integration_break_frequency_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // position_integration_max_error_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // velocity_integration_max_error_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // position_feedback_max_error_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // velocity_feedback_max_error_
 
       return currentAlignment - initialAlignment;
    }
@@ -202,7 +192,6 @@ public class JointDesiredOutputMessage implements ROS2Message<JointDesiredOutput
       buffer.writeDouble(velocity_integration_max_error_);
       buffer.writeDouble(position_feedback_max_error_);
       buffer.writeDouble(velocity_feedback_max_error_);
-
    }
 
    @Override
@@ -239,15 +228,19 @@ public class JointDesiredOutputMessage implements ROS2Message<JointDesiredOutput
       velocity_integration_max_error_ = buffer.readDouble();
       position_feedback_max_error_ = buffer.readDouble();
       velocity_feedback_max_error_ = buffer.readDouble();
-
    }
 
    @Override
    public void set(JointDesiredOutputMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
-      joint_name_.delete(0, joint_name_.length());
-      joint_name_.insert(0, from.joint_name_);
+      joint_name_.setLength(0);
+      joint_name_.append(from.joint_name_);
       control_mode_ = from.control_mode_;
       has_desired_torque_ = from.has_desired_torque_;
       has_desired_position_ = from.has_desired_position_;
@@ -277,7 +270,6 @@ public class JointDesiredOutputMessage implements ROS2Message<JointDesiredOutput
       velocity_integration_max_error_ = from.velocity_integration_max_error_;
       position_feedback_max_error_ = from.position_feedback_max_error_;
       velocity_feedback_max_error_ = from.velocity_feedback_max_error_;
-
    }
 
    public long getSequenceId()
@@ -295,15 +287,35 @@ public class JointDesiredOutputMessage implements ROS2Message<JointDesiredOutput
       return joint_name_;
    }
 
+   /**
+    * Returns a new {@link java.lang.String} with the content of joint_name (allocates). {@link #getJointName()} gives
+    * allocation-free access to the {@link java.lang.StringBuilder} itself.
+    */
    public java.lang.String getJointNameAsString()
    {
       return joint_name_.toString();
    }
 
+   /**
+    * Replaces the content of joint_name with {@code s}. Allocation-free while {@code s} fits in the capacity of the field.
+    */
    public void setJointName(java.lang.String s)
    {
-      this.joint_name_.delete(0, this.joint_name_.length());
-      this.joint_name_.insert(0, s);
+      this.joint_name_.setLength(0);
+      this.joint_name_.append(s);
+   }
+
+   /**
+    * Replaces the content of joint_name with {@code s}, for example a reused {@link java.lang.StringBuilder}. Allocation-free while
+    * {@code s} fits in the capacity of the field.
+    */
+   public void setJointName(java.lang.CharSequence s)
+   {
+      if (s != this.joint_name_)
+      {
+         this.joint_name_.setLength(0);
+         this.joint_name_.append(s);
+      }
    }
    public byte getControlMode()
    {
@@ -595,7 +607,6 @@ public class JointDesiredOutputMessage implements ROS2Message<JointDesiredOutput
       this.velocity_feedback_max_error_ = velocity_feedback_max_error_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -672,7 +683,7 @@ public class JointDesiredOutputMessage implements ROS2Message<JointDesiredOutput
       builder.append("velocity_feedback_max_error_=");
       builder.append(velocity_feedback_max_error_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

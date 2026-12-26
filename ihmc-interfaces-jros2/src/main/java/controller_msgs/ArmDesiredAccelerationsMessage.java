@@ -33,8 +33,13 @@ public class ArmDesiredAccelerationsMessage implements ROS2Message<ArmDesiredAcc
 {
    public static final java.lang.String name = "controller_msgs::msg::dds_::ArmDesiredAccelerationsMessage_";
 
-   public static final byte ROBOT_SIDE_LEFT = 0;
-   public static final byte ROBOT_SIDE_RIGHT = 1;
+   /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/ArmDesiredAccelerationsMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_08e2927b5ebb40c54c5c3a8893c8b753207685bd2a059885b0320220817f1354";
+
+   public static final byte ROBOT_SIDE_LEFT = (byte) 0;
+   public static final byte ROBOT_SIDE_RIGHT = (byte) 1;
    /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
@@ -52,7 +57,6 @@ public class ArmDesiredAccelerationsMessage implements ROS2Message<ArmDesiredAcc
    {
       robot_side_ = (byte) 255;
       desired_accelerations_ = new controller_msgs.DesiredAccelerationsMessage();
-
    }
 
    public ArmDesiredAccelerationsMessage(ArmDesiredAccelerationsMessage from)
@@ -66,8 +70,8 @@ public class ArmDesiredAccelerationsMessage implements ROS2Message<ArmDesiredAcc
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // robot_side_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // robot_side_
       currentAlignment += desired_accelerations_.calculateSizeBytes(currentAlignment);
 
       return currentAlignment - initialAlignment;
@@ -79,7 +83,6 @@ public class ArmDesiredAccelerationsMessage implements ROS2Message<ArmDesiredAcc
       buffer.writeLong(sequence_id_);
       buffer.writeByte(robot_side_);
       desired_accelerations_.serialize(buffer);
-
    }
 
    @Override
@@ -88,16 +91,19 @@ public class ArmDesiredAccelerationsMessage implements ROS2Message<ArmDesiredAcc
       sequence_id_ = buffer.readLong();
       robot_side_ = buffer.readByte();
       desired_accelerations_.deserialize(buffer);
-
    }
 
    @Override
    public void set(ArmDesiredAccelerationsMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       robot_side_ = from.robot_side_;
       desired_accelerations_.set(from.desired_accelerations_);
-
    }
 
    public long getSequenceId()
@@ -125,7 +131,6 @@ public class ArmDesiredAccelerationsMessage implements ROS2Message<ArmDesiredAcc
       return desired_accelerations_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -142,7 +147,7 @@ public class ArmDesiredAccelerationsMessage implements ROS2Message<ArmDesiredAcc
       builder.append("desired_accelerations_=");
       builder.append(desired_accelerations_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

@@ -41,14 +41,19 @@ public class KinematicsPlanningToolboxOutputStatus implements ROS2Message<Kinema
    public static final java.lang.String name = "toolbox_msgs::msg::dds_::KinematicsPlanningToolboxOutputStatus_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of toolbox_msgs/msg/KinematicsPlanningToolboxOutputStatus, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_82a98ca9adf15066867b1fc7dbee31013e0003282caf716400c03343c3b93f63";
+
+   /**
       This message is part of the IHMC whole-body inverse kinematics module.
       This output status will be converted into the WholeBodyTrajectoryMessage.
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
-   public static final byte KINEMATICS_PLANNING_RESULT_OPTIMAL_SOLUTION = 0;
-   public static final byte KINEMATICS_PLANNING_RESULT_EXCEED_JOINT_VELOCITY_LIMIT = 1;
-   public static final byte KINEMATICS_PLANNING_RESULT_UNREACHABLE_KEYFRAME = 2;
+   public static final byte KINEMATICS_PLANNING_RESULT_OPTIMAL_SOLUTION = (byte) 0;
+   public static final byte KINEMATICS_PLANNING_RESULT_EXCEED_JOINT_VELOCITY_LIMIT = (byte) 1;
+   public static final byte KINEMATICS_PLANNING_RESULT_UNREACHABLE_KEYFRAME = (byte) 2;
    private int plan_id_;
    /**
       List of times for each key frames.
@@ -71,12 +76,11 @@ public class KinematicsPlanningToolboxOutputStatus implements ROS2Message<Kinema
 
    public KinematicsPlanningToolboxOutputStatus()
    {
-      plan_id_ = (int) -1;
+      plan_id_ = -1;
       key_frame_times_ = new IDLDoubleSequence();
       robot_configurations_ = new IDLObjectSequence<toolbox_msgs.KinematicsToolboxOutputStatus>(toolbox_msgs.KinematicsToolboxOutputStatus.class);
-      solution_quality_ = (double) -1;
+      solution_quality_ = -1.0;
       suggested_controller_message_ = new controller_msgs.WholeBodyTrajectoryMessage();
-
    }
 
    public KinematicsPlanningToolboxOutputStatus(KinematicsPlanningToolboxOutputStatus from)
@@ -90,11 +94,11 @@ public class KinematicsPlanningToolboxOutputStatus implements ROS2Message<Kinema
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // plan_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // plan_id_
       currentAlignment += key_frame_times_.calculateSizeBytes(currentAlignment);
       currentAlignment += robot_configurations_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // solution_quality_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // solution_quality_
       currentAlignment += suggested_controller_message_.calculateSizeBytes(currentAlignment);
 
       return currentAlignment - initialAlignment;
@@ -109,7 +113,6 @@ public class KinematicsPlanningToolboxOutputStatus implements ROS2Message<Kinema
       robot_configurations_.serialize(buffer);
       buffer.writeDouble(solution_quality_);
       suggested_controller_message_.serialize(buffer);
-
    }
 
    @Override
@@ -121,19 +124,22 @@ public class KinematicsPlanningToolboxOutputStatus implements ROS2Message<Kinema
       robot_configurations_.deserialize(buffer);
       solution_quality_ = buffer.readDouble();
       suggested_controller_message_.deserialize(buffer);
-
    }
 
    @Override
    public void set(KinematicsPlanningToolboxOutputStatus from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       plan_id_ = from.plan_id_;
       key_frame_times_.set(from.key_frame_times_);
-      robot_configurations_.set(from.robot_configurations_);
+      robot_configurations_.set(from.robot_configurations_, toolbox_msgs.KinematicsToolboxOutputStatus::set); // copies the elements, never shares them
       solution_quality_ = from.solution_quality_;
       suggested_controller_message_.set(from.suggested_controller_message_);
-
    }
 
    public long getSequenceId()
@@ -181,7 +187,6 @@ public class KinematicsPlanningToolboxOutputStatus implements ROS2Message<Kinema
       return suggested_controller_message_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -206,7 +211,7 @@ public class KinematicsPlanningToolboxOutputStatus implements ROS2Message<Kinema
       builder.append("suggested_controller_message_=");
       builder.append(suggested_controller_message_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

@@ -26,6 +26,11 @@ public class SystemAvailableMessage implements ROS2Message<SystemAvailableMessag
    public static final java.lang.String name = "system_monitor_msgs::msg::dds_::SystemAvailableMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of system_monitor_msgs/msg/SystemAvailableMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_cceff90c4ac4554cf3eef452bbbdf7d3f2d8ec275c1d50f47f12121a7862d7c5";
+
+   /**
       The hostname of the system
       Equivalent of running `hostname` at the shell
    */
@@ -39,9 +44,8 @@ public class SystemAvailableMessage implements ROS2Message<SystemAvailableMessag
 
    public SystemAvailableMessage()
    {
-      hostname_ = new StringBuilder();
-      instance_id_ = new StringBuilder();
-
+      hostname_ = new StringBuilder(16);
+      instance_id_ = new StringBuilder(16);
    }
 
    public SystemAvailableMessage(SystemAvailableMessage from)
@@ -55,8 +59,8 @@ public class SystemAvailableMessage implements ROS2Message<SystemAvailableMessag
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4) + (1 * hostname_.length()) + 1; // hostname_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4) + (1 * instance_id_.length()) + 1; // instance_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4 + CDRBuffer.utf8Length(hostname_) + 1; // hostname_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4 + CDRBuffer.utf8Length(instance_id_) + 1; // instance_id_
 
       return currentAlignment - initialAlignment;
    }
@@ -66,7 +70,6 @@ public class SystemAvailableMessage implements ROS2Message<SystemAvailableMessag
    {
       buffer.writeString(hostname_);
       buffer.writeString(instance_id_);
-
    }
 
    @Override
@@ -74,17 +77,20 @@ public class SystemAvailableMessage implements ROS2Message<SystemAvailableMessag
    {
       buffer.readString(hostname_);
       buffer.readString(instance_id_);
-
    }
 
    @Override
    public void set(SystemAvailableMessage from)
    {
-      hostname_.delete(0, hostname_.length());
-      hostname_.insert(0, from.hostname_);
-      instance_id_.delete(0, instance_id_.length());
-      instance_id_.insert(0, from.instance_id_);
+      if (from == this)
+      {
+         return;
+      }
 
+      hostname_.setLength(0);
+      hostname_.append(from.hostname_);
+      instance_id_.setLength(0);
+      instance_id_.append(from.instance_id_);
    }
 
    public StringBuilder getHostname()
@@ -92,30 +98,70 @@ public class SystemAvailableMessage implements ROS2Message<SystemAvailableMessag
       return hostname_;
    }
 
+   /**
+    * Returns a new {@link java.lang.String} with the content of hostname (allocates). {@link #getHostname()} gives
+    * allocation-free access to the {@link java.lang.StringBuilder} itself.
+    */
    public java.lang.String getHostnameAsString()
    {
       return hostname_.toString();
    }
 
+   /**
+    * Replaces the content of hostname with {@code s}. Allocation-free while {@code s} fits in the capacity of the field.
+    */
    public void setHostname(java.lang.String s)
    {
-      this.hostname_.delete(0, this.hostname_.length());
-      this.hostname_.insert(0, s);
+      this.hostname_.setLength(0);
+      this.hostname_.append(s);
+   }
+
+   /**
+    * Replaces the content of hostname with {@code s}, for example a reused {@link java.lang.StringBuilder}. Allocation-free while
+    * {@code s} fits in the capacity of the field.
+    */
+   public void setHostname(java.lang.CharSequence s)
+   {
+      if (s != this.hostname_)
+      {
+         this.hostname_.setLength(0);
+         this.hostname_.append(s);
+      }
    }
    public StringBuilder getInstanceId()
    {
       return instance_id_;
    }
 
+   /**
+    * Returns a new {@link java.lang.String} with the content of instance_id (allocates). {@link #getInstanceId()} gives
+    * allocation-free access to the {@link java.lang.StringBuilder} itself.
+    */
    public java.lang.String getInstanceIdAsString()
    {
       return instance_id_.toString();
    }
 
+   /**
+    * Replaces the content of instance_id with {@code s}. Allocation-free while {@code s} fits in the capacity of the field.
+    */
    public void setInstanceId(java.lang.String s)
    {
-      this.instance_id_.delete(0, this.instance_id_.length());
-      this.instance_id_.insert(0, s);
+      this.instance_id_.setLength(0);
+      this.instance_id_.append(s);
+   }
+
+   /**
+    * Replaces the content of instance_id with {@code s}, for example a reused {@link java.lang.StringBuilder}. Allocation-free while
+    * {@code s} fits in the capacity of the field.
+    */
+   public void setInstanceId(java.lang.CharSequence s)
+   {
+      if (s != this.instance_id_)
+      {
+         this.instance_id_.setLength(0);
+         this.instance_id_.append(s);
+      }
    }
 
    @Override
@@ -128,7 +174,7 @@ public class SystemAvailableMessage implements ROS2Message<SystemAvailableMessag
       builder.append("instance_id_=");
       builder.append(instance_id_.toString());
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

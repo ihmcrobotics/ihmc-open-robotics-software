@@ -22,6 +22,11 @@ public class FoundationPoseParameters implements ROS2Message<FoundationPoseParam
 {
    public static final java.lang.String name = "perception_msgs::msg::dds_::FoundationPoseParameters_";
 
+   /**
+    * RIHS01 type description hash (REP-2011) of perception_msgs/msg/FoundationPoseParameters, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_c6294073f20a0fee3dd89f50ddd9b04ec65c1eeea2421a31e71c6c34b8b7da8f";
+
    private final ihmc_common_msgs.LatestModificationMessage latest_timestamp_modifiable_;
    private boolean enabled_;
    private boolean auto_reset_enabled_;
@@ -30,9 +35,6 @@ public class FoundationPoseParameters implements ROS2Message<FoundationPoseParam
    public FoundationPoseParameters()
    {
       latest_timestamp_modifiable_ = new ihmc_common_msgs.LatestModificationMessage();
-      enabled_ = (boolean) false;
-      auto_reset_enabled_ = (boolean) false;
-
    }
 
    public FoundationPoseParameters(FoundationPoseParameters from)
@@ -47,9 +49,9 @@ public class FoundationPoseParameters implements ROS2Message<FoundationPoseParam
       int initialAlignment = currentAlignment;
 
       currentAlignment += latest_timestamp_modifiable_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // enabled_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // auto_reset_enabled_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // reset_distance_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // enabled_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // auto_reset_enabled_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // reset_distance_
 
       return currentAlignment - initialAlignment;
    }
@@ -61,7 +63,6 @@ public class FoundationPoseParameters implements ROS2Message<FoundationPoseParam
       buffer.writeBoolean(enabled_);
       buffer.writeBoolean(auto_reset_enabled_);
       buffer.writeDouble(reset_distance_);
-
    }
 
    @Override
@@ -71,17 +72,20 @@ public class FoundationPoseParameters implements ROS2Message<FoundationPoseParam
       enabled_ = buffer.readBoolean();
       auto_reset_enabled_ = buffer.readBoolean();
       reset_distance_ = buffer.readDouble();
-
    }
 
    @Override
    public void set(FoundationPoseParameters from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       latest_timestamp_modifiable_.set(from.latest_timestamp_modifiable_);
       enabled_ = from.enabled_;
       auto_reset_enabled_ = from.auto_reset_enabled_;
       reset_distance_ = from.reset_distance_;
-
    }
 
    public ihmc_common_msgs.LatestModificationMessage getLatestTimestampModifiable()
@@ -119,7 +123,6 @@ public class FoundationPoseParameters implements ROS2Message<FoundationPoseParam
       this.reset_distance_ = reset_distance_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -134,7 +137,7 @@ public class FoundationPoseParameters implements ROS2Message<FoundationPoseParam
       builder.append("reset_distance_=");
       builder.append(reset_distance_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

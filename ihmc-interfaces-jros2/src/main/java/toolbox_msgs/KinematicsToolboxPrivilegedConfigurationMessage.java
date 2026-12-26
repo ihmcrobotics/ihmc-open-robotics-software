@@ -60,6 +60,11 @@ public class KinematicsToolboxPrivilegedConfigurationMessage implements ROS2Mess
    public static final java.lang.String name = "toolbox_msgs::msg::dds_::KinematicsToolboxPrivilegedConfigurationMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of toolbox_msgs/msg/KinematicsToolboxPrivilegedConfigurationMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_0a4b46c24ec81eb296e7bafb2f67b7ab8ff380845d5a45cd10a5195736673058";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -113,16 +118,15 @@ public class KinematicsToolboxPrivilegedConfigurationMessage implements ROS2Mess
 
    public KinematicsToolboxPrivilegedConfigurationMessage()
    {
-      use_privileged_root_joint_position_ = (boolean) false;
-      use_privileged_root_joint_orientation_ = (boolean) false;
+      use_privileged_root_joint_position_ = false;
+      use_privileged_root_joint_orientation_ = false;
       privileged_root_joint_position_ = new us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage();
       privileged_root_joint_orientation_ = new us.ihmc.euclid.jros2.messages.EuclidQuaternionMessage();
       privileged_joint_hash_codes_ = new IDLIntSequence();
       privileged_joint_angles_ = new IDLFloatSequence();
-      nullspace_alpha_ = (double) -1;
-      privileged_weight_ = (double) -1;
-      privileged_gain_ = (double) -1;
-
+      nullspace_alpha_ = -1.0;
+      privileged_weight_ = -1.0;
+      privileged_gain_ = -1.0;
    }
 
    public KinematicsToolboxPrivilegedConfigurationMessage(KinematicsToolboxPrivilegedConfigurationMessage from)
@@ -136,16 +140,16 @@ public class KinematicsToolboxPrivilegedConfigurationMessage implements ROS2Mess
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // use_privileged_root_joint_position_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // use_privileged_root_joint_orientation_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // use_privileged_root_joint_position_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // use_privileged_root_joint_orientation_
       currentAlignment += privileged_root_joint_position_.calculateSizeBytes(currentAlignment);
       currentAlignment += privileged_root_joint_orientation_.calculateSizeBytes(currentAlignment);
       currentAlignment += privileged_joint_hash_codes_.calculateSizeBytes(currentAlignment);
       currentAlignment += privileged_joint_angles_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // nullspace_alpha_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // privileged_weight_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // privileged_gain_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // nullspace_alpha_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // privileged_weight_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // privileged_gain_
 
       return currentAlignment - initialAlignment;
    }
@@ -163,7 +167,6 @@ public class KinematicsToolboxPrivilegedConfigurationMessage implements ROS2Mess
       buffer.writeDouble(nullspace_alpha_);
       buffer.writeDouble(privileged_weight_);
       buffer.writeDouble(privileged_gain_);
-
    }
 
    @Override
@@ -179,12 +182,16 @@ public class KinematicsToolboxPrivilegedConfigurationMessage implements ROS2Mess
       nullspace_alpha_ = buffer.readDouble();
       privileged_weight_ = buffer.readDouble();
       privileged_gain_ = buffer.readDouble();
-
    }
 
    @Override
    public void set(KinematicsToolboxPrivilegedConfigurationMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       use_privileged_root_joint_position_ = from.use_privileged_root_joint_position_;
       use_privileged_root_joint_orientation_ = from.use_privileged_root_joint_orientation_;
@@ -195,7 +202,6 @@ public class KinematicsToolboxPrivilegedConfigurationMessage implements ROS2Mess
       nullspace_alpha_ = from.nullspace_alpha_;
       privileged_weight_ = from.privileged_weight_;
       privileged_gain_ = from.privileged_gain_;
-
    }
 
    public long getSequenceId()
@@ -278,7 +284,6 @@ public class KinematicsToolboxPrivilegedConfigurationMessage implements ROS2Mess
       this.privileged_gain_ = privileged_gain_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -305,7 +310,7 @@ public class KinematicsToolboxPrivilegedConfigurationMessage implements ROS2Mess
       builder.append("privileged_gain_=");
       builder.append(privileged_gain_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

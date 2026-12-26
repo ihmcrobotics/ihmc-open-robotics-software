@@ -32,8 +32,13 @@ public class LegTrajectoryMessage implements ROS2Message<LegTrajectoryMessage>
 {
    public static final java.lang.String name = "controller_msgs::msg::dds_::LegTrajectoryMessage_";
 
-   public static final byte ROBOT_SIDE_LEFT = 0;
-   public static final byte ROBOT_SIDE_RIGHT = 1;
+   /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/LegTrajectoryMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_df88804c6c914d14c45a60309577d4864fea3f22fc4ae324ba43483d7ad3fc9a";
+
+   public static final byte ROBOT_SIDE_LEFT = (byte) 0;
+   public static final byte ROBOT_SIDE_RIGHT = (byte) 1;
    /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
@@ -52,7 +57,6 @@ public class LegTrajectoryMessage implements ROS2Message<LegTrajectoryMessage>
    {
       robot_side_ = (byte) 255;
       jointspace_trajectory_ = new controller_msgs.JointspaceTrajectoryMessage();
-
    }
 
    public LegTrajectoryMessage(LegTrajectoryMessage from)
@@ -66,8 +70,8 @@ public class LegTrajectoryMessage implements ROS2Message<LegTrajectoryMessage>
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // robot_side_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // robot_side_
       currentAlignment += jointspace_trajectory_.calculateSizeBytes(currentAlignment);
 
       return currentAlignment - initialAlignment;
@@ -79,7 +83,6 @@ public class LegTrajectoryMessage implements ROS2Message<LegTrajectoryMessage>
       buffer.writeLong(sequence_id_);
       buffer.writeByte(robot_side_);
       jointspace_trajectory_.serialize(buffer);
-
    }
 
    @Override
@@ -88,16 +91,19 @@ public class LegTrajectoryMessage implements ROS2Message<LegTrajectoryMessage>
       sequence_id_ = buffer.readLong();
       robot_side_ = buffer.readByte();
       jointspace_trajectory_.deserialize(buffer);
-
    }
 
    @Override
    public void set(LegTrajectoryMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       robot_side_ = from.robot_side_;
       jointspace_trajectory_.set(from.jointspace_trajectory_);
-
    }
 
    public long getSequenceId()
@@ -125,7 +131,6 @@ public class LegTrajectoryMessage implements ROS2Message<LegTrajectoryMessage>
       return jointspace_trajectory_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -142,7 +147,7 @@ public class LegTrajectoryMessage implements ROS2Message<LegTrajectoryMessage>
       builder.append("jointspace_trajectory_=");
       builder.append(jointspace_trajectory_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

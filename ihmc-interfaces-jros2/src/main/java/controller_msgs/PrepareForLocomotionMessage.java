@@ -31,6 +31,11 @@ public class PrepareForLocomotionMessage implements ROS2Message<PrepareForLocomo
    public static final java.lang.String name = "controller_msgs::msg::dds_::PrepareForLocomotionMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/PrepareForLocomotionMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_02ec43c8aa89139b1f162bae2a8c1652011f2b57b11b7af470c0f9f07e004202";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -49,10 +54,9 @@ public class PrepareForLocomotionMessage implements ROS2Message<PrepareForLocomo
 
    public PrepareForLocomotionMessage()
    {
-      prepare_manipulation_ = (boolean) true;
-      prepare_chest_ = (boolean) true;
-      prepare_pelvis_ = (boolean) true;
-
+      prepare_manipulation_ = true;
+      prepare_chest_ = true;
+      prepare_pelvis_ = true;
    }
 
    public PrepareForLocomotionMessage(PrepareForLocomotionMessage from)
@@ -66,10 +70,10 @@ public class PrepareForLocomotionMessage implements ROS2Message<PrepareForLocomo
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // prepare_manipulation_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // prepare_chest_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // prepare_pelvis_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // prepare_manipulation_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // prepare_chest_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // prepare_pelvis_
 
       return currentAlignment - initialAlignment;
    }
@@ -81,7 +85,6 @@ public class PrepareForLocomotionMessage implements ROS2Message<PrepareForLocomo
       buffer.writeBoolean(prepare_manipulation_);
       buffer.writeBoolean(prepare_chest_);
       buffer.writeBoolean(prepare_pelvis_);
-
    }
 
    @Override
@@ -91,17 +94,20 @@ public class PrepareForLocomotionMessage implements ROS2Message<PrepareForLocomo
       prepare_manipulation_ = buffer.readBoolean();
       prepare_chest_ = buffer.readBoolean();
       prepare_pelvis_ = buffer.readBoolean();
-
    }
 
    @Override
    public void set(PrepareForLocomotionMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       prepare_manipulation_ = from.prepare_manipulation_;
       prepare_chest_ = from.prepare_chest_;
       prepare_pelvis_ = from.prepare_pelvis_;
-
    }
 
    public long getSequenceId()
@@ -144,7 +150,6 @@ public class PrepareForLocomotionMessage implements ROS2Message<PrepareForLocomo
       this.prepare_pelvis_ = prepare_pelvis_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -159,7 +164,7 @@ public class PrepareForLocomotionMessage implements ROS2Message<PrepareForLocomo
       builder.append("prepare_pelvis_=");
       builder.append(prepare_pelvis_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

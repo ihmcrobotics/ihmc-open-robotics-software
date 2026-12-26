@@ -31,21 +31,27 @@ public class ConfirmableRequestMessage implements ROS2Message<ConfirmableRequest
    public static final java.lang.String name = "ihmc_common_msgs::msg::dds_::ConfirmableRequestMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of ihmc_common_msgs/msg/ConfirmableRequestMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_744198c501a627f3c9b79e3044efc86c49b4664c36932dfbcad2fe192ce66329";
+
+   /**
       Recent request numbers, monotonically increasing
       The size of this is roughly the max amount of expected dropped messages in 1 second
    */
+   // Bounded sequence: at most 10 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLIntSequence request_numbers_;
    /**
       Recent confirmation numbers, the values of received request numbers
       The size of this must be greater than or equal to the max timeout
    */
+   // Bounded sequence: at most 250 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLIntSequence confirmation_numbers_;
 
    public ConfirmableRequestMessage()
    {
       request_numbers_ = new IDLIntSequence(0, 10);
       confirmation_numbers_ = new IDLIntSequence(0, 250);
-
    }
 
    public ConfirmableRequestMessage(ConfirmableRequestMessage from)
@@ -70,7 +76,6 @@ public class ConfirmableRequestMessage implements ROS2Message<ConfirmableRequest
    {
       request_numbers_.serialize(buffer);
       confirmation_numbers_.serialize(buffer);
-
    }
 
    @Override
@@ -78,15 +83,18 @@ public class ConfirmableRequestMessage implements ROS2Message<ConfirmableRequest
    {
       request_numbers_.deserialize(buffer);
       confirmation_numbers_.deserialize(buffer);
-
    }
 
    @Override
    public void set(ConfirmableRequestMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       request_numbers_.set(from.request_numbers_);
       confirmation_numbers_.set(from.confirmation_numbers_);
-
    }
 
    public IDLIntSequence getRequestNumbers()
@@ -99,7 +107,6 @@ public class ConfirmableRequestMessage implements ROS2Message<ConfirmableRequest
       return confirmation_numbers_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -110,7 +117,7 @@ public class ConfirmableRequestMessage implements ROS2Message<ConfirmableRequest
       builder.append("confirmation_numbers_=");
       builder.append(confirmation_numbers_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

@@ -104,6 +104,11 @@ public class SwingPlannerParametersPacket implements ROS2Message<SwingPlannerPar
    public static final java.lang.String name = "toolbox_msgs::msg::dds_::SwingPlannerParametersPacket_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of toolbox_msgs/msg/SwingPlannerParametersPacket, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_2f039c0f3a63e44dd88939dc024658aba81b66096f787add25b39b7b54f85b12";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -200,42 +205,41 @@ public class SwingPlannerParametersPacket implements ROS2Message<SwingPlannerPar
 
    public SwingPlannerParametersPacket()
    {
-      do_initial_fast_approximation_ = (boolean) true;
-      minimum_swing_foot_clearance_ = (double) -1.0;
-      fast_approximation_less_clearance_ = (double) -1.0;
-      number_of_checks_per_swing_ = (int) 100;
-      maximum_number_of_adjustment_attempts_ = (int) 50;
-      maximum_waypoint_adjustment_distance_ = (double) -1.0;
-      minimum_adjustment_increment_distance_ = (double) -1.0;
-      maximum_adjustment_increment_distance_ = (double) -1.0;
-      adjustment_increment_distance_gain_ = (double) -1.0;
-      minimum_height_above_floor_for_collision_ = (double) -1.0;
-      swing_height_if_collision_detected_ = (double) -1.0;
-      minimum_swing_time_ = (double) -1.0;
-      maximum_swing_time_ = (double) -1.0;
-      foot_stub_clearance_ = (double) -1.0;
-      waypoint_proportion_shift_for_stub_avoidance_ = (double) -1.0;
-      additional_swing_time_if_expanded_ = (double) -1.0;
-      allow_lateral_motion_ = (boolean) true;
-      min_xy_translation_to_plan_swing_ = (double) -1.0;
-      percentage_extra_size_x_low_ = (double) -1.0;
-      percentage_extra_size_x_high_ = (double) -1.0;
-      extra_size_x_low_ = (double) -1.0;
-      extra_size_x_high_ = (double) -1.0;
-      percentage_extra_size_y_low_ = (double) -1.0;
-      percentage_extra_size_y_high_ = (double) -1.0;
-      extra_size_y_low_ = (double) -1.0;
-      extra_size_y_high_ = (double) -1.0;
-      percentage_extra_size_z_low_ = (double) -1.0;
-      percentage_extra_size_z_high_ = (double) -1.0;
-      extra_size_z_low_ = (double) -1.0;
-      extra_size_z_high_ = (double) -1.0;
-      percentage_max_displacement_low_ = (double) -1.0;
-      percentage_max_displacement_high_ = (double) -1.0;
-      max_displacement_low_ = (double) -1.0;
-      max_displacement_high_ = (double) -1.0;
-      motion_correlation_alpha_ = (double) -1.0;
-
+      do_initial_fast_approximation_ = true;
+      minimum_swing_foot_clearance_ = -1.0;
+      fast_approximation_less_clearance_ = -1.0;
+      number_of_checks_per_swing_ = 100;
+      maximum_number_of_adjustment_attempts_ = 50;
+      maximum_waypoint_adjustment_distance_ = -1.0;
+      minimum_adjustment_increment_distance_ = -1.0;
+      maximum_adjustment_increment_distance_ = -1.0;
+      adjustment_increment_distance_gain_ = -1.0;
+      minimum_height_above_floor_for_collision_ = -1.0;
+      swing_height_if_collision_detected_ = -1.0;
+      minimum_swing_time_ = -1.0;
+      maximum_swing_time_ = -1.0;
+      foot_stub_clearance_ = -1.0;
+      waypoint_proportion_shift_for_stub_avoidance_ = -1.0;
+      additional_swing_time_if_expanded_ = -1.0;
+      allow_lateral_motion_ = true;
+      min_xy_translation_to_plan_swing_ = -1.0;
+      percentage_extra_size_x_low_ = -1.0;
+      percentage_extra_size_x_high_ = -1.0;
+      extra_size_x_low_ = -1.0;
+      extra_size_x_high_ = -1.0;
+      percentage_extra_size_y_low_ = -1.0;
+      percentage_extra_size_y_high_ = -1.0;
+      extra_size_y_low_ = -1.0;
+      extra_size_y_high_ = -1.0;
+      percentage_extra_size_z_low_ = -1.0;
+      percentage_extra_size_z_high_ = -1.0;
+      extra_size_z_low_ = -1.0;
+      extra_size_z_high_ = -1.0;
+      percentage_max_displacement_low_ = -1.0;
+      percentage_max_displacement_high_ = -1.0;
+      max_displacement_low_ = -1.0;
+      max_displacement_high_ = -1.0;
+      motion_correlation_alpha_ = -1.0;
    }
 
    public SwingPlannerParametersPacket(SwingPlannerParametersPacket from)
@@ -249,42 +253,42 @@ public class SwingPlannerParametersPacket implements ROS2Message<SwingPlannerPar
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // do_initial_fast_approximation_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // minimum_swing_foot_clearance_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // fast_approximation_less_clearance_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // number_of_checks_per_swing_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // maximum_number_of_adjustment_attempts_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // maximum_waypoint_adjustment_distance_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // minimum_adjustment_increment_distance_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // maximum_adjustment_increment_distance_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // adjustment_increment_distance_gain_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // minimum_height_above_floor_for_collision_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // swing_height_if_collision_detected_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // minimum_swing_time_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // maximum_swing_time_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // foot_stub_clearance_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // waypoint_proportion_shift_for_stub_avoidance_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // additional_swing_time_if_expanded_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // allow_lateral_motion_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // min_xy_translation_to_plan_swing_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // percentage_extra_size_x_low_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // percentage_extra_size_x_high_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // extra_size_x_low_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // extra_size_x_high_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // percentage_extra_size_y_low_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // percentage_extra_size_y_high_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // extra_size_y_low_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // extra_size_y_high_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // percentage_extra_size_z_low_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // percentage_extra_size_z_high_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // extra_size_z_low_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // extra_size_z_high_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // percentage_max_displacement_low_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // percentage_max_displacement_high_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // max_displacement_low_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // max_displacement_high_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // motion_correlation_alpha_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // do_initial_fast_approximation_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // minimum_swing_foot_clearance_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // fast_approximation_less_clearance_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // number_of_checks_per_swing_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // maximum_number_of_adjustment_attempts_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // maximum_waypoint_adjustment_distance_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // minimum_adjustment_increment_distance_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // maximum_adjustment_increment_distance_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // adjustment_increment_distance_gain_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // minimum_height_above_floor_for_collision_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // swing_height_if_collision_detected_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // minimum_swing_time_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // maximum_swing_time_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // foot_stub_clearance_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // waypoint_proportion_shift_for_stub_avoidance_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // additional_swing_time_if_expanded_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // allow_lateral_motion_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // min_xy_translation_to_plan_swing_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // percentage_extra_size_x_low_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // percentage_extra_size_x_high_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // extra_size_x_low_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // extra_size_x_high_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // percentage_extra_size_y_low_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // percentage_extra_size_y_high_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // extra_size_y_low_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // extra_size_y_high_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // percentage_extra_size_z_low_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // percentage_extra_size_z_high_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // extra_size_z_low_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // extra_size_z_high_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // percentage_max_displacement_low_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // percentage_max_displacement_high_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // max_displacement_low_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // max_displacement_high_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // motion_correlation_alpha_
 
       return currentAlignment - initialAlignment;
    }
@@ -328,7 +332,6 @@ public class SwingPlannerParametersPacket implements ROS2Message<SwingPlannerPar
       buffer.writeDouble(max_displacement_low_);
       buffer.writeDouble(max_displacement_high_);
       buffer.writeDouble(motion_correlation_alpha_);
-
    }
 
    @Override
@@ -370,12 +373,16 @@ public class SwingPlannerParametersPacket implements ROS2Message<SwingPlannerPar
       max_displacement_low_ = buffer.readDouble();
       max_displacement_high_ = buffer.readDouble();
       motion_correlation_alpha_ = buffer.readDouble();
-
    }
 
    @Override
    public void set(SwingPlannerParametersPacket from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       do_initial_fast_approximation_ = from.do_initial_fast_approximation_;
       minimum_swing_foot_clearance_ = from.minimum_swing_foot_clearance_;
@@ -412,7 +419,6 @@ public class SwingPlannerParametersPacket implements ROS2Message<SwingPlannerPar
       max_displacement_low_ = from.max_displacement_low_;
       max_displacement_high_ = from.max_displacement_high_;
       motion_correlation_alpha_ = from.motion_correlation_alpha_;
-
    }
 
    public long getSequenceId()
@@ -775,7 +781,6 @@ public class SwingPlannerParametersPacket implements ROS2Message<SwingPlannerPar
       this.motion_correlation_alpha_ = motion_correlation_alpha_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -854,7 +859,7 @@ public class SwingPlannerParametersPacket implements ROS2Message<SwingPlannerPar
       builder.append("motion_correlation_alpha_=");
       builder.append(motion_correlation_alpha_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

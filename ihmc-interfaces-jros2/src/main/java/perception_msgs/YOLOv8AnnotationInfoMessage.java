@@ -35,6 +35,11 @@ public class YOLOv8AnnotationInfoMessage implements ROS2Message<YOLOv8Annotation
    public static final java.lang.String name = "perception_msgs::msg::dds_::YOLOv8AnnotationInfoMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of perception_msgs/msg/YOLOv8AnnotationInfoMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_70aa569bad669c27c2667be63ca3065c613a4ed1e591f94b7e8e5bd833ea60eb";
+
+   /**
       Class of the detected object
    */
    private final StringBuilder object_class_;
@@ -53,10 +58,9 @@ public class YOLOv8AnnotationInfoMessage implements ROS2Message<YOLOv8Annotation
 
    public YOLOv8AnnotationInfoMessage()
    {
-      object_class_ = new StringBuilder();
+      object_class_ = new StringBuilder(16);
       bounding_box_ = new vision_msgs.BoundingBox2D();
       mask_polygons_ = new perception_msgs.Float32MultiArrayHack();
-
    }
 
    public YOLOv8AnnotationInfoMessage(YOLOv8AnnotationInfoMessage from)
@@ -70,8 +74,8 @@ public class YOLOv8AnnotationInfoMessage implements ROS2Message<YOLOv8Annotation
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4) + (1 * object_class_.length()) + 1; // object_class_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // confidence_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4 + CDRBuffer.utf8Length(object_class_) + 1; // object_class_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // confidence_
       currentAlignment += bounding_box_.calculateSizeBytes(currentAlignment);
       currentAlignment += mask_polygons_.calculateSizeBytes(currentAlignment);
 
@@ -85,7 +89,6 @@ public class YOLOv8AnnotationInfoMessage implements ROS2Message<YOLOv8Annotation
       buffer.writeFloat(confidence_);
       bounding_box_.serialize(buffer);
       mask_polygons_.serialize(buffer);
-
    }
 
    @Override
@@ -95,18 +98,21 @@ public class YOLOv8AnnotationInfoMessage implements ROS2Message<YOLOv8Annotation
       confidence_ = buffer.readFloat();
       bounding_box_.deserialize(buffer);
       mask_polygons_.deserialize(buffer);
-
    }
 
    @Override
    public void set(YOLOv8AnnotationInfoMessage from)
    {
-      object_class_.delete(0, object_class_.length());
-      object_class_.insert(0, from.object_class_);
+      if (from == this)
+      {
+         return;
+      }
+
+      object_class_.setLength(0);
+      object_class_.append(from.object_class_);
       confidence_ = from.confidence_;
       bounding_box_.set(from.bounding_box_);
       mask_polygons_.set(from.mask_polygons_);
-
    }
 
    public StringBuilder getObjectClass()
@@ -114,15 +120,35 @@ public class YOLOv8AnnotationInfoMessage implements ROS2Message<YOLOv8Annotation
       return object_class_;
    }
 
+   /**
+    * Returns a new {@link java.lang.String} with the content of object_class (allocates). {@link #getObjectClass()} gives
+    * allocation-free access to the {@link java.lang.StringBuilder} itself.
+    */
    public java.lang.String getObjectClassAsString()
    {
       return object_class_.toString();
    }
 
+   /**
+    * Replaces the content of object_class with {@code s}. Allocation-free while {@code s} fits in the capacity of the field.
+    */
    public void setObjectClass(java.lang.String s)
    {
-      this.object_class_.delete(0, this.object_class_.length());
-      this.object_class_.insert(0, s);
+      this.object_class_.setLength(0);
+      this.object_class_.append(s);
+   }
+
+   /**
+    * Replaces the content of object_class with {@code s}, for example a reused {@link java.lang.StringBuilder}. Allocation-free while
+    * {@code s} fits in the capacity of the field.
+    */
+   public void setObjectClass(java.lang.CharSequence s)
+   {
+      if (s != this.object_class_)
+      {
+         this.object_class_.setLength(0);
+         this.object_class_.append(s);
+      }
    }
    public float getConfidence()
    {
@@ -144,7 +170,6 @@ public class YOLOv8AnnotationInfoMessage implements ROS2Message<YOLOv8Annotation
       return mask_polygons_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -159,7 +184,7 @@ public class YOLOv8AnnotationInfoMessage implements ROS2Message<YOLOv8Annotation
       builder.append("mask_polygons_=");
       builder.append(mask_polygons_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

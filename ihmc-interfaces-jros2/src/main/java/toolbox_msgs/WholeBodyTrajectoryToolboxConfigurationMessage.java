@@ -28,6 +28,11 @@ public class WholeBodyTrajectoryToolboxConfigurationMessage implements ROS2Messa
    public static final java.lang.String name = "toolbox_msgs::msg::dds_::WholeBodyTrajectoryToolboxConfigurationMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of toolbox_msgs/msg/WholeBodyTrajectoryToolboxConfigurationMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_f853603f04f1d6012bddcde3fbcad8c7eb35c84160955ad4ea3688ff879d0957";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -37,10 +42,9 @@ public class WholeBodyTrajectoryToolboxConfigurationMessage implements ROS2Messa
 
    public WholeBodyTrajectoryToolboxConfigurationMessage()
    {
-      number_of_initial_guesses_ = (int) -1;
-      maximum_expansion_size_ = (int) -1;
+      number_of_initial_guesses_ = -1;
+      maximum_expansion_size_ = -1;
       initial_configuration_ = new toolbox_msgs.KinematicsToolboxOutputStatus();
-
    }
 
    public WholeBodyTrajectoryToolboxConfigurationMessage(WholeBodyTrajectoryToolboxConfigurationMessage from)
@@ -54,9 +58,9 @@ public class WholeBodyTrajectoryToolboxConfigurationMessage implements ROS2Messa
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // number_of_initial_guesses_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // maximum_expansion_size_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // number_of_initial_guesses_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // maximum_expansion_size_
       currentAlignment += initial_configuration_.calculateSizeBytes(currentAlignment);
 
       return currentAlignment - initialAlignment;
@@ -69,7 +73,6 @@ public class WholeBodyTrajectoryToolboxConfigurationMessage implements ROS2Messa
       buffer.writeInt(number_of_initial_guesses_);
       buffer.writeInt(maximum_expansion_size_);
       initial_configuration_.serialize(buffer);
-
    }
 
    @Override
@@ -79,17 +82,20 @@ public class WholeBodyTrajectoryToolboxConfigurationMessage implements ROS2Messa
       number_of_initial_guesses_ = buffer.readInt();
       maximum_expansion_size_ = buffer.readInt();
       initial_configuration_.deserialize(buffer);
-
    }
 
    @Override
    public void set(WholeBodyTrajectoryToolboxConfigurationMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       number_of_initial_guesses_ = from.number_of_initial_guesses_;
       maximum_expansion_size_ = from.maximum_expansion_size_;
       initial_configuration_.set(from.initial_configuration_);
-
    }
 
    public long getSequenceId()
@@ -127,7 +133,6 @@ public class WholeBodyTrajectoryToolboxConfigurationMessage implements ROS2Messa
       return initial_configuration_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -142,7 +147,7 @@ public class WholeBodyTrajectoryToolboxConfigurationMessage implements ROS2Messa
       builder.append("initial_configuration_=");
       builder.append(initial_configuration_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

@@ -43,6 +43,11 @@ public class PelvisTrajectoryMessage implements ROS2Message<PelvisTrajectoryMess
    public static final java.lang.String name = "controller_msgs::msg::dds_::PelvisTrajectoryMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/PelvisTrajectoryMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_8da6eff195e21804038e80e3fb29e058d61e6a75bd87c9611b89e404844ed5dc";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -68,11 +73,10 @@ public class PelvisTrajectoryMessage implements ROS2Message<PelvisTrajectoryMess
 
    public PelvisTrajectoryMessage()
    {
-      force_execution_ = (boolean) false;
-      enable_user_pelvis_control_ = (boolean) false;
-      enable_user_pelvis_control_during_walking_ = (boolean) false;
+      force_execution_ = false;
+      enable_user_pelvis_control_ = false;
+      enable_user_pelvis_control_during_walking_ = false;
       se3_trajectory_ = new ihmc_common_msgs.SE3TrajectoryMessage();
-
    }
 
    public PelvisTrajectoryMessage(PelvisTrajectoryMessage from)
@@ -86,10 +90,10 @@ public class PelvisTrajectoryMessage implements ROS2Message<PelvisTrajectoryMess
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // force_execution_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // enable_user_pelvis_control_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // enable_user_pelvis_control_during_walking_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // force_execution_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // enable_user_pelvis_control_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // enable_user_pelvis_control_during_walking_
       currentAlignment += se3_trajectory_.calculateSizeBytes(currentAlignment);
 
       return currentAlignment - initialAlignment;
@@ -103,7 +107,6 @@ public class PelvisTrajectoryMessage implements ROS2Message<PelvisTrajectoryMess
       buffer.writeBoolean(enable_user_pelvis_control_);
       buffer.writeBoolean(enable_user_pelvis_control_during_walking_);
       se3_trajectory_.serialize(buffer);
-
    }
 
    @Override
@@ -114,18 +117,21 @@ public class PelvisTrajectoryMessage implements ROS2Message<PelvisTrajectoryMess
       enable_user_pelvis_control_ = buffer.readBoolean();
       enable_user_pelvis_control_during_walking_ = buffer.readBoolean();
       se3_trajectory_.deserialize(buffer);
-
    }
 
    @Override
    public void set(PelvisTrajectoryMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       force_execution_ = from.force_execution_;
       enable_user_pelvis_control_ = from.enable_user_pelvis_control_;
       enable_user_pelvis_control_during_walking_ = from.enable_user_pelvis_control_during_walking_;
       se3_trajectory_.set(from.se3_trajectory_);
-
    }
 
    public long getSequenceId()
@@ -173,7 +179,6 @@ public class PelvisTrajectoryMessage implements ROS2Message<PelvisTrajectoryMess
       return se3_trajectory_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -190,7 +195,7 @@ public class PelvisTrajectoryMessage implements ROS2Message<PelvisTrajectoryMess
       builder.append("se3_trajectory_=");
       builder.append(se3_trajectory_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

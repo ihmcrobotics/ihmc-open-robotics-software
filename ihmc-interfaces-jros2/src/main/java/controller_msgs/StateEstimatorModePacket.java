@@ -27,17 +27,21 @@ public class StateEstimatorModePacket implements ROS2Message<StateEstimatorModeP
    public static final java.lang.String name = "controller_msgs::msg::dds_::StateEstimatorModePacket_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/StateEstimatorModePacket, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_77f90954bc10f6b3326f5da8c93e9cf0dd7f83164edf60343a263dd23cf97db5";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
-   public static final byte NORMAL = 0;
-   public static final byte FROZEN = 1;
+   public static final byte NORMAL = (byte) 0;
+   public static final byte FROZEN = (byte) 1;
    private byte requested_state_estimator_mode_;
 
    public StateEstimatorModePacket()
    {
       requested_state_estimator_mode_ = (byte) 255;
-
    }
 
    public StateEstimatorModePacket(StateEstimatorModePacket from)
@@ -51,8 +55,8 @@ public class StateEstimatorModePacket implements ROS2Message<StateEstimatorModeP
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // requested_state_estimator_mode_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // requested_state_estimator_mode_
 
       return currentAlignment - initialAlignment;
    }
@@ -62,7 +66,6 @@ public class StateEstimatorModePacket implements ROS2Message<StateEstimatorModeP
    {
       buffer.writeLong(sequence_id_);
       buffer.writeByte(requested_state_estimator_mode_);
-
    }
 
    @Override
@@ -70,15 +73,18 @@ public class StateEstimatorModePacket implements ROS2Message<StateEstimatorModeP
    {
       sequence_id_ = buffer.readLong();
       requested_state_estimator_mode_ = buffer.readByte();
-
    }
 
    @Override
    public void set(StateEstimatorModePacket from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       requested_state_estimator_mode_ = from.requested_state_estimator_mode_;
-
    }
 
    public long getSequenceId()
@@ -101,7 +107,6 @@ public class StateEstimatorModePacket implements ROS2Message<StateEstimatorModeP
       this.requested_state_estimator_mode_ = requested_state_estimator_mode_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -116,7 +121,7 @@ public class StateEstimatorModePacket implements ROS2Message<StateEstimatorModeP
       builder.append("requested_state_estimator_mode_=");
       builder.append(requested_state_estimator_mode_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

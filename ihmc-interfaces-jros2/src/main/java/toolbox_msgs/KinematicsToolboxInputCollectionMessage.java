@@ -33,24 +33,33 @@ public class KinematicsToolboxInputCollectionMessage implements ROS2Message<Kine
    public static final java.lang.String name = "toolbox_msgs::msg::dds_::KinematicsToolboxInputCollectionMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of toolbox_msgs/msg/KinematicsToolboxInputCollectionMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_06f91bd01eca330f87cc06705fb499bfe3b9c97f12cc9322e4c1afbb3ad81f99";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
    /**
       Inputs for controlling the center of mass position.
    */
+   // Bounded sequence: at most 3 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLObjectSequence<toolbox_msgs.KinematicsToolboxCenterOfMassMessage> center_of_mass_inputs_;
    /**
       Inputs for controlling rigid-bodies.
    */
+   // Bounded sequence: at most 20 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLObjectSequence<toolbox_msgs.KinematicsToolboxRigidBodyMessage> rigid_body_inputs_;
    /**
       Inputs for controlling 1-DoF joints.
    */
+   // Bounded sequence: at most 20 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLObjectSequence<toolbox_msgs.KinematicsToolboxOneDoFJointMessage> joint_inputs_;
    /**
       Input for overriding the default support polygon with a custom one.
    */
+   // Bounded sequence: at most 1 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLObjectSequence<toolbox_msgs.KinematicsToolboxSupportRegionMessage> contact_state_input_;
 
    public KinematicsToolboxInputCollectionMessage()
@@ -59,7 +68,6 @@ public class KinematicsToolboxInputCollectionMessage implements ROS2Message<Kine
       rigid_body_inputs_ = new IDLObjectSequence<toolbox_msgs.KinematicsToolboxRigidBodyMessage>(0, 20, toolbox_msgs.KinematicsToolboxRigidBodyMessage.class);
       joint_inputs_ = new IDLObjectSequence<toolbox_msgs.KinematicsToolboxOneDoFJointMessage>(0, 20, toolbox_msgs.KinematicsToolboxOneDoFJointMessage.class);
       contact_state_input_ = new IDLObjectSequence<toolbox_msgs.KinematicsToolboxSupportRegionMessage>(0, 1, toolbox_msgs.KinematicsToolboxSupportRegionMessage.class);
-
    }
 
    public KinematicsToolboxInputCollectionMessage(KinematicsToolboxInputCollectionMessage from)
@@ -73,7 +81,7 @@ public class KinematicsToolboxInputCollectionMessage implements ROS2Message<Kine
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
       currentAlignment += center_of_mass_inputs_.calculateSizeBytes(currentAlignment);
       currentAlignment += rigid_body_inputs_.calculateSizeBytes(currentAlignment);
       currentAlignment += joint_inputs_.calculateSizeBytes(currentAlignment);
@@ -90,7 +98,6 @@ public class KinematicsToolboxInputCollectionMessage implements ROS2Message<Kine
       rigid_body_inputs_.serialize(buffer);
       joint_inputs_.serialize(buffer);
       contact_state_input_.serialize(buffer);
-
    }
 
    @Override
@@ -101,18 +108,21 @@ public class KinematicsToolboxInputCollectionMessage implements ROS2Message<Kine
       rigid_body_inputs_.deserialize(buffer);
       joint_inputs_.deserialize(buffer);
       contact_state_input_.deserialize(buffer);
-
    }
 
    @Override
    public void set(KinematicsToolboxInputCollectionMessage from)
    {
-      sequence_id_ = from.sequence_id_;
-      center_of_mass_inputs_.set(from.center_of_mass_inputs_);
-      rigid_body_inputs_.set(from.rigid_body_inputs_);
-      joint_inputs_.set(from.joint_inputs_);
-      contact_state_input_.set(from.contact_state_input_);
+      if (from == this)
+      {
+         return;
+      }
 
+      sequence_id_ = from.sequence_id_;
+      center_of_mass_inputs_.set(from.center_of_mass_inputs_, toolbox_msgs.KinematicsToolboxCenterOfMassMessage::set); // copies the elements, never shares them
+      rigid_body_inputs_.set(from.rigid_body_inputs_, toolbox_msgs.KinematicsToolboxRigidBodyMessage::set); // copies the elements, never shares them
+      joint_inputs_.set(from.joint_inputs_, toolbox_msgs.KinematicsToolboxOneDoFJointMessage::set); // copies the elements, never shares them
+      contact_state_input_.set(from.contact_state_input_, toolbox_msgs.KinematicsToolboxSupportRegionMessage::set); // copies the elements, never shares them
    }
 
    public long getSequenceId()
@@ -145,7 +155,6 @@ public class KinematicsToolboxInputCollectionMessage implements ROS2Message<Kine
       return contact_state_input_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -162,7 +171,7 @@ public class KinematicsToolboxInputCollectionMessage implements ROS2Message<Kine
       builder.append("contact_state_input_=");
       builder.append(contact_state_input_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

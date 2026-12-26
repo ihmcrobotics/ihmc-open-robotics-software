@@ -40,16 +40,21 @@ public class ReachingManifoldMessage implements ROS2Message<ReachingManifoldMess
    public static final java.lang.String name = "toolbox_msgs::msg::dds_::ReachingManifoldMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of toolbox_msgs/msg/ReachingManifoldMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_1166b2cd1ae48cf5cc23c17417a223772013bdb37ce0edd2bcedc629383164cd";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
-   public static final byte CONFIGURATION_SPACE_NAME_X = 0;
-   public static final byte CONFIGURATION_SPACE_NAME_Y = 1;
-   public static final byte CONFIGURATION_SPACE_NAME_Z = 2;
-   public static final byte CONFIGURATION_SPACE_NAME_ROLL = 3;
-   public static final byte CONFIGURATION_SPACE_NAME_PITCH = 4;
-   public static final byte CONFIGURATION_SPACE_NAME_YAW = 5;
-   public static final byte CONFIGURATION_SPACE_NAME_SO3 = 6;
+   public static final byte CONFIGURATION_SPACE_NAME_X = (byte) 0;
+   public static final byte CONFIGURATION_SPACE_NAME_Y = (byte) 1;
+   public static final byte CONFIGURATION_SPACE_NAME_Z = (byte) 2;
+   public static final byte CONFIGURATION_SPACE_NAME_ROLL = (byte) 3;
+   public static final byte CONFIGURATION_SPACE_NAME_PITCH = (byte) 4;
+   public static final byte CONFIGURATION_SPACE_NAME_YAW = (byte) 5;
+   public static final byte CONFIGURATION_SPACE_NAME_SO3 = (byte) 6;
    private int end_effector_hash_code_;
    private final us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage manifold_origin_position_;
    private final us.ihmc.euclid.jros2.messages.EuclidQuaternionMessage manifold_origin_orientation_;
@@ -64,7 +69,6 @@ public class ReachingManifoldMessage implements ROS2Message<ReachingManifoldMess
       manifold_configuration_space_names_ = new IDLByteSequence();
       manifold_lower_limits_ = new IDLDoubleSequence();
       manifold_upper_limits_ = new IDLDoubleSequence();
-
    }
 
    public ReachingManifoldMessage(ReachingManifoldMessage from)
@@ -78,8 +82,8 @@ public class ReachingManifoldMessage implements ROS2Message<ReachingManifoldMess
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // end_effector_hash_code_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // end_effector_hash_code_
       currentAlignment += manifold_origin_position_.calculateSizeBytes(currentAlignment);
       currentAlignment += manifold_origin_orientation_.calculateSizeBytes(currentAlignment);
       currentAlignment += manifold_configuration_space_names_.calculateSizeBytes(currentAlignment);
@@ -99,7 +103,6 @@ public class ReachingManifoldMessage implements ROS2Message<ReachingManifoldMess
       manifold_configuration_space_names_.serialize(buffer);
       manifold_lower_limits_.serialize(buffer);
       manifold_upper_limits_.serialize(buffer);
-
    }
 
    @Override
@@ -112,12 +115,16 @@ public class ReachingManifoldMessage implements ROS2Message<ReachingManifoldMess
       manifold_configuration_space_names_.deserialize(buffer);
       manifold_lower_limits_.deserialize(buffer);
       manifold_upper_limits_.deserialize(buffer);
-
    }
 
    @Override
    public void set(ReachingManifoldMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       end_effector_hash_code_ = from.end_effector_hash_code_;
       manifold_origin_position_.set(from.manifold_origin_position_);
@@ -125,7 +132,6 @@ public class ReachingManifoldMessage implements ROS2Message<ReachingManifoldMess
       manifold_configuration_space_names_.set(from.manifold_configuration_space_names_);
       manifold_lower_limits_.set(from.manifold_lower_limits_);
       manifold_upper_limits_.set(from.manifold_upper_limits_);
-
    }
 
    public long getSequenceId()
@@ -173,7 +179,6 @@ public class ReachingManifoldMessage implements ROS2Message<ReachingManifoldMess
       return manifold_upper_limits_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -208,7 +213,7 @@ public class ReachingManifoldMessage implements ROS2Message<ReachingManifoldMess
       builder.append("manifold_upper_limits_=");
       builder.append(manifold_upper_limits_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

@@ -26,6 +26,11 @@ public class YOLOv8AnnotationInfoList implements ROS2Message<YOLOv8AnnotationInf
    public static final java.lang.String name = "perception_msgs::msg::dds_::YOLOv8AnnotationInfoList_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of perception_msgs/msg/YOLOv8AnnotationInfoList, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_420bedd65288d788721dd632803edf1b2d9967e559bafab7f07a20fa78aa778f";
+
+   /**
       Time the detections were made
    */
    private final ihmc_common_msgs.InstantMessage detection_instant_;
@@ -38,7 +43,6 @@ public class YOLOv8AnnotationInfoList implements ROS2Message<YOLOv8AnnotationInf
    {
       detection_instant_ = new ihmc_common_msgs.InstantMessage();
       annotation_infos_ = new IDLObjectSequence<perception_msgs.YOLOv8AnnotationInfoMessage>(perception_msgs.YOLOv8AnnotationInfoMessage.class);
-
    }
 
    public YOLOv8AnnotationInfoList(YOLOv8AnnotationInfoList from)
@@ -63,7 +67,6 @@ public class YOLOv8AnnotationInfoList implements ROS2Message<YOLOv8AnnotationInf
    {
       detection_instant_.serialize(buffer);
       annotation_infos_.serialize(buffer);
-
    }
 
    @Override
@@ -71,15 +74,18 @@ public class YOLOv8AnnotationInfoList implements ROS2Message<YOLOv8AnnotationInf
    {
       detection_instant_.deserialize(buffer);
       annotation_infos_.deserialize(buffer);
-
    }
 
    @Override
    public void set(YOLOv8AnnotationInfoList from)
    {
-      detection_instant_.set(from.detection_instant_);
-      annotation_infos_.set(from.annotation_infos_);
+      if (from == this)
+      {
+         return;
+      }
 
+      detection_instant_.set(from.detection_instant_);
+      annotation_infos_.set(from.annotation_infos_, perception_msgs.YOLOv8AnnotationInfoMessage::set); // copies the elements, never shares them
    }
 
    public ihmc_common_msgs.InstantMessage getDetectionInstant()
@@ -92,7 +98,6 @@ public class YOLOv8AnnotationInfoList implements ROS2Message<YOLOv8AnnotationInf
       return annotation_infos_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -103,7 +108,7 @@ public class YOLOv8AnnotationInfoList implements ROS2Message<YOLOv8AnnotationInf
       builder.append("annotation_infos_=");
       builder.append(annotation_infos_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

@@ -32,6 +32,11 @@ public class VisionClass implements ROS2Message<VisionClass>
    public static final java.lang.String name = "vision_msgs::msg::dds_::VisionClass_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of vision_msgs/msg/VisionClass, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_1e4a11f0fed50b5623cb8ff26ca0e37952a48a9c074d16f804b44e9164c2037a";
+
+   /**
       The int value that identifies the class.
       Elements identified with 65535, the maximum uint16 value are assumed
       to belong to the "UNLABELED" class. For vision pipelines using less
@@ -46,8 +51,7 @@ public class VisionClass implements ROS2Message<VisionClass>
 
    public VisionClass()
    {
-      class_name_ = new StringBuilder();
-
+      class_name_ = new StringBuilder(16);
    }
 
    public VisionClass(VisionClass from)
@@ -61,8 +65,8 @@ public class VisionClass implements ROS2Message<VisionClass>
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 2 + CDRBuffer.alignment(currentAlignment, 2); // class_id_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4) + (1 * class_name_.length()) + 1; // class_name_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 2) + 2; // class_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4 + CDRBuffer.utf8Length(class_name_) + 1; // class_name_
 
       return currentAlignment - initialAlignment;
    }
@@ -72,7 +76,6 @@ public class VisionClass implements ROS2Message<VisionClass>
    {
       buffer.writeUInt16(class_id_);
       buffer.writeString(class_name_);
-
    }
 
    @Override
@@ -80,16 +83,19 @@ public class VisionClass implements ROS2Message<VisionClass>
    {
       class_id_ = buffer.readUInt16();
       buffer.readString(class_name_);
-
    }
 
    @Override
    public void set(VisionClass from)
    {
-      class_id_ = from.class_id_;
-      class_name_.delete(0, class_name_.length());
-      class_name_.insert(0, from.class_name_);
+      if (from == this)
+      {
+         return;
+      }
 
+      class_id_ = from.class_id_;
+      class_name_.setLength(0);
+      class_name_.append(from.class_name_);
    }
 
    public int getClassId()
@@ -107,15 +113,35 @@ public class VisionClass implements ROS2Message<VisionClass>
       return class_name_;
    }
 
+   /**
+    * Returns a new {@link java.lang.String} with the content of class_name (allocates). {@link #getClassName()} gives
+    * allocation-free access to the {@link java.lang.StringBuilder} itself.
+    */
    public java.lang.String getClassNameAsString()
    {
       return class_name_.toString();
    }
 
+   /**
+    * Replaces the content of class_name with {@code s}. Allocation-free while {@code s} fits in the capacity of the field.
+    */
    public void setClassName(java.lang.String s)
    {
-      this.class_name_.delete(0, this.class_name_.length());
-      this.class_name_.insert(0, s);
+      this.class_name_.setLength(0);
+      this.class_name_.append(s);
+   }
+
+   /**
+    * Replaces the content of class_name with {@code s}, for example a reused {@link java.lang.StringBuilder}. Allocation-free while
+    * {@code s} fits in the capacity of the field.
+    */
+   public void setClassName(java.lang.CharSequence s)
+   {
+      if (s != this.class_name_)
+      {
+         this.class_name_.setLength(0);
+         this.class_name_.append(s);
+      }
    }
 
    @Override
@@ -128,7 +154,7 @@ public class VisionClass implements ROS2Message<VisionClass>
       builder.append("class_name_=");
       builder.append(class_name_.toString());
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

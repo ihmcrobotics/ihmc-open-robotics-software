@@ -62,9 +62,14 @@ string database_location
 #   and the listener are using the same metadata.
 int32 database_version}</pre>
 */
-public class VisionInfo implements ROS2Message<VisionInfo>
+public class VisionInfo implements ROS2Message<VisionInfo>, ROS2Message.WithHeader
 {
    public static final java.lang.String name = "vision_msgs::msg::dds_::VisionInfo_";
+
+   /**
+    * RIHS01 type description hash (REP-2011) of vision_msgs/msg/VisionInfo, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_95d3116a17484ad91c9a2686e1d54890bbfc3ff6c6a2de137738c4950d45d284";
 
    /**
       Used for sequencing
@@ -104,9 +109,8 @@ public class VisionInfo implements ROS2Message<VisionInfo>
    public VisionInfo()
    {
       header_ = new std_msgs.Header();
-      method_ = new StringBuilder();
-      database_location_ = new StringBuilder();
-
+      method_ = new StringBuilder(16);
+      database_location_ = new StringBuilder(16);
    }
 
    public VisionInfo(VisionInfo from)
@@ -121,9 +125,9 @@ public class VisionInfo implements ROS2Message<VisionInfo>
       int initialAlignment = currentAlignment;
 
       currentAlignment += header_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4) + (1 * method_.length()) + 1; // method_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4) + (1 * database_location_.length()) + 1; // database_location_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // database_version_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4 + CDRBuffer.utf8Length(method_) + 1; // method_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4 + CDRBuffer.utf8Length(database_location_) + 1; // database_location_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // database_version_
 
       return currentAlignment - initialAlignment;
    }
@@ -135,7 +139,6 @@ public class VisionInfo implements ROS2Message<VisionInfo>
       buffer.writeString(method_);
       buffer.writeString(database_location_);
       buffer.writeInt(database_version_);
-
    }
 
    @Override
@@ -145,19 +148,22 @@ public class VisionInfo implements ROS2Message<VisionInfo>
       buffer.readString(method_);
       buffer.readString(database_location_);
       database_version_ = buffer.readInt();
-
    }
 
    @Override
    public void set(VisionInfo from)
    {
-      header_.set(from.header_);
-      method_.delete(0, method_.length());
-      method_.insert(0, from.method_);
-      database_location_.delete(0, database_location_.length());
-      database_location_.insert(0, from.database_location_);
-      database_version_ = from.database_version_;
+      if (from == this)
+      {
+         return;
+      }
 
+      header_.set(from.header_);
+      method_.setLength(0);
+      method_.append(from.method_);
+      database_location_.setLength(0);
+      database_location_.append(from.database_location_);
+      database_version_ = from.database_version_;
    }
 
    public std_msgs.Header getHeader()
@@ -170,30 +176,70 @@ public class VisionInfo implements ROS2Message<VisionInfo>
       return method_;
    }
 
+   /**
+    * Returns a new {@link java.lang.String} with the content of method (allocates). {@link #getMethod()} gives
+    * allocation-free access to the {@link java.lang.StringBuilder} itself.
+    */
    public java.lang.String getMethodAsString()
    {
       return method_.toString();
    }
 
+   /**
+    * Replaces the content of method with {@code s}. Allocation-free while {@code s} fits in the capacity of the field.
+    */
    public void setMethod(java.lang.String s)
    {
-      this.method_.delete(0, this.method_.length());
-      this.method_.insert(0, s);
+      this.method_.setLength(0);
+      this.method_.append(s);
+   }
+
+   /**
+    * Replaces the content of method with {@code s}, for example a reused {@link java.lang.StringBuilder}. Allocation-free while
+    * {@code s} fits in the capacity of the field.
+    */
+   public void setMethod(java.lang.CharSequence s)
+   {
+      if (s != this.method_)
+      {
+         this.method_.setLength(0);
+         this.method_.append(s);
+      }
    }
    public StringBuilder getDatabaseLocation()
    {
       return database_location_;
    }
 
+   /**
+    * Returns a new {@link java.lang.String} with the content of database_location (allocates). {@link #getDatabaseLocation()} gives
+    * allocation-free access to the {@link java.lang.StringBuilder} itself.
+    */
    public java.lang.String getDatabaseLocationAsString()
    {
       return database_location_.toString();
    }
 
+   /**
+    * Replaces the content of database_location with {@code s}. Allocation-free while {@code s} fits in the capacity of the field.
+    */
    public void setDatabaseLocation(java.lang.String s)
    {
-      this.database_location_.delete(0, this.database_location_.length());
-      this.database_location_.insert(0, s);
+      this.database_location_.setLength(0);
+      this.database_location_.append(s);
+   }
+
+   /**
+    * Replaces the content of database_location with {@code s}, for example a reused {@link java.lang.StringBuilder}. Allocation-free while
+    * {@code s} fits in the capacity of the field.
+    */
+   public void setDatabaseLocation(java.lang.CharSequence s)
+   {
+      if (s != this.database_location_)
+      {
+         this.database_location_.setLength(0);
+         this.database_location_.append(s);
+      }
    }
    public int getDatabaseVersion()
    {
@@ -204,7 +250,6 @@ public class VisionInfo implements ROS2Message<VisionInfo>
    {
       this.database_version_ = database_version_;
    }
-
 
    @Override
    public java.lang.String toString()
@@ -220,7 +265,7 @@ public class VisionInfo implements ROS2Message<VisionInfo>
       builder.append("database_version_=");
       builder.append(database_version_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

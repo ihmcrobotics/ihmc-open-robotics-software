@@ -39,8 +39,13 @@ public class HandLoadBearingMessage implements ROS2Message<HandLoadBearingMessag
 {
    public static final java.lang.String name = "controller_msgs::msg::dds_::HandLoadBearingMessage_";
 
-   public static final byte ROBOT_SIDE_LEFT = 0;
-   public static final byte ROBOT_SIDE_RIGHT = 1;
+   /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/HandLoadBearingMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_359b68f8bbf7861435198531c0d9e3f7bb767d5c4baf8e55f38cec1c2ea5e17d";
+
+   public static final byte ROBOT_SIDE_LEFT = (byte) 0;
+   public static final byte ROBOT_SIDE_RIGHT = (byte) 1;
    /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
@@ -73,11 +78,10 @@ public class HandLoadBearingMessage implements ROS2Message<HandLoadBearingMessag
    public HandLoadBearingMessage()
    {
       robot_side_ = (byte) 255;
-      load_ = (boolean) false;
-      coefficient_of_friction_ = (double) 0;
+      load_ = false;
+      coefficient_of_friction_ = 0.0;
       contact_point_in_body_frame_ = new us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage();
       contact_normal_in_world_ = new us.ihmc.euclid.jros2.messages.EuclidVector3DMessage();
-
    }
 
    public HandLoadBearingMessage(HandLoadBearingMessage from)
@@ -91,13 +95,13 @@ public class HandLoadBearingMessage implements ROS2Message<HandLoadBearingMessag
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // robot_side_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // load_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // coefficient_of_friction_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // robot_side_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // load_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // coefficient_of_friction_
       currentAlignment += contact_point_in_body_frame_.calculateSizeBytes(currentAlignment);
       currentAlignment += contact_normal_in_world_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // execution_delay_time_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // execution_delay_time_
 
       return currentAlignment - initialAlignment;
    }
@@ -112,7 +116,6 @@ public class HandLoadBearingMessage implements ROS2Message<HandLoadBearingMessag
       contact_point_in_body_frame_.serialize(buffer);
       contact_normal_in_world_.serialize(buffer);
       buffer.writeDouble(execution_delay_time_);
-
    }
 
    @Override
@@ -125,12 +128,16 @@ public class HandLoadBearingMessage implements ROS2Message<HandLoadBearingMessag
       contact_point_in_body_frame_.deserialize(buffer);
       contact_normal_in_world_.deserialize(buffer);
       execution_delay_time_ = buffer.readDouble();
-
    }
 
    @Override
    public void set(HandLoadBearingMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       robot_side_ = from.robot_side_;
       load_ = from.load_;
@@ -138,7 +145,6 @@ public class HandLoadBearingMessage implements ROS2Message<HandLoadBearingMessag
       contact_point_in_body_frame_.set(from.contact_point_in_body_frame_);
       contact_normal_in_world_.set(from.contact_normal_in_world_);
       execution_delay_time_ = from.execution_delay_time_;
-
    }
 
    public long getSequenceId()
@@ -201,7 +207,6 @@ public class HandLoadBearingMessage implements ROS2Message<HandLoadBearingMessag
       this.execution_delay_time_ = execution_delay_time_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -226,7 +231,7 @@ public class HandLoadBearingMessage implements ROS2Message<HandLoadBearingMessag
       builder.append("execution_delay_time_=");
       builder.append(execution_delay_time_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

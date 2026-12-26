@@ -21,6 +21,7 @@ public class EuclidQuaternionMessage implements ROS2Message<EuclidQuaternionMess
     * ROS 2 type name - REQUIRED by jros2
     */
    public static final String name = "geometry_msgs::msg::dds_::Quaternion_";
+   public static final String typeHash = geometry_msgs.Quaternion.typeHash;
 
    private final Quaternion quaternion;
 

@@ -20,14 +20,18 @@ public class SystemServiceLogRefreshMessage implements ROS2Message<SystemService
    public static final java.lang.String name = "system_monitor_msgs::msg::dds_::SystemServiceLogRefreshMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of system_monitor_msgs/msg/SystemServiceLogRefreshMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_061844aa1ffd4f6154f81d660e72ee34e883a1c93a674fa007a48c14d4dbd88a";
+
+   /**
       The name of the systemd service
    */
    private final StringBuilder service_name_;
 
    public SystemServiceLogRefreshMessage()
    {
-      service_name_ = new StringBuilder();
-
+      service_name_ = new StringBuilder(16);
    }
 
    public SystemServiceLogRefreshMessage(SystemServiceLogRefreshMessage from)
@@ -41,7 +45,7 @@ public class SystemServiceLogRefreshMessage implements ROS2Message<SystemService
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4) + (1 * service_name_.length()) + 1; // service_name_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4 + CDRBuffer.utf8Length(service_name_) + 1; // service_name_
 
       return currentAlignment - initialAlignment;
    }
@@ -50,22 +54,24 @@ public class SystemServiceLogRefreshMessage implements ROS2Message<SystemService
    public void serialize(CDRBuffer buffer)
    {
       buffer.writeString(service_name_);
-
    }
 
    @Override
    public void deserialize(CDRBuffer buffer)
    {
       buffer.readString(service_name_);
-
    }
 
    @Override
    public void set(SystemServiceLogRefreshMessage from)
    {
-      service_name_.delete(0, service_name_.length());
-      service_name_.insert(0, from.service_name_);
+      if (from == this)
+      {
+         return;
+      }
 
+      service_name_.setLength(0);
+      service_name_.append(from.service_name_);
    }
 
    public StringBuilder getServiceName()
@@ -73,15 +79,35 @@ public class SystemServiceLogRefreshMessage implements ROS2Message<SystemService
       return service_name_;
    }
 
+   /**
+    * Returns a new {@link java.lang.String} with the content of service_name (allocates). {@link #getServiceName()} gives
+    * allocation-free access to the {@link java.lang.StringBuilder} itself.
+    */
    public java.lang.String getServiceNameAsString()
    {
       return service_name_.toString();
    }
 
+   /**
+    * Replaces the content of service_name with {@code s}. Allocation-free while {@code s} fits in the capacity of the field.
+    */
    public void setServiceName(java.lang.String s)
    {
-      this.service_name_.delete(0, this.service_name_.length());
-      this.service_name_.insert(0, s);
+      this.service_name_.setLength(0);
+      this.service_name_.append(s);
+   }
+
+   /**
+    * Replaces the content of service_name with {@code s}, for example a reused {@link java.lang.StringBuilder}. Allocation-free while
+    * {@code s} fits in the capacity of the field.
+    */
+   public void setServiceName(java.lang.CharSequence s)
+   {
+      if (s != this.service_name_)
+      {
+         this.service_name_.setLength(0);
+         this.service_name_.append(s);
+      }
    }
 
    @Override
@@ -92,7 +118,7 @@ public class SystemServiceLogRefreshMessage implements ROS2Message<SystemService
       builder.append("service_name_=");
       builder.append(service_name_.toString());
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

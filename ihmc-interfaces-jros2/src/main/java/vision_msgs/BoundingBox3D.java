@@ -31,6 +31,11 @@ public class BoundingBox3D implements ROS2Message<BoundingBox3D>
    public static final java.lang.String name = "vision_msgs::msg::dds_::BoundingBox3D_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of vision_msgs/msg/BoundingBox3D, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_bbb73a65c163d7f9bb29009c7bde9f7faa576bd2d23299c4511d19230dab4698";
+
+   /**
       The 3D position and orientation of the bounding box center
    */
    private final us.ihmc.euclid.jros2.messages.EuclidPose3DMessage center_;
@@ -44,7 +49,6 @@ public class BoundingBox3D implements ROS2Message<BoundingBox3D>
    {
       center_ = new us.ihmc.euclid.jros2.messages.EuclidPose3DMessage();
       size_ = new us.ihmc.euclid.jros2.messages.EuclidVector3DMessage();
-
    }
 
    public BoundingBox3D(BoundingBox3D from)
@@ -69,7 +73,6 @@ public class BoundingBox3D implements ROS2Message<BoundingBox3D>
    {
       center_.serialize(buffer);
       size_.serialize(buffer);
-
    }
 
    @Override
@@ -77,15 +80,18 @@ public class BoundingBox3D implements ROS2Message<BoundingBox3D>
    {
       center_.deserialize(buffer);
       size_.deserialize(buffer);
-
    }
 
    @Override
    public void set(BoundingBox3D from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       center_.set(from.center_);
       size_.set(from.size_);
-
    }
 
    public us.ihmc.euclid.jros2.messages.EuclidPose3DMessage getCenter()
@@ -98,7 +104,6 @@ public class BoundingBox3D implements ROS2Message<BoundingBox3D>
       return size_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -109,7 +114,7 @@ public class BoundingBox3D implements ROS2Message<BoundingBox3D>
       builder.append("size_=");
       builder.append(size_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

@@ -27,6 +27,11 @@ public class IMUPacket implements ROS2Message<IMUPacket>
    public static final java.lang.String name = "controller_msgs::msg::dds_::IMUPacket_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/IMUPacket, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_48c095a5862f6fd680a396c358be328ef5c81f8ae2298ba4047bab4b67907503";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -40,7 +45,6 @@ public class IMUPacket implements ROS2Message<IMUPacket>
       orientation_ = new us.ihmc.euclid.jros2.messages.EuclidQuaternionMessage();
       angular_velocity_ = new us.ihmc.euclid.jros2.messages.EuclidVector3DMessage();
       linear_acceleration_ = new us.ihmc.euclid.jros2.messages.EuclidVector3DMessage();
-
    }
 
    public IMUPacket(IMUPacket from)
@@ -54,11 +58,11 @@ public class IMUPacket implements ROS2Message<IMUPacket>
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
       currentAlignment += orientation_.calculateSizeBytes(currentAlignment);
       currentAlignment += angular_velocity_.calculateSizeBytes(currentAlignment);
       currentAlignment += linear_acceleration_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // time_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // time_
 
       return currentAlignment - initialAlignment;
    }
@@ -71,7 +75,6 @@ public class IMUPacket implements ROS2Message<IMUPacket>
       angular_velocity_.serialize(buffer);
       linear_acceleration_.serialize(buffer);
       buffer.writeDouble(time_);
-
    }
 
    @Override
@@ -82,18 +85,21 @@ public class IMUPacket implements ROS2Message<IMUPacket>
       angular_velocity_.deserialize(buffer);
       linear_acceleration_.deserialize(buffer);
       time_ = buffer.readDouble();
-
    }
 
    @Override
    public void set(IMUPacket from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       orientation_.set(from.orientation_);
       angular_velocity_.set(from.angular_velocity_);
       linear_acceleration_.set(from.linear_acceleration_);
       time_ = from.time_;
-
    }
 
    public long getSequenceId()
@@ -131,7 +137,6 @@ public class IMUPacket implements ROS2Message<IMUPacket>
       this.time_ = time_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -148,7 +153,7 @@ public class IMUPacket implements ROS2Message<IMUPacket>
       builder.append("time_=");
       builder.append(time_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

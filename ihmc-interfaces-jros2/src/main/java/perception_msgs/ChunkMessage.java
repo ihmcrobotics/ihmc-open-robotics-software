@@ -41,6 +41,11 @@ public class ChunkMessage implements ROS2Message<ChunkMessage>
    public static final java.lang.String name = "perception_msgs::msg::dds_::ChunkMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of perception_msgs/msg/ChunkMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_1efde932e71a017c739c1605656d38d7c98e29814daa7121e96a8d839da9c14c";
+
+   /**
       We have a hash to keep each chunk unique
    */
    private int hash_code_of_chunk_;
@@ -71,6 +76,7 @@ public class ChunkMessage implements ROS2Message<ChunkMessage>
    /**
       List of heights, which correspond to the list of keys
    */
+   // Bounded sequence: at most 20000 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLByteSequence heights_;
 
    public ChunkMessage()
@@ -78,7 +84,6 @@ public class ChunkMessage implements ROS2Message<ChunkMessage>
       origin_x_ = (float) 0.0;
       origin_y_ = (float) 0.0;
       heights_ = new IDLByteSequence(0, 20000);
-
    }
 
    public ChunkMessage(ChunkMessage from)
@@ -92,13 +97,13 @@ public class ChunkMessage implements ROS2Message<ChunkMessage>
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // hash_code_of_chunk_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // sequence_id_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // origin_x_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // origin_y_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // width_in_meters_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // cell_size_in_meters_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // cells_per_axis_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // hash_code_of_chunk_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // origin_x_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // origin_y_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // width_in_meters_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // cell_size_in_meters_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // cells_per_axis_
       currentAlignment += heights_.calculateSizeBytes(currentAlignment);
 
       return currentAlignment - initialAlignment;
@@ -115,7 +120,6 @@ public class ChunkMessage implements ROS2Message<ChunkMessage>
       buffer.writeFloat(cell_size_in_meters_);
       buffer.writeInt(cells_per_axis_);
       heights_.serialize(buffer);
-
    }
 
    @Override
@@ -129,12 +133,16 @@ public class ChunkMessage implements ROS2Message<ChunkMessage>
       cell_size_in_meters_ = buffer.readFloat();
       cells_per_axis_ = buffer.readInt();
       heights_.deserialize(buffer);
-
    }
 
    @Override
    public void set(ChunkMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       hash_code_of_chunk_ = from.hash_code_of_chunk_;
       sequence_id_ = from.sequence_id_;
       origin_x_ = from.origin_x_;
@@ -143,7 +151,6 @@ public class ChunkMessage implements ROS2Message<ChunkMessage>
       cell_size_in_meters_ = from.cell_size_in_meters_;
       cells_per_axis_ = from.cells_per_axis_;
       heights_.set(from.heights_);
-
    }
 
    public int getHashCodeOfChunk()
@@ -221,7 +228,6 @@ public class ChunkMessage implements ROS2Message<ChunkMessage>
       return heights_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -244,7 +250,7 @@ public class ChunkMessage implements ROS2Message<ChunkMessage>
       builder.append("heights_=");
       builder.append(heights_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

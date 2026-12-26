@@ -30,18 +30,23 @@ public class ControllerWaypointGoalListMessage implements ROS2Message<Controller
    public static final java.lang.String name = "controller_msgs::msg::dds_::ControllerWaypointGoalListMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/ControllerWaypointGoalListMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_6b60642ce3005edf2dc6668496500d582025b93a2568d3ab3ed169bd0d77abb2";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
    /**
       Ordered list of goals to execute in sequence.
    */
+   // Bounded sequence: at most 50 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLObjectSequence<controller_msgs.ControllerWaypointGoalMessage> waypoints_;
 
    public ControllerWaypointGoalListMessage()
    {
       waypoints_ = new IDLObjectSequence<controller_msgs.ControllerWaypointGoalMessage>(0, 50, controller_msgs.ControllerWaypointGoalMessage.class);
-
    }
 
    public ControllerWaypointGoalListMessage(ControllerWaypointGoalListMessage from)
@@ -55,7 +60,7 @@ public class ControllerWaypointGoalListMessage implements ROS2Message<Controller
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
       currentAlignment += waypoints_.calculateSizeBytes(currentAlignment);
 
       return currentAlignment - initialAlignment;
@@ -66,7 +71,6 @@ public class ControllerWaypointGoalListMessage implements ROS2Message<Controller
    {
       buffer.writeLong(sequence_id_);
       waypoints_.serialize(buffer);
-
    }
 
    @Override
@@ -74,15 +78,18 @@ public class ControllerWaypointGoalListMessage implements ROS2Message<Controller
    {
       sequence_id_ = buffer.readLong();
       waypoints_.deserialize(buffer);
-
    }
 
    @Override
    public void set(ControllerWaypointGoalListMessage from)
    {
-      sequence_id_ = from.sequence_id_;
-      waypoints_.set(from.waypoints_);
+      if (from == this)
+      {
+         return;
+      }
 
+      sequence_id_ = from.sequence_id_;
+      waypoints_.set(from.waypoints_, controller_msgs.ControllerWaypointGoalMessage::set); // copies the elements, never shares them
    }
 
    public long getSequenceId()
@@ -100,7 +107,6 @@ public class ControllerWaypointGoalListMessage implements ROS2Message<Controller
       return waypoints_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -111,7 +117,7 @@ public class ControllerWaypointGoalListMessage implements ROS2Message<Controller
       builder.append("waypoints_=");
       builder.append(waypoints_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

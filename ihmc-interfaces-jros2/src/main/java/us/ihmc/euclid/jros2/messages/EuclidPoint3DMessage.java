@@ -24,6 +24,7 @@ public class EuclidPoint3DMessage implements ROS2Message<EuclidPoint3DMessage>
     * ROS 2 type name - REQUIRED by jros2
     */
    public static final String name = "geometry_msgs::msg::dds_::Point_";
+   public static final String typeHash = geometry_msgs.Point.typeHash;
 
    private final Point3D point;
 

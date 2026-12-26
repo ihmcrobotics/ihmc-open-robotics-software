@@ -33,6 +33,11 @@ public class DirectionalControlConfigurationMessage implements ROS2Message<Direc
 {
    public static final java.lang.String name = "controller_msgs::msg::dds_::DirectionalControlConfigurationMessage_";
 
+   /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/DirectionalControlConfigurationMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_3641606e051126b0876357b625f016d9e96ae9a51b6df1c34148581497d30025";
+
    private long sequence_id_;
    /**
       Set to true to cause the robot to walk. Setting this to false will cause the robot to stop walking.
@@ -52,9 +57,8 @@ public class DirectionalControlConfigurationMessage implements ROS2Message<Direc
 
    public DirectionalControlConfigurationMessage()
    {
-      enable_walking_ = (boolean) false;
+      enable_walking_ = false;
       profile_name_ = new StringBuilder("");
-
    }
 
    public DirectionalControlConfigurationMessage(DirectionalControlConfigurationMessage from)
@@ -68,9 +72,9 @@ public class DirectionalControlConfigurationMessage implements ROS2Message<Direc
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // enable_walking_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4) + (1 * profile_name_.length()) + 1; // profile_name_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // enable_walking_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4 + CDRBuffer.utf8Length(profile_name_) + 1; // profile_name_
 
       return currentAlignment - initialAlignment;
    }
@@ -81,7 +85,6 @@ public class DirectionalControlConfigurationMessage implements ROS2Message<Direc
       buffer.writeLong(sequence_id_);
       buffer.writeBoolean(enable_walking_);
       buffer.writeString(profile_name_);
-
    }
 
    @Override
@@ -90,17 +93,20 @@ public class DirectionalControlConfigurationMessage implements ROS2Message<Direc
       sequence_id_ = buffer.readLong();
       enable_walking_ = buffer.readBoolean();
       buffer.readString(profile_name_);
-
    }
 
    @Override
    public void set(DirectionalControlConfigurationMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       enable_walking_ = from.enable_walking_;
-      profile_name_.delete(0, profile_name_.length());
-      profile_name_.insert(0, from.profile_name_);
-
+      profile_name_.setLength(0);
+      profile_name_.append(from.profile_name_);
    }
 
    public long getSequenceId()
@@ -128,15 +134,35 @@ public class DirectionalControlConfigurationMessage implements ROS2Message<Direc
       return profile_name_;
    }
 
+   /**
+    * Returns a new {@link java.lang.String} with the content of profile_name (allocates). {@link #getProfileName()} gives
+    * allocation-free access to the {@link java.lang.StringBuilder} itself.
+    */
    public java.lang.String getProfileNameAsString()
    {
       return profile_name_.toString();
    }
 
+   /**
+    * Replaces the content of profile_name with {@code s}. Allocation-free while {@code s} fits in the capacity of the field.
+    */
    public void setProfileName(java.lang.String s)
    {
-      this.profile_name_.delete(0, this.profile_name_.length());
-      this.profile_name_.insert(0, s);
+      this.profile_name_.setLength(0);
+      this.profile_name_.append(s);
+   }
+
+   /**
+    * Replaces the content of profile_name with {@code s}, for example a reused {@link java.lang.StringBuilder}. Allocation-free while
+    * {@code s} fits in the capacity of the field.
+    */
+   public void setProfileName(java.lang.CharSequence s)
+   {
+      if (s != this.profile_name_)
+      {
+         this.profile_name_.setLength(0);
+         this.profile_name_.append(s);
+      }
    }
 
    @Override
@@ -151,7 +177,7 @@ public class DirectionalControlConfigurationMessage implements ROS2Message<Direc
       builder.append("profile_name_=");
       builder.append(profile_name_.toString());
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

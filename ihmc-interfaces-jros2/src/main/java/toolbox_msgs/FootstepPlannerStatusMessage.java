@@ -29,9 +29,14 @@ public class FootstepPlannerStatusMessage implements ROS2Message<FootstepPlanner
 {
    public static final java.lang.String name = "toolbox_msgs::msg::dds_::FootstepPlannerStatusMessage_";
 
-   public static final byte FOOTSTEP_PLANNER_STATUS_IDLE = 0;
-   public static final byte FOOTSTEP_PLANNER_STATUS_PLANNING_PATH = 1;
-   public static final byte FOOTSTEP_PLANNER_STATUS_PLANNING_STEPS = 2;
+   /**
+    * RIHS01 type description hash (REP-2011) of toolbox_msgs/msg/FootstepPlannerStatusMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_73acd54052bbd1e6883d24e8a73317c1da157a10e4c70672122fac4b2f77f710";
+
+   public static final byte FOOTSTEP_PLANNER_STATUS_IDLE = (byte) 0;
+   public static final byte FOOTSTEP_PLANNER_STATUS_PLANNING_PATH = (byte) 1;
+   public static final byte FOOTSTEP_PLANNER_STATUS_PLANNING_STEPS = (byte) 2;
    /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
@@ -41,7 +46,6 @@ public class FootstepPlannerStatusMessage implements ROS2Message<FootstepPlanner
    public FootstepPlannerStatusMessage()
    {
       footstep_planner_status_ = (byte) 255;
-
    }
 
    public FootstepPlannerStatusMessage(FootstepPlannerStatusMessage from)
@@ -55,8 +59,8 @@ public class FootstepPlannerStatusMessage implements ROS2Message<FootstepPlanner
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // footstep_planner_status_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // footstep_planner_status_
 
       return currentAlignment - initialAlignment;
    }
@@ -66,7 +70,6 @@ public class FootstepPlannerStatusMessage implements ROS2Message<FootstepPlanner
    {
       buffer.writeLong(sequence_id_);
       buffer.writeByte(footstep_planner_status_);
-
    }
 
    @Override
@@ -74,15 +77,18 @@ public class FootstepPlannerStatusMessage implements ROS2Message<FootstepPlanner
    {
       sequence_id_ = buffer.readLong();
       footstep_planner_status_ = buffer.readByte();
-
    }
 
    @Override
    public void set(FootstepPlannerStatusMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       footstep_planner_status_ = from.footstep_planner_status_;
-
    }
 
    public long getSequenceId()
@@ -105,7 +111,6 @@ public class FootstepPlannerStatusMessage implements ROS2Message<FootstepPlanner
       this.footstep_planner_status_ = footstep_planner_status_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -122,7 +127,7 @@ public class FootstepPlannerStatusMessage implements ROS2Message<FootstepPlanner
       builder.append("footstep_planner_status_=");
       builder.append(footstep_planner_status_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

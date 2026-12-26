@@ -37,8 +37,13 @@ public class HandWrenchTrajectoryMessage implements ROS2Message<HandWrenchTrajec
 {
    public static final java.lang.String name = "controller_msgs::msg::dds_::HandWrenchTrajectoryMessage_";
 
-   public static final byte ROBOT_SIDE_LEFT = 0;
-   public static final byte ROBOT_SIDE_RIGHT = 1;
+   /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/HandWrenchTrajectoryMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_2f7941d30f9359666e53bb7e3b62d418e628a53f53871501c4ac5c070ab08613";
+
+   public static final byte ROBOT_SIDE_LEFT = (byte) 0;
+   public static final byte ROBOT_SIDE_RIGHT = (byte) 1;
    /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
@@ -59,10 +64,9 @@ public class HandWrenchTrajectoryMessage implements ROS2Message<HandWrenchTrajec
 
    public HandWrenchTrajectoryMessage()
    {
-      force_execution_ = (boolean) false;
+      force_execution_ = false;
       robot_side_ = (byte) 255;
       wrench_trajectory_ = new controller_msgs.WrenchTrajectoryMessage();
-
    }
 
    public HandWrenchTrajectoryMessage(HandWrenchTrajectoryMessage from)
@@ -76,9 +80,9 @@ public class HandWrenchTrajectoryMessage implements ROS2Message<HandWrenchTrajec
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // force_execution_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // robot_side_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // force_execution_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // robot_side_
       currentAlignment += wrench_trajectory_.calculateSizeBytes(currentAlignment);
 
       return currentAlignment - initialAlignment;
@@ -91,7 +95,6 @@ public class HandWrenchTrajectoryMessage implements ROS2Message<HandWrenchTrajec
       buffer.writeBoolean(force_execution_);
       buffer.writeByte(robot_side_);
       wrench_trajectory_.serialize(buffer);
-
    }
 
    @Override
@@ -101,17 +104,20 @@ public class HandWrenchTrajectoryMessage implements ROS2Message<HandWrenchTrajec
       force_execution_ = buffer.readBoolean();
       robot_side_ = buffer.readByte();
       wrench_trajectory_.deserialize(buffer);
-
    }
 
    @Override
    public void set(HandWrenchTrajectoryMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       force_execution_ = from.force_execution_;
       robot_side_ = from.robot_side_;
       wrench_trajectory_.set(from.wrench_trajectory_);
-
    }
 
    public long getSequenceId()
@@ -149,7 +155,6 @@ public class HandWrenchTrajectoryMessage implements ROS2Message<HandWrenchTrajec
       return wrench_trajectory_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -168,7 +173,7 @@ public class HandWrenchTrajectoryMessage implements ROS2Message<HandWrenchTrajec
       builder.append("wrench_trajectory_=");
       builder.append(wrench_trajectory_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

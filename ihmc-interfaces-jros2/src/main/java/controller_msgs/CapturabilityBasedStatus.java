@@ -51,6 +51,11 @@ public class CapturabilityBasedStatus implements ROS2Message<CapturabilityBasedS
    public static final java.lang.String name = "controller_msgs::msg::dds_::CapturabilityBasedStatus_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/CapturabilityBasedStatus, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_f6bd8d5f4e6b9deade6acf619487bdb56a761fa5b450ef96e8ef6e6ce863f317";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -73,18 +78,22 @@ public class CapturabilityBasedStatus implements ROS2Message<CapturabilityBasedS
    /**
       List of the active contact points used for the left foot. The coordinates are in world frame.
    */
+   // Bounded sequence: at most 8 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLObjectSequence<us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage> left_foot_support_polygon_3d_;
    /**
       List of the active contact points used for the right foot. The coordinates are in world frame.
    */
+   // Bounded sequence: at most 8 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLObjectSequence<us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage> right_foot_support_polygon_3d_;
    /**
       List of the active contact points for the left hand, empty if there is no hand contact point. The coordinates are in the hand body-fixed frame.
    */
+   // Bounded sequence: at most 1 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLObjectSequence<us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage> left_hand_contact_points_;
    /**
       List of the active contact points for the right hand, empty is there is no hand contact point. The coordinates are in the hand body-fixed frame.
    */
+   // Bounded sequence: at most 1 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLObjectSequence<us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage> right_hand_contact_points_;
    /**
       Surface normal of the left hand, if in contact. Contact is assumed to be at the hand control frame. Set to zero (the default value) if not in contact.
@@ -106,7 +115,6 @@ public class CapturabilityBasedStatus implements ROS2Message<CapturabilityBasedS
       right_hand_contact_points_ = new IDLObjectSequence<us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage>(0, 1, us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage.class);
       left_hand_contact_normal_ = new us.ihmc.euclid.jros2.messages.EuclidVector3DMessage();
       right_hand_contact_normal_ = new us.ihmc.euclid.jros2.messages.EuclidVector3DMessage();
-
    }
 
    public CapturabilityBasedStatus(CapturabilityBasedStatus from)
@@ -120,8 +128,8 @@ public class CapturabilityBasedStatus implements ROS2Message<CapturabilityBasedS
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // omega_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // omega_
       currentAlignment += capture_point_2d_.calculateSizeBytes(currentAlignment);
       currentAlignment += desired_capture_point_2d_.calculateSizeBytes(currentAlignment);
       currentAlignment += center_of_mass_3d_.calculateSizeBytes(currentAlignment);
@@ -149,7 +157,6 @@ public class CapturabilityBasedStatus implements ROS2Message<CapturabilityBasedS
       right_hand_contact_points_.serialize(buffer);
       left_hand_contact_normal_.serialize(buffer);
       right_hand_contact_normal_.serialize(buffer);
-
    }
 
    @Override
@@ -166,24 +173,27 @@ public class CapturabilityBasedStatus implements ROS2Message<CapturabilityBasedS
       right_hand_contact_points_.deserialize(buffer);
       left_hand_contact_normal_.deserialize(buffer);
       right_hand_contact_normal_.deserialize(buffer);
-
    }
 
    @Override
    public void set(CapturabilityBasedStatus from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       omega_ = from.omega_;
       capture_point_2d_.set(from.capture_point_2d_);
       desired_capture_point_2d_.set(from.desired_capture_point_2d_);
       center_of_mass_3d_.set(from.center_of_mass_3d_);
-      left_foot_support_polygon_3d_.set(from.left_foot_support_polygon_3d_);
-      right_foot_support_polygon_3d_.set(from.right_foot_support_polygon_3d_);
-      left_hand_contact_points_.set(from.left_hand_contact_points_);
-      right_hand_contact_points_.set(from.right_hand_contact_points_);
+      left_foot_support_polygon_3d_.set(from.left_foot_support_polygon_3d_, us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage::set); // copies the elements, never shares them
+      right_foot_support_polygon_3d_.set(from.right_foot_support_polygon_3d_, us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage::set); // copies the elements, never shares them
+      left_hand_contact_points_.set(from.left_hand_contact_points_, us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage::set); // copies the elements, never shares them
+      right_hand_contact_points_.set(from.right_hand_contact_points_, us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage::set); // copies the elements, never shares them
       left_hand_contact_normal_.set(from.left_hand_contact_normal_);
       right_hand_contact_normal_.set(from.right_hand_contact_normal_);
-
    }
 
    public long getSequenceId()
@@ -251,7 +261,6 @@ public class CapturabilityBasedStatus implements ROS2Message<CapturabilityBasedS
       return right_hand_contact_normal_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -280,7 +289,7 @@ public class CapturabilityBasedStatus implements ROS2Message<CapturabilityBasedS
       builder.append("right_hand_contact_normal_=");
       builder.append(right_hand_contact_normal_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

@@ -50,6 +50,11 @@ public class KinematicsToolboxCenterOfMassMessage implements ROS2Message<Kinemat
    public static final java.lang.String name = "toolbox_msgs::msg::dds_::KinematicsToolboxCenterOfMassMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of toolbox_msgs/msg/KinematicsToolboxCenterOfMassMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_9c24baa42aa018b29d2c57cd0c8bfb8ff4eb6b5f77cc4c3a822863199fe34457";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -93,12 +98,10 @@ public class KinematicsToolboxCenterOfMassMessage implements ROS2Message<Kinemat
    public KinematicsToolboxCenterOfMassMessage()
    {
       desired_position_in_world_ = new us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage();
-      has_desired_linear_velocity_ = (boolean) false;
       desired_linear_velocity_in_world_ = new us.ihmc.euclid.jros2.messages.EuclidVector3DMessage();
       selection_matrix_ = new ihmc_common_msgs.SelectionMatrix3DMessage();
       weights_ = new ihmc_common_msgs.WeightMatrix3DMessage();
-      linear_rate_limitation_ = (double) -1.0;
-
+      linear_rate_limitation_ = -1.0;
    }
 
    public KinematicsToolboxCenterOfMassMessage(KinematicsToolboxCenterOfMassMessage from)
@@ -112,13 +115,13 @@ public class KinematicsToolboxCenterOfMassMessage implements ROS2Message<Kinemat
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
       currentAlignment += desired_position_in_world_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // has_desired_linear_velocity_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // has_desired_linear_velocity_
       currentAlignment += desired_linear_velocity_in_world_.calculateSizeBytes(currentAlignment);
       currentAlignment += selection_matrix_.calculateSizeBytes(currentAlignment);
       currentAlignment += weights_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // linear_rate_limitation_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // linear_rate_limitation_
 
       return currentAlignment - initialAlignment;
    }
@@ -133,7 +136,6 @@ public class KinematicsToolboxCenterOfMassMessage implements ROS2Message<Kinemat
       selection_matrix_.serialize(buffer);
       weights_.serialize(buffer);
       buffer.writeDouble(linear_rate_limitation_);
-
    }
 
    @Override
@@ -146,12 +148,16 @@ public class KinematicsToolboxCenterOfMassMessage implements ROS2Message<Kinemat
       selection_matrix_.deserialize(buffer);
       weights_.deserialize(buffer);
       linear_rate_limitation_ = buffer.readDouble();
-
    }
 
    @Override
    public void set(KinematicsToolboxCenterOfMassMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       desired_position_in_world_.set(from.desired_position_in_world_);
       has_desired_linear_velocity_ = from.has_desired_linear_velocity_;
@@ -159,7 +165,6 @@ public class KinematicsToolboxCenterOfMassMessage implements ROS2Message<Kinemat
       selection_matrix_.set(from.selection_matrix_);
       weights_.set(from.weights_);
       linear_rate_limitation_ = from.linear_rate_limitation_;
-
    }
 
    public long getSequenceId()
@@ -212,7 +217,6 @@ public class KinematicsToolboxCenterOfMassMessage implements ROS2Message<Kinemat
       this.linear_rate_limitation_ = linear_rate_limitation_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -233,7 +237,7 @@ public class KinematicsToolboxCenterOfMassMessage implements ROS2Message<Kinemat
       builder.append("linear_rate_limitation_=");
       builder.append(linear_rate_limitation_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

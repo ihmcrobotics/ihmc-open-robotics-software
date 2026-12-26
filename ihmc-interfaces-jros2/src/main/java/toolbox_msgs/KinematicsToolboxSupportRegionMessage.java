@@ -42,6 +42,11 @@ public class KinematicsToolboxSupportRegionMessage implements ROS2Message<Kinema
    public static final java.lang.String name = "toolbox_msgs::msg::dds_::KinematicsToolboxSupportRegionMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of toolbox_msgs/msg/KinematicsToolboxSupportRegionMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_d695aee66047fb701831fdb942ff77f3fc7a2384c79af99a12e01d30c6689ad1";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -61,10 +66,9 @@ public class KinematicsToolboxSupportRegionMessage implements ROS2Message<Kinema
 
    public KinematicsToolboxSupportRegionMessage()
    {
-      center_of_mass_margin_ = (double) -1;
+      center_of_mass_margin_ = -1.0;
       support_region_vertices_ = new IDLObjectSequence<us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage>(us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage.class);
       support_region_vertex_frames_ = new IDLLongSequence();
-
    }
 
    public KinematicsToolboxSupportRegionMessage(KinematicsToolboxSupportRegionMessage from)
@@ -78,8 +82,8 @@ public class KinematicsToolboxSupportRegionMessage implements ROS2Message<Kinema
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // center_of_mass_margin_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // center_of_mass_margin_
       currentAlignment += support_region_vertices_.calculateSizeBytes(currentAlignment);
       currentAlignment += support_region_vertex_frames_.calculateSizeBytes(currentAlignment);
 
@@ -93,7 +97,6 @@ public class KinematicsToolboxSupportRegionMessage implements ROS2Message<Kinema
       buffer.writeDouble(center_of_mass_margin_);
       support_region_vertices_.serialize(buffer);
       support_region_vertex_frames_.serialize(buffer);
-
    }
 
    @Override
@@ -103,17 +106,20 @@ public class KinematicsToolboxSupportRegionMessage implements ROS2Message<Kinema
       center_of_mass_margin_ = buffer.readDouble();
       support_region_vertices_.deserialize(buffer);
       support_region_vertex_frames_.deserialize(buffer);
-
    }
 
    @Override
    public void set(KinematicsToolboxSupportRegionMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       center_of_mass_margin_ = from.center_of_mass_margin_;
-      support_region_vertices_.set(from.support_region_vertices_);
+      support_region_vertices_.set(from.support_region_vertices_, us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage::set); // copies the elements, never shares them
       support_region_vertex_frames_.set(from.support_region_vertex_frames_);
-
    }
 
    public long getSequenceId()
@@ -146,7 +152,6 @@ public class KinematicsToolboxSupportRegionMessage implements ROS2Message<Kinema
       return support_region_vertex_frames_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -161,7 +166,7 @@ public class KinematicsToolboxSupportRegionMessage implements ROS2Message<Kinema
       builder.append("support_region_vertex_frames_=");
       builder.append(support_region_vertex_frames_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

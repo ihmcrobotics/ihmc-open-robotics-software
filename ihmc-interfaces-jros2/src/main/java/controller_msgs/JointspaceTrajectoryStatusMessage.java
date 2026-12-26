@@ -43,13 +43,18 @@ public class JointspaceTrajectoryStatusMessage implements ROS2Message<Jointspace
    public static final java.lang.String name = "controller_msgs::msg::dds_::JointspaceTrajectoryStatusMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/JointspaceTrajectoryStatusMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_cf7da431807ff69ee7a2206a2a0c4bd32e36447493a79a2d433c9ef4ac0022b7";
+
+   /**
       The trajectory input was received and accepted, the execution just started.
    */
-   public static final byte TRAJECTORY_EXECUTION_STATUS_STARTED = 0;
+   public static final byte TRAJECTORY_EXECUTION_STATUS_STARTED = (byte) 0;
    /**
       The trajectory input was received, accepted, and its execution just finished.
    */
-   public static final byte TRAJECTORY_EXECUTION_STATUS_COMPLETED = 1;
+   public static final byte TRAJECTORY_EXECUTION_STATUS_COMPLETED = (byte) 1;
    /**
       Unique ID of the trajectory message this status refers to.
    */
@@ -81,7 +86,6 @@ public class JointspaceTrajectoryStatusMessage implements ROS2Message<Jointspace
       trajectory_execution_status_ = (byte) 255;
       desired_joint_positions_ = new IDLDoubleSequence();
       actual_joint_positions_ = new IDLDoubleSequence();
-
    }
 
    public JointspaceTrajectoryStatusMessage(JointspaceTrajectoryStatusMessage from)
@@ -95,10 +99,10 @@ public class JointspaceTrajectoryStatusMessage implements ROS2Message<Jointspace
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
       currentAlignment += joint_names_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // trajectory_execution_status_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // timestamp_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // trajectory_execution_status_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // timestamp_
       currentAlignment += desired_joint_positions_.calculateSizeBytes(currentAlignment);
       currentAlignment += actual_joint_positions_.calculateSizeBytes(currentAlignment);
 
@@ -114,7 +118,6 @@ public class JointspaceTrajectoryStatusMessage implements ROS2Message<Jointspace
       buffer.writeDouble(timestamp_);
       desired_joint_positions_.serialize(buffer);
       actual_joint_positions_.serialize(buffer);
-
    }
 
    @Override
@@ -126,19 +129,22 @@ public class JointspaceTrajectoryStatusMessage implements ROS2Message<Jointspace
       timestamp_ = buffer.readDouble();
       desired_joint_positions_.deserialize(buffer);
       actual_joint_positions_.deserialize(buffer);
-
    }
 
    @Override
    public void set(JointspaceTrajectoryStatusMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       joint_names_.set(from.joint_names_);
       trajectory_execution_status_ = from.trajectory_execution_status_;
       timestamp_ = from.timestamp_;
       desired_joint_positions_.set(from.desired_joint_positions_);
       actual_joint_positions_.set(from.actual_joint_positions_);
-
    }
 
    public long getSequenceId()
@@ -186,7 +192,6 @@ public class JointspaceTrajectoryStatusMessage implements ROS2Message<Jointspace
       return actual_joint_positions_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -209,7 +214,7 @@ public class JointspaceTrajectoryStatusMessage implements ROS2Message<Jointspace
       builder.append("actual_joint_positions_=");
       builder.append(actual_joint_positions_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

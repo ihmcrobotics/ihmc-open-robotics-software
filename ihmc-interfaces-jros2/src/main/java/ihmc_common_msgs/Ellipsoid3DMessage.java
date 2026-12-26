@@ -25,6 +25,11 @@ public class Ellipsoid3DMessage implements ROS2Message<Ellipsoid3DMessage>
    public static final java.lang.String name = "ihmc_common_msgs::msg::dds_::Ellipsoid3DMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of ihmc_common_msgs/msg/Ellipsoid3DMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_6cfeb5040f53ff4d375fb450e6eb29352cb36f8f5c59071a5f2c5f7cebdf36fb";
+
+   /**
       Pose of the ellipsoid, see Ellipsoid3D
    */
    private final us.ihmc.euclid.jros2.messages.EuclidPose3DMessage pose_;
@@ -37,7 +42,6 @@ public class Ellipsoid3DMessage implements ROS2Message<Ellipsoid3DMessage>
    {
       pose_ = new us.ihmc.euclid.jros2.messages.EuclidPose3DMessage();
       radii_ = new us.ihmc.euclid.jros2.messages.EuclidVector3DMessage();
-
    }
 
    public Ellipsoid3DMessage(Ellipsoid3DMessage from)
@@ -62,7 +66,6 @@ public class Ellipsoid3DMessage implements ROS2Message<Ellipsoid3DMessage>
    {
       pose_.serialize(buffer);
       radii_.serialize(buffer);
-
    }
 
    @Override
@@ -70,15 +73,18 @@ public class Ellipsoid3DMessage implements ROS2Message<Ellipsoid3DMessage>
    {
       pose_.deserialize(buffer);
       radii_.deserialize(buffer);
-
    }
 
    @Override
    public void set(Ellipsoid3DMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       pose_.set(from.pose_);
       radii_.set(from.radii_);
-
    }
 
    public us.ihmc.euclid.jros2.messages.EuclidPose3DMessage getPose()
@@ -91,7 +97,6 @@ public class Ellipsoid3DMessage implements ROS2Message<Ellipsoid3DMessage>
       return radii_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -102,7 +107,7 @@ public class Ellipsoid3DMessage implements ROS2Message<Ellipsoid3DMessage>
       builder.append("radii_=");
       builder.append(radii_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

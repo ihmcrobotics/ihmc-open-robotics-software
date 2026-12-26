@@ -31,9 +31,14 @@ public class ToolboxStateMessage implements ROS2Message<ToolboxStateMessage>
 {
    public static final java.lang.String name = "toolbox_msgs::msg::dds_::ToolboxStateMessage_";
 
-   public static final byte WAKE_UP = 0;
-   public static final byte REINITIALIZE = 1;
-   public static final byte SLEEP = 2;
+   /**
+    * RIHS01 type description hash (REP-2011) of toolbox_msgs/msg/ToolboxStateMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_ab6d2e9a42af5ae0855b1c724de3c67d8200f4d49563fd76b08352543508097b";
+
+   public static final byte WAKE_UP = (byte) 0;
+   public static final byte REINITIALIZE = (byte) 1;
+   public static final byte SLEEP = (byte) 2;
    /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
@@ -48,8 +53,7 @@ public class ToolboxStateMessage implements ROS2Message<ToolboxStateMessage>
    public ToolboxStateMessage()
    {
       requested_toolbox_state_ = (byte) 255;
-      request_logging_ = (boolean) false;
-
+      request_logging_ = false;
    }
 
    public ToolboxStateMessage(ToolboxStateMessage from)
@@ -63,9 +67,9 @@ public class ToolboxStateMessage implements ROS2Message<ToolboxStateMessage>
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // requested_toolbox_state_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // request_logging_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // requested_toolbox_state_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // request_logging_
 
       return currentAlignment - initialAlignment;
    }
@@ -76,7 +80,6 @@ public class ToolboxStateMessage implements ROS2Message<ToolboxStateMessage>
       buffer.writeLong(sequence_id_);
       buffer.writeByte(requested_toolbox_state_);
       buffer.writeBoolean(request_logging_);
-
    }
 
    @Override
@@ -85,16 +88,19 @@ public class ToolboxStateMessage implements ROS2Message<ToolboxStateMessage>
       sequence_id_ = buffer.readLong();
       requested_toolbox_state_ = buffer.readByte();
       request_logging_ = buffer.readBoolean();
-
    }
 
    @Override
    public void set(ToolboxStateMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       requested_toolbox_state_ = from.requested_toolbox_state_;
       request_logging_ = from.request_logging_;
-
    }
 
    public long getSequenceId()
@@ -127,7 +133,6 @@ public class ToolboxStateMessage implements ROS2Message<ToolboxStateMessage>
       this.request_logging_ = request_logging_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -146,7 +151,7 @@ public class ToolboxStateMessage implements ROS2Message<ToolboxStateMessage>
       builder.append("request_logging_=");
       builder.append(request_logging_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

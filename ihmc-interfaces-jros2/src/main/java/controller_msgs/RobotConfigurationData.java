@@ -57,9 +57,14 @@ public class RobotConfigurationData implements ROS2Message<RobotConfigurationDat
 {
    public static final java.lang.String name = "controller_msgs::msg::dds_::RobotConfigurationData_";
 
-   public static final byte ROBOT_MOTION_STATUS_UNKNOWN = 0;
-   public static final byte ROBOT_MOTION_STATUS_STANDING = 1;
-   public static final byte ROBOT_MOTION_STATUS_IN_MOTION = 2;
+   /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/RobotConfigurationData, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_0fb8157ae1f4a7fffe57c25d73305a6e5f39b29de8f244f06f89eea1dce44081";
+
+   public static final byte ROBOT_MOTION_STATUS_UNKNOWN = (byte) 0;
+   public static final byte ROBOT_MOTION_STATUS_STANDING = (byte) 1;
+   public static final byte ROBOT_MOTION_STATUS_IN_MOTION = (byte) 2;
    /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
@@ -82,15 +87,20 @@ public class RobotConfigurationData implements ROS2Message<RobotConfigurationDat
    */
    private long sync_timestamp_;
    private int joint_name_hash_;
+   // Bounded sequence: at most 50 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLFloatSequence joint_angles_;
+   // Bounded sequence: at most 50 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLFloatSequence joint_velocities_;
+   // Bounded sequence: at most 50 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLFloatSequence joint_torques_;
    private final us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage root_position_;
    private final us.ihmc.euclid.jros2.messages.EuclidQuaternionMessage root_orientation_;
    private final us.ihmc.euclid.jros2.messages.EuclidVector3DMessage pelvis_linear_velocity_;
    private final us.ihmc.euclid.jros2.messages.EuclidVector3DMessage pelvis_angular_velocity_;
    private final us.ihmc.euclid.jros2.messages.EuclidVector3DMessage pelvis_linear_acceleration_;
+   // Bounded sequence: at most 50 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLObjectSequence<controller_msgs.SpatialVectorMessage> force_sensor_data_;
+   // Bounded sequence: at most 50 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLObjectSequence<controller_msgs.IMUPacket> imu_sensor_data_;
    private byte robot_motion_status_;
    private int last_received_packet_type_id_;
@@ -110,7 +120,6 @@ public class RobotConfigurationData implements ROS2Message<RobotConfigurationDat
       force_sensor_data_ = new IDLObjectSequence<controller_msgs.SpatialVectorMessage>(0, 50, controller_msgs.SpatialVectorMessage.class);
       imu_sensor_data_ = new IDLObjectSequence<controller_msgs.IMUPacket>(0, 50, controller_msgs.IMUPacket.class);
       robot_motion_status_ = (byte) 255;
-
    }
 
    public RobotConfigurationData(RobotConfigurationData from)
@@ -124,11 +133,11 @@ public class RobotConfigurationData implements ROS2Message<RobotConfigurationDat
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // wall_time_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // monotonic_time_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sync_timestamp_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // joint_name_hash_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // wall_time_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // monotonic_time_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sync_timestamp_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // joint_name_hash_
       currentAlignment += joint_angles_.calculateSizeBytes(currentAlignment);
       currentAlignment += joint_velocities_.calculateSizeBytes(currentAlignment);
       currentAlignment += joint_torques_.calculateSizeBytes(currentAlignment);
@@ -139,10 +148,10 @@ public class RobotConfigurationData implements ROS2Message<RobotConfigurationDat
       currentAlignment += pelvis_linear_acceleration_.calculateSizeBytes(currentAlignment);
       currentAlignment += force_sensor_data_.calculateSizeBytes(currentAlignment);
       currentAlignment += imu_sensor_data_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // robot_motion_status_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // last_received_packet_type_id_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // last_received_packet_unique_id_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // last_received_packet_robot_timestamp_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // robot_motion_status_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // last_received_packet_type_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // last_received_packet_unique_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // last_received_packet_robot_timestamp_
 
       return currentAlignment - initialAlignment;
    }
@@ -169,7 +178,6 @@ public class RobotConfigurationData implements ROS2Message<RobotConfigurationDat
       buffer.writeInt(last_received_packet_type_id_);
       buffer.writeLong(last_received_packet_unique_id_);
       buffer.writeLong(last_received_packet_robot_timestamp_);
-
    }
 
    @Override
@@ -194,12 +202,16 @@ public class RobotConfigurationData implements ROS2Message<RobotConfigurationDat
       last_received_packet_type_id_ = buffer.readInt();
       last_received_packet_unique_id_ = buffer.readLong();
       last_received_packet_robot_timestamp_ = buffer.readLong();
-
    }
 
    @Override
    public void set(RobotConfigurationData from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       wall_time_ = from.wall_time_;
       monotonic_time_ = from.monotonic_time_;
@@ -213,13 +225,12 @@ public class RobotConfigurationData implements ROS2Message<RobotConfigurationDat
       pelvis_linear_velocity_.set(from.pelvis_linear_velocity_);
       pelvis_angular_velocity_.set(from.pelvis_angular_velocity_);
       pelvis_linear_acceleration_.set(from.pelvis_linear_acceleration_);
-      force_sensor_data_.set(from.force_sensor_data_);
-      imu_sensor_data_.set(from.imu_sensor_data_);
+      force_sensor_data_.set(from.force_sensor_data_, controller_msgs.SpatialVectorMessage::set); // copies the elements, never shares them
+      imu_sensor_data_.set(from.imu_sensor_data_, controller_msgs.IMUPacket::set); // copies the elements, never shares them
       robot_motion_status_ = from.robot_motion_status_;
       last_received_packet_type_id_ = from.last_received_packet_type_id_;
       last_received_packet_unique_id_ = from.last_received_packet_unique_id_;
       last_received_packet_robot_timestamp_ = from.last_received_packet_robot_timestamp_;
-
    }
 
    public long getSequenceId()
@@ -362,7 +373,6 @@ public class RobotConfigurationData implements ROS2Message<RobotConfigurationDat
       this.last_received_packet_robot_timestamp_ = last_received_packet_robot_timestamp_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -413,7 +423,7 @@ public class RobotConfigurationData implements ROS2Message<RobotConfigurationDat
       builder.append("last_received_packet_robot_timestamp_=");
       builder.append(last_received_packet_robot_timestamp_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

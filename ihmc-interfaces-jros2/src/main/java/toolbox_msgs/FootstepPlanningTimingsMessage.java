@@ -37,6 +37,11 @@ public class FootstepPlanningTimingsMessage implements ROS2Message<FootstepPlann
    public static final java.lang.String name = "toolbox_msgs::msg::dds_::FootstepPlanningTimingsMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of toolbox_msgs/msg/FootstepPlanningTimingsMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_f69d26c8ecb8dfd3e32e1cf7cabc2aaa7f11a8535e51cedaec9d25db6f1ce501";
+
+   /**
       Total time measured in the planner process between receiving request message and publishing output message
    */
    private double total_elapsed_seconds_;
@@ -76,12 +81,12 @@ public class FootstepPlanningTimingsMessage implements ROS2Message<FootstepPlann
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // total_elapsed_seconds_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // time_before_planning_seconds_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // time_planning_body_path_seconds_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // time_planning_steps_seconds_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // path_planning_iterations_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // step_planning_iterations_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // total_elapsed_seconds_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // time_before_planning_seconds_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // time_planning_body_path_seconds_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // time_planning_steps_seconds_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // path_planning_iterations_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // step_planning_iterations_
 
       return currentAlignment - initialAlignment;
    }
@@ -95,7 +100,6 @@ public class FootstepPlanningTimingsMessage implements ROS2Message<FootstepPlann
       buffer.writeDouble(time_planning_steps_seconds_);
       buffer.writeLong(path_planning_iterations_);
       buffer.writeLong(step_planning_iterations_);
-
    }
 
    @Override
@@ -107,19 +111,22 @@ public class FootstepPlanningTimingsMessage implements ROS2Message<FootstepPlann
       time_planning_steps_seconds_ = buffer.readDouble();
       path_planning_iterations_ = buffer.readLong();
       step_planning_iterations_ = buffer.readLong();
-
    }
 
    @Override
    public void set(FootstepPlanningTimingsMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       total_elapsed_seconds_ = from.total_elapsed_seconds_;
       time_before_planning_seconds_ = from.time_before_planning_seconds_;
       time_planning_body_path_seconds_ = from.time_planning_body_path_seconds_;
       time_planning_steps_seconds_ = from.time_planning_steps_seconds_;
       path_planning_iterations_ = from.path_planning_iterations_;
       step_planning_iterations_ = from.step_planning_iterations_;
-
    }
 
    public double getTotalElapsedSeconds()
@@ -182,7 +189,6 @@ public class FootstepPlanningTimingsMessage implements ROS2Message<FootstepPlann
       this.step_planning_iterations_ = step_planning_iterations_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -201,7 +207,7 @@ public class FootstepPlanningTimingsMessage implements ROS2Message<FootstepPlann
       builder.append("step_planning_iterations_=");
       builder.append(step_planning_iterations_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

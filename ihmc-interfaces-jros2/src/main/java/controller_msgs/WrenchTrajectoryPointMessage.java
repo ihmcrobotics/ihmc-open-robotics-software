@@ -31,6 +31,11 @@ public class WrenchTrajectoryPointMessage implements ROS2Message<WrenchTrajector
    public static final java.lang.String name = "controller_msgs::msg::dds_::WrenchTrajectoryPointMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/WrenchTrajectoryPointMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_363ac75623054d6bac9f7c2cb7f57581100b8eddc3585913e3b56fa274e782a5";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -46,7 +51,6 @@ public class WrenchTrajectoryPointMessage implements ROS2Message<WrenchTrajector
    public WrenchTrajectoryPointMessage()
    {
       wrench_ = new geometry_msgs.Wrench();
-
    }
 
    public WrenchTrajectoryPointMessage(WrenchTrajectoryPointMessage from)
@@ -60,8 +64,8 @@ public class WrenchTrajectoryPointMessage implements ROS2Message<WrenchTrajector
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // time_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // time_
       currentAlignment += wrench_.calculateSizeBytes(currentAlignment);
 
       return currentAlignment - initialAlignment;
@@ -73,7 +77,6 @@ public class WrenchTrajectoryPointMessage implements ROS2Message<WrenchTrajector
       buffer.writeLong(sequence_id_);
       buffer.writeDouble(time_);
       wrench_.serialize(buffer);
-
    }
 
    @Override
@@ -82,16 +85,19 @@ public class WrenchTrajectoryPointMessage implements ROS2Message<WrenchTrajector
       sequence_id_ = buffer.readLong();
       time_ = buffer.readDouble();
       wrench_.deserialize(buffer);
-
    }
 
    @Override
    public void set(WrenchTrajectoryPointMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       time_ = from.time_;
       wrench_.set(from.wrench_);
-
    }
 
    public long getSequenceId()
@@ -119,7 +125,6 @@ public class WrenchTrajectoryPointMessage implements ROS2Message<WrenchTrajector
       return wrench_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -132,7 +137,7 @@ public class WrenchTrajectoryPointMessage implements ROS2Message<WrenchTrajector
       builder.append("wrench_=");
       builder.append(wrench_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

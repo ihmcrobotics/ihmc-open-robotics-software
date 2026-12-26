@@ -14,9 +14,14 @@ import us.ihmc.jros2.ROS2Message;
 std_msgs/Header header
 vision_msgs/BoundingBox3D[] boxes}</pre>
 */
-public class BoundingBox3DArray implements ROS2Message<BoundingBox3DArray>
+public class BoundingBox3DArray implements ROS2Message<BoundingBox3DArray>, ROS2Message.WithHeader
 {
    public static final java.lang.String name = "vision_msgs::msg::dds_::BoundingBox3DArray_";
+
+   /**
+    * RIHS01 type description hash (REP-2011) of vision_msgs/msg/BoundingBox3DArray, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_a81938db9576b10c2eecd7c5a5da3eac496efd00221b25ed051dfbc81fb56da6";
 
    private final std_msgs.Header header_;
    private final IDLObjectSequence<vision_msgs.BoundingBox3D> boxes_;
@@ -25,7 +30,6 @@ public class BoundingBox3DArray implements ROS2Message<BoundingBox3DArray>
    {
       header_ = new std_msgs.Header();
       boxes_ = new IDLObjectSequence<vision_msgs.BoundingBox3D>(vision_msgs.BoundingBox3D.class);
-
    }
 
    public BoundingBox3DArray(BoundingBox3DArray from)
@@ -50,7 +54,6 @@ public class BoundingBox3DArray implements ROS2Message<BoundingBox3DArray>
    {
       header_.serialize(buffer);
       boxes_.serialize(buffer);
-
    }
 
    @Override
@@ -58,15 +61,18 @@ public class BoundingBox3DArray implements ROS2Message<BoundingBox3DArray>
    {
       header_.deserialize(buffer);
       boxes_.deserialize(buffer);
-
    }
 
    @Override
    public void set(BoundingBox3DArray from)
    {
-      header_.set(from.header_);
-      boxes_.set(from.boxes_);
+      if (from == this)
+      {
+         return;
+      }
 
+      header_.set(from.header_);
+      boxes_.set(from.boxes_, vision_msgs.BoundingBox3D::set); // copies the elements, never shares them
    }
 
    public std_msgs.Header getHeader()
@@ -79,7 +85,6 @@ public class BoundingBox3DArray implements ROS2Message<BoundingBox3DArray>
       return boxes_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -90,7 +95,7 @@ public class BoundingBox3DArray implements ROS2Message<BoundingBox3DArray>
       builder.append("boxes_=");
       builder.append(boxes_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

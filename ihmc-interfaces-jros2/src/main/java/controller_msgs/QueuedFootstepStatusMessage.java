@@ -40,8 +40,13 @@ public class QueuedFootstepStatusMessage implements ROS2Message<QueuedFootstepSt
 {
    public static final java.lang.String name = "controller_msgs::msg::dds_::QueuedFootstepStatusMessage_";
 
-   public static final byte ROBOT_SIDE_LEFT = 0;
-   public static final byte ROBOT_SIDE_RIGHT = 1;
+   /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/QueuedFootstepStatusMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_2f2e1fb7c15e86592a609b4db9297f916b2614c1642e081f600199b8964fa1ed";
+
+   public static final byte ROBOT_SIDE_LEFT = (byte) 0;
+   public static final byte ROBOT_SIDE_RIGHT = (byte) 1;
    /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
@@ -74,9 +79,8 @@ public class QueuedFootstepStatusMessage implements ROS2Message<QueuedFootstepSt
       robot_side_ = (byte) 255;
       location_ = new us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage();
       orientation_ = new us.ihmc.euclid.jros2.messages.EuclidQuaternionMessage();
-      swing_duration_ = (double) -1.0;
-      transfer_duration_ = (double) -1.0;
-
+      swing_duration_ = -1.0;
+      transfer_duration_ = -1.0;
    }
 
    public QueuedFootstepStatusMessage(QueuedFootstepStatusMessage from)
@@ -90,12 +94,12 @@ public class QueuedFootstepStatusMessage implements ROS2Message<QueuedFootstepSt
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // robot_side_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // robot_side_
       currentAlignment += location_.calculateSizeBytes(currentAlignment);
       currentAlignment += orientation_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // swing_duration_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // transfer_duration_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // swing_duration_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // transfer_duration_
 
       return currentAlignment - initialAlignment;
    }
@@ -109,7 +113,6 @@ public class QueuedFootstepStatusMessage implements ROS2Message<QueuedFootstepSt
       orientation_.serialize(buffer);
       buffer.writeDouble(swing_duration_);
       buffer.writeDouble(transfer_duration_);
-
    }
 
    @Override
@@ -121,19 +124,22 @@ public class QueuedFootstepStatusMessage implements ROS2Message<QueuedFootstepSt
       orientation_.deserialize(buffer);
       swing_duration_ = buffer.readDouble();
       transfer_duration_ = buffer.readDouble();
-
    }
 
    @Override
    public void set(QueuedFootstepStatusMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       robot_side_ = from.robot_side_;
       location_.set(from.location_);
       orientation_.set(from.orientation_);
       swing_duration_ = from.swing_duration_;
       transfer_duration_ = from.transfer_duration_;
-
    }
 
    public long getSequenceId()
@@ -186,7 +192,6 @@ public class QueuedFootstepStatusMessage implements ROS2Message<QueuedFootstepSt
       this.transfer_duration_ = transfer_duration_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -209,7 +214,7 @@ public class QueuedFootstepStatusMessage implements ROS2Message<QueuedFootstepSt
       builder.append("transfer_duration_=");
       builder.append(transfer_duration_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

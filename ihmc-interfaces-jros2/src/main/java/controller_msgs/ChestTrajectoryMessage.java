@@ -31,6 +31,11 @@ public class ChestTrajectoryMessage implements ROS2Message<ChestTrajectoryMessag
    public static final java.lang.String name = "controller_msgs::msg::dds_::ChestTrajectoryMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/ChestTrajectoryMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_d31b29d13462c8cf7d94b2da948cbf2b6c12dc13b8a2f4bbd94a84ca4c139935";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -42,7 +47,6 @@ public class ChestTrajectoryMessage implements ROS2Message<ChestTrajectoryMessag
    public ChestTrajectoryMessage()
    {
       so3_trajectory_ = new ihmc_common_msgs.SO3TrajectoryMessage();
-
    }
 
    public ChestTrajectoryMessage(ChestTrajectoryMessage from)
@@ -56,7 +60,7 @@ public class ChestTrajectoryMessage implements ROS2Message<ChestTrajectoryMessag
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
       currentAlignment += so3_trajectory_.calculateSizeBytes(currentAlignment);
 
       return currentAlignment - initialAlignment;
@@ -67,7 +71,6 @@ public class ChestTrajectoryMessage implements ROS2Message<ChestTrajectoryMessag
    {
       buffer.writeLong(sequence_id_);
       so3_trajectory_.serialize(buffer);
-
    }
 
    @Override
@@ -75,15 +78,18 @@ public class ChestTrajectoryMessage implements ROS2Message<ChestTrajectoryMessag
    {
       sequence_id_ = buffer.readLong();
       so3_trajectory_.deserialize(buffer);
-
    }
 
    @Override
    public void set(ChestTrajectoryMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       so3_trajectory_.set(from.so3_trajectory_);
-
    }
 
    public long getSequenceId()
@@ -101,7 +107,6 @@ public class ChestTrajectoryMessage implements ROS2Message<ChestTrajectoryMessag
       return so3_trajectory_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -112,7 +117,7 @@ public class ChestTrajectoryMessage implements ROS2Message<ChestTrajectoryMessag
       builder.append("so3_trajectory_=");
       builder.append(so3_trajectory_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

@@ -36,12 +36,18 @@ public class ExternalForceEstimationOutputStatus implements ROS2Message<External
    public static final java.lang.String name = "toolbox_msgs::msg::dds_::ExternalForceEstimationOutputStatus_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of toolbox_msgs/msg/ExternalForceEstimationOutputStatus, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_563470278f2183453991116ae8662ef0187eb49da8e7134415e91c39cf5dd205";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
    /**
       Estimated external force in world frame
    */
+   // Bounded sequence: at most 10 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLObjectSequence<us.ihmc.euclid.jros2.messages.EuclidVector3DMessage> estimated_external_forces_;
    /**
       Estimated root joint wrench, if requested. Will be set to NaN if root joint was not included in the solver
@@ -61,7 +67,6 @@ public class ExternalForceEstimationOutputStatus implements ROS2Message<External
       estimated_external_forces_ = new IDLObjectSequence<us.ihmc.euclid.jros2.messages.EuclidVector3DMessage>(0, 10, us.ihmc.euclid.jros2.messages.EuclidVector3DMessage.class);
       estimated_root_joint_wrench_ = new geometry_msgs.Wrench();
       contact_point_ = new us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage();
-
    }
 
    public ExternalForceEstimationOutputStatus(ExternalForceEstimationOutputStatus from)
@@ -75,10 +80,10 @@ public class ExternalForceEstimationOutputStatus implements ROS2Message<External
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
       currentAlignment += estimated_external_forces_.calculateSizeBytes(currentAlignment);
       currentAlignment += estimated_root_joint_wrench_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // rigid_body_hash_code_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // rigid_body_hash_code_
       currentAlignment += contact_point_.calculateSizeBytes(currentAlignment);
 
       return currentAlignment - initialAlignment;
@@ -92,7 +97,6 @@ public class ExternalForceEstimationOutputStatus implements ROS2Message<External
       estimated_root_joint_wrench_.serialize(buffer);
       buffer.writeInt(rigid_body_hash_code_);
       contact_point_.serialize(buffer);
-
    }
 
    @Override
@@ -103,18 +107,21 @@ public class ExternalForceEstimationOutputStatus implements ROS2Message<External
       estimated_root_joint_wrench_.deserialize(buffer);
       rigid_body_hash_code_ = buffer.readInt();
       contact_point_.deserialize(buffer);
-
    }
 
    @Override
    public void set(ExternalForceEstimationOutputStatus from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
-      estimated_external_forces_.set(from.estimated_external_forces_);
+      estimated_external_forces_.set(from.estimated_external_forces_, us.ihmc.euclid.jros2.messages.EuclidVector3DMessage::set); // copies the elements, never shares them
       estimated_root_joint_wrench_.set(from.estimated_root_joint_wrench_);
       rigid_body_hash_code_ = from.rigid_body_hash_code_;
       contact_point_.set(from.contact_point_);
-
    }
 
    public long getSequenceId()
@@ -152,7 +159,6 @@ public class ExternalForceEstimationOutputStatus implements ROS2Message<External
       return contact_point_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -169,7 +175,7 @@ public class ExternalForceEstimationOutputStatus implements ROS2Message<External
       builder.append("contact_point_=");
       builder.append(contact_point_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

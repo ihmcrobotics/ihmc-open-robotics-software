@@ -57,6 +57,11 @@ public class ControllerWaypointGoalMessage implements ROS2Message<ControllerWayp
    public static final java.lang.String name = "controller_msgs::msg::dds_::ControllerWaypointGoalMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/ControllerWaypointGoalMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_e7c4c0ad98ef4f954ab977ea5d7beb0c8727ba62435e6960a4a952e846a6e6aa";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -106,15 +111,14 @@ public class ControllerWaypointGoalMessage implements ROS2Message<ControllerWayp
 
    public ControllerWaypointGoalMessage()
    {
-      hold_position_ = (boolean) false;
-      position_proximity_ = (double) 0.02;
-      orientation_proximity_ = (double) 0.1;
-      goal_orientation_matters_ = (boolean) true;
-      keep_heading_ = (boolean) false;
-      turn_walk_turn_ = (boolean) false;
-      max_forward_speed_ = (double) 0.0;
-      max_turning_speed_ = (double) 0.0;
-
+      hold_position_ = false;
+      position_proximity_ = 0.02;
+      orientation_proximity_ = 0.1;
+      goal_orientation_matters_ = true;
+      keep_heading_ = false;
+      turn_walk_turn_ = false;
+      max_forward_speed_ = 0.0;
+      max_turning_speed_ = 0.0;
    }
 
    public ControllerWaypointGoalMessage(ControllerWaypointGoalMessage from)
@@ -128,19 +132,19 @@ public class ControllerWaypointGoalMessage implements ROS2Message<ControllerWayp
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // x_position_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // y_position_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // yaw_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // time_to_reach_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // hold_position_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // position_proximity_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // orientation_proximity_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // goal_orientation_matters_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // keep_heading_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // turn_walk_turn_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // max_forward_speed_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // max_turning_speed_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // x_position_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // y_position_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // yaw_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // time_to_reach_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // hold_position_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // position_proximity_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // orientation_proximity_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // goal_orientation_matters_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // keep_heading_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // turn_walk_turn_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // max_forward_speed_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // max_turning_speed_
 
       return currentAlignment - initialAlignment;
    }
@@ -161,7 +165,6 @@ public class ControllerWaypointGoalMessage implements ROS2Message<ControllerWayp
       buffer.writeBoolean(turn_walk_turn_);
       buffer.writeDouble(max_forward_speed_);
       buffer.writeDouble(max_turning_speed_);
-
    }
 
    @Override
@@ -180,12 +183,16 @@ public class ControllerWaypointGoalMessage implements ROS2Message<ControllerWayp
       turn_walk_turn_ = buffer.readBoolean();
       max_forward_speed_ = buffer.readDouble();
       max_turning_speed_ = buffer.readDouble();
-
    }
 
    @Override
    public void set(ControllerWaypointGoalMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       x_position_ = from.x_position_;
       y_position_ = from.y_position_;
@@ -199,7 +206,6 @@ public class ControllerWaypointGoalMessage implements ROS2Message<ControllerWayp
       turn_walk_turn_ = from.turn_walk_turn_;
       max_forward_speed_ = from.max_forward_speed_;
       max_turning_speed_ = from.max_turning_speed_;
-
    }
 
    public long getSequenceId()
@@ -332,7 +338,6 @@ public class ControllerWaypointGoalMessage implements ROS2Message<ControllerWayp
       this.max_turning_speed_ = max_turning_speed_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -365,7 +370,7 @@ public class ControllerWaypointGoalMessage implements ROS2Message<ControllerWayp
       builder.append("max_turning_speed_=");
       builder.append(max_turning_speed_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

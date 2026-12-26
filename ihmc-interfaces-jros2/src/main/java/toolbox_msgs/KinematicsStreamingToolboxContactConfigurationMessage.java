@@ -30,6 +30,11 @@ public class KinematicsStreamingToolboxContactConfigurationMessage implements RO
    public static final java.lang.String name = "toolbox_msgs::msg::dds_::KinematicsStreamingToolboxContactConfigurationMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of toolbox_msgs/msg/KinematicsStreamingToolboxContactConfigurationMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_047683112dde100982a98cfe8194ffee48144807c70549624a1daaec2de13e45";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -44,9 +49,6 @@ public class KinematicsStreamingToolboxContactConfigurationMessage implements RO
 
    public KinematicsStreamingToolboxContactConfigurationMessage()
    {
-      left_foot_in_contact_ = (boolean) false;
-      right_foot_in_contact_ = (boolean) false;
-
    }
 
    public KinematicsStreamingToolboxContactConfigurationMessage(KinematicsStreamingToolboxContactConfigurationMessage from)
@@ -60,9 +62,9 @@ public class KinematicsStreamingToolboxContactConfigurationMessage implements RO
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // left_foot_in_contact_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // right_foot_in_contact_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // left_foot_in_contact_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // right_foot_in_contact_
 
       return currentAlignment - initialAlignment;
    }
@@ -73,7 +75,6 @@ public class KinematicsStreamingToolboxContactConfigurationMessage implements RO
       buffer.writeLong(sequence_id_);
       buffer.writeBoolean(left_foot_in_contact_);
       buffer.writeBoolean(right_foot_in_contact_);
-
    }
 
    @Override
@@ -82,16 +83,19 @@ public class KinematicsStreamingToolboxContactConfigurationMessage implements RO
       sequence_id_ = buffer.readLong();
       left_foot_in_contact_ = buffer.readBoolean();
       right_foot_in_contact_ = buffer.readBoolean();
-
    }
 
    @Override
    public void set(KinematicsStreamingToolboxContactConfigurationMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       left_foot_in_contact_ = from.left_foot_in_contact_;
       right_foot_in_contact_ = from.right_foot_in_contact_;
-
    }
 
    public long getSequenceId()
@@ -124,7 +128,6 @@ public class KinematicsStreamingToolboxContactConfigurationMessage implements RO
       this.right_foot_in_contact_ = right_foot_in_contact_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -137,7 +140,7 @@ public class KinematicsStreamingToolboxContactConfigurationMessage implements RO
       builder.append("right_foot_in_contact_=");
       builder.append(right_foot_in_contact_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

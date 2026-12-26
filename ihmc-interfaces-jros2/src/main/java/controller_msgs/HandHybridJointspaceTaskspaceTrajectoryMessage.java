@@ -40,8 +40,13 @@ public class HandHybridJointspaceTaskspaceTrajectoryMessage implements ROS2Messa
 {
    public static final java.lang.String name = "controller_msgs::msg::dds_::HandHybridJointspaceTaskspaceTrajectoryMessage_";
 
-   public static final byte ROBOT_SIDE_LEFT = 0;
-   public static final byte ROBOT_SIDE_RIGHT = 1;
+   /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/HandHybridJointspaceTaskspaceTrajectoryMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_f65a1cb4c41e0792fea9d5de56a1abbd7dd8f37c61ce3c7e0e313544c11386c9";
+
+   public static final byte ROBOT_SIDE_LEFT = (byte) 0;
+   public static final byte ROBOT_SIDE_RIGHT = (byte) 1;
    /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
@@ -67,11 +72,10 @@ public class HandHybridJointspaceTaskspaceTrajectoryMessage implements ROS2Messa
 
    public HandHybridJointspaceTaskspaceTrajectoryMessage()
    {
-      force_execution_ = (boolean) false;
+      force_execution_ = false;
       robot_side_ = (byte) 255;
       taskspace_trajectory_message_ = new ihmc_common_msgs.SE3TrajectoryMessage();
       jointspace_trajectory_message_ = new controller_msgs.JointspaceTrajectoryMessage();
-
    }
 
    public HandHybridJointspaceTaskspaceTrajectoryMessage(HandHybridJointspaceTaskspaceTrajectoryMessage from)
@@ -85,9 +89,9 @@ public class HandHybridJointspaceTaskspaceTrajectoryMessage implements ROS2Messa
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // force_execution_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // robot_side_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // force_execution_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // robot_side_
       currentAlignment += taskspace_trajectory_message_.calculateSizeBytes(currentAlignment);
       currentAlignment += jointspace_trajectory_message_.calculateSizeBytes(currentAlignment);
 
@@ -102,7 +106,6 @@ public class HandHybridJointspaceTaskspaceTrajectoryMessage implements ROS2Messa
       buffer.writeByte(robot_side_);
       taskspace_trajectory_message_.serialize(buffer);
       jointspace_trajectory_message_.serialize(buffer);
-
    }
 
    @Override
@@ -113,18 +116,21 @@ public class HandHybridJointspaceTaskspaceTrajectoryMessage implements ROS2Messa
       robot_side_ = buffer.readByte();
       taskspace_trajectory_message_.deserialize(buffer);
       jointspace_trajectory_message_.deserialize(buffer);
-
    }
 
    @Override
    public void set(HandHybridJointspaceTaskspaceTrajectoryMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       force_execution_ = from.force_execution_;
       robot_side_ = from.robot_side_;
       taskspace_trajectory_message_.set(from.taskspace_trajectory_message_);
       jointspace_trajectory_message_.set(from.jointspace_trajectory_message_);
-
    }
 
    public long getSequenceId()
@@ -167,7 +173,6 @@ public class HandHybridJointspaceTaskspaceTrajectoryMessage implements ROS2Messa
       return jointspace_trajectory_message_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -188,7 +193,7 @@ public class HandHybridJointspaceTaskspaceTrajectoryMessage implements ROS2Messa
       builder.append("jointspace_trajectory_message_=");
       builder.append(jointspace_trajectory_message_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

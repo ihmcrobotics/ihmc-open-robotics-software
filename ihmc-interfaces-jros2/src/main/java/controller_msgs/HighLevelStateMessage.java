@@ -48,20 +48,25 @@ public class HighLevelStateMessage implements ROS2Message<HighLevelStateMessage>
 {
    public static final java.lang.String name = "controller_msgs::msg::dds_::HighLevelStateMessage_";
 
-   public static final byte DO_NOTHING_BEHAVIOR = 0;
-   public static final byte STAND_PREP_STATE = 1;
-   public static final byte STAND_READY = 2;
-   public static final byte FREEZE_STATE = 3;
-   public static final byte STAND_TRANSITION_STATE = 4;
-   public static final byte WALKING = 5;
-   public static final byte EXIT_WALKING = 6;
-   public static final byte DIAGNOSTICS = 7;
-   public static final byte CALIBRATION = 8;
-   public static final byte CUSTOM1 = 9;
-   public static final byte FALLING_STATE = 10;
-   public static final byte PUSH_RECOVERY = 11;
-   public static final byte EXTERNAL_TRANSITION_STATE = 12;
-   public static final byte EXTERNAL = 13;
+   /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/HighLevelStateMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_b2b85f2fddcbf753bd52df4bff927aeebee4a012206519d9d2eb7cf1cb2311ae";
+
+   public static final byte DO_NOTHING_BEHAVIOR = (byte) 0;
+   public static final byte STAND_PREP_STATE = (byte) 1;
+   public static final byte STAND_READY = (byte) 2;
+   public static final byte FREEZE_STATE = (byte) 3;
+   public static final byte STAND_TRANSITION_STATE = (byte) 4;
+   public static final byte WALKING = (byte) 5;
+   public static final byte EXIT_WALKING = (byte) 6;
+   public static final byte DIAGNOSTICS = (byte) 7;
+   public static final byte CALIBRATION = (byte) 8;
+   public static final byte CUSTOM1 = (byte) 9;
+   public static final byte FALLING_STATE = (byte) 10;
+   public static final byte PUSH_RECOVERY = (byte) 11;
+   public static final byte EXTERNAL_TRANSITION_STATE = (byte) 12;
+   public static final byte EXTERNAL = (byte) 13;
    /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
@@ -83,9 +88,8 @@ public class HighLevelStateMessage implements ROS2Message<HighLevelStateMessage>
    public HighLevelStateMessage()
    {
       high_level_controller_name_ = (byte) 255;
-      trajectory_time_ = (double) 0.0;
-      keep_upper_body_pose_ = (boolean) false;
-
+      trajectory_time_ = 0.0;
+      keep_upper_body_pose_ = false;
    }
 
    public HighLevelStateMessage(HighLevelStateMessage from)
@@ -99,10 +103,10 @@ public class HighLevelStateMessage implements ROS2Message<HighLevelStateMessage>
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // high_level_controller_name_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // trajectory_time_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // keep_upper_body_pose_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // high_level_controller_name_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // trajectory_time_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // keep_upper_body_pose_
 
       return currentAlignment - initialAlignment;
    }
@@ -114,7 +118,6 @@ public class HighLevelStateMessage implements ROS2Message<HighLevelStateMessage>
       buffer.writeByte(high_level_controller_name_);
       buffer.writeDouble(trajectory_time_);
       buffer.writeBoolean(keep_upper_body_pose_);
-
    }
 
    @Override
@@ -124,17 +127,20 @@ public class HighLevelStateMessage implements ROS2Message<HighLevelStateMessage>
       high_level_controller_name_ = buffer.readByte();
       trajectory_time_ = buffer.readDouble();
       keep_upper_body_pose_ = buffer.readBoolean();
-
    }
 
    @Override
    public void set(HighLevelStateMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       high_level_controller_name_ = from.high_level_controller_name_;
       trajectory_time_ = from.trajectory_time_;
       keep_upper_body_pose_ = from.keep_upper_body_pose_;
-
    }
 
    public long getSequenceId()
@@ -176,7 +182,6 @@ public class HighLevelStateMessage implements ROS2Message<HighLevelStateMessage>
    {
       this.keep_upper_body_pose_ = keep_upper_body_pose_;
    }
-
 
    @Override
    public java.lang.String toString()
@@ -220,7 +225,7 @@ public class HighLevelStateMessage implements ROS2Message<HighLevelStateMessage>
       builder.append("keep_upper_body_pose_=");
       builder.append(keep_upper_body_pose_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

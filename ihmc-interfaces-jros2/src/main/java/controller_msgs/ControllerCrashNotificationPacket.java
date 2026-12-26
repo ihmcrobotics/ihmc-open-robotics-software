@@ -33,12 +33,17 @@ public class ControllerCrashNotificationPacket implements ROS2Message<Controller
 {
    public static final java.lang.String name = "controller_msgs::msg::dds_::ControllerCrashNotificationPacket_";
 
-   public static final byte CONTROLLER_READ = 0;
-   public static final byte CONTROLLER_WRITE = 1;
-   public static final byte CONTROLLER_RUN = 2;
-   public static final byte ESTIMATOR_READ = 3;
-   public static final byte ESTIMATOR_WRITE = 4;
-   public static final byte ESTIMATOR_RUN = 5;
+   /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/ControllerCrashNotificationPacket, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_1ee4b25ac0e6ac7be8dfa4accd8b2a3dc013235ee616314f25d42b1c5ae95196";
+
+   public static final byte CONTROLLER_READ = (byte) 0;
+   public static final byte CONTROLLER_WRITE = (byte) 1;
+   public static final byte CONTROLLER_RUN = (byte) 2;
+   public static final byte ESTIMATOR_READ = (byte) 3;
+   public static final byte ESTIMATOR_WRITE = (byte) 4;
+   public static final byte ESTIMATOR_RUN = (byte) 5;
    /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
@@ -46,15 +51,15 @@ public class ControllerCrashNotificationPacket implements ROS2Message<Controller
    private byte controller_crash_location_;
    private final StringBuilder exception_type_;
    private final StringBuilder error_message_;
+   // Bounded sequence: at most 50 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLStringSequence stacktrace_;
 
    public ControllerCrashNotificationPacket()
    {
       controller_crash_location_ = (byte) 255;
-      exception_type_ = new StringBuilder();
-      error_message_ = new StringBuilder();
-      stacktrace_ = new IDLStringSequence(0);
-
+      exception_type_ = new StringBuilder(16);
+      error_message_ = new StringBuilder(16);
+      stacktrace_ = new IDLStringSequence(0, 50);
    }
 
    public ControllerCrashNotificationPacket(ControllerCrashNotificationPacket from)
@@ -68,10 +73,10 @@ public class ControllerCrashNotificationPacket implements ROS2Message<Controller
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // controller_crash_location_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4) + (1 * exception_type_.length()) + 1; // exception_type_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4) + (1 * error_message_.length()) + 1; // error_message_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // controller_crash_location_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4 + CDRBuffer.utf8Length(exception_type_) + 1; // exception_type_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4 + CDRBuffer.utf8Length(error_message_) + 1; // error_message_
       currentAlignment += stacktrace_.calculateSizeBytes(currentAlignment);
 
       return currentAlignment - initialAlignment;
@@ -85,7 +90,6 @@ public class ControllerCrashNotificationPacket implements ROS2Message<Controller
       buffer.writeString(exception_type_);
       buffer.writeString(error_message_);
       stacktrace_.serialize(buffer);
-
    }
 
    @Override
@@ -96,20 +100,23 @@ public class ControllerCrashNotificationPacket implements ROS2Message<Controller
       buffer.readString(exception_type_);
       buffer.readString(error_message_);
       stacktrace_.deserialize(buffer);
-
    }
 
    @Override
    public void set(ControllerCrashNotificationPacket from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       controller_crash_location_ = from.controller_crash_location_;
-      exception_type_.delete(0, exception_type_.length());
-      exception_type_.insert(0, from.exception_type_);
-      error_message_.delete(0, error_message_.length());
-      error_message_.insert(0, from.error_message_);
+      exception_type_.setLength(0);
+      exception_type_.append(from.exception_type_);
+      error_message_.setLength(0);
+      error_message_.append(from.error_message_);
       stacktrace_.set(from.stacktrace_);
-
    }
 
    public long getSequenceId()
@@ -137,36 +144,75 @@ public class ControllerCrashNotificationPacket implements ROS2Message<Controller
       return exception_type_;
    }
 
+   /**
+    * Returns a new {@link java.lang.String} with the content of exception_type (allocates). {@link #getExceptionType()} gives
+    * allocation-free access to the {@link java.lang.StringBuilder} itself.
+    */
    public java.lang.String getExceptionTypeAsString()
    {
       return exception_type_.toString();
    }
 
+   /**
+    * Replaces the content of exception_type with {@code s}. Allocation-free while {@code s} fits in the capacity of the field.
+    */
    public void setExceptionType(java.lang.String s)
    {
-      this.exception_type_.delete(0, this.exception_type_.length());
-      this.exception_type_.insert(0, s);
+      this.exception_type_.setLength(0);
+      this.exception_type_.append(s);
+   }
+
+   /**
+    * Replaces the content of exception_type with {@code s}, for example a reused {@link java.lang.StringBuilder}. Allocation-free while
+    * {@code s} fits in the capacity of the field.
+    */
+   public void setExceptionType(java.lang.CharSequence s)
+   {
+      if (s != this.exception_type_)
+      {
+         this.exception_type_.setLength(0);
+         this.exception_type_.append(s);
+      }
    }
    public StringBuilder getErrorMessage()
    {
       return error_message_;
    }
 
+   /**
+    * Returns a new {@link java.lang.String} with the content of error_message (allocates). {@link #getErrorMessage()} gives
+    * allocation-free access to the {@link java.lang.StringBuilder} itself.
+    */
    public java.lang.String getErrorMessageAsString()
    {
       return error_message_.toString();
    }
 
+   /**
+    * Replaces the content of error_message with {@code s}. Allocation-free while {@code s} fits in the capacity of the field.
+    */
    public void setErrorMessage(java.lang.String s)
    {
-      this.error_message_.delete(0, this.error_message_.length());
-      this.error_message_.insert(0, s);
+      this.error_message_.setLength(0);
+      this.error_message_.append(s);
+   }
+
+   /**
+    * Replaces the content of error_message with {@code s}, for example a reused {@link java.lang.StringBuilder}. Allocation-free while
+    * {@code s} fits in the capacity of the field.
+    */
+   public void setErrorMessage(java.lang.CharSequence s)
+   {
+      if (s != this.error_message_)
+      {
+         this.error_message_.setLength(0);
+         this.error_message_.append(s);
+      }
    }
    public IDLStringSequence getStacktrace()
    {
       return stacktrace_;
    }
-
 
    @Override
    public java.lang.String toString()
@@ -196,7 +242,7 @@ public class ControllerCrashNotificationPacket implements ROS2Message<Controller
       builder.append("stacktrace_=");
       builder.append(stacktrace_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

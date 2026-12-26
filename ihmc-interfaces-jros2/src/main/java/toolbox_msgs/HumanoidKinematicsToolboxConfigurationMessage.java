@@ -47,6 +47,11 @@ public class HumanoidKinematicsToolboxConfigurationMessage implements ROS2Messag
    public static final java.lang.String name = "toolbox_msgs::msg::dds_::HumanoidKinematicsToolboxConfigurationMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of toolbox_msgs/msg/HumanoidKinematicsToolboxConfigurationMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_0236926b7b0feda133ca2258bfccf7b07084ef16b4a9ebadf948b2657e2244fd";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -76,21 +81,22 @@ public class HumanoidKinematicsToolboxConfigurationMessage implements ROS2Messag
       When this and the subsequent list are set, the default limit restrictions are replaced with these values.
       This list are the new joint limit reduction factors to be used, such that a value 0.05 means the restricted RoM will be 0.95 of the nominal (0.025 from either end).
    */
+   // Bounded sequence: at most 20 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLFloatSequence joint_limit_reduction_factors_;
    /**
       The list of joints that the field joint_limit_reduction_values correspond to, by hash-code. The hash-code is computed from OneDoFJoint#hashcode().
    */
+   // Bounded sequence: at most 20 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLIntSequence joint_limit_reduction_hash_codes_;
 
    public HumanoidKinematicsToolboxConfigurationMessage()
    {
-      hold_current_center_of_mass_xy_position_ = (boolean) true;
-      enable_auto_support_polygon_ = (boolean) true;
-      enable_stability_objective_ = (boolean) false;
-      enable_joint_limit_reduction_ = (boolean) true;
+      hold_current_center_of_mass_xy_position_ = true;
+      enable_auto_support_polygon_ = true;
+      enable_stability_objective_ = false;
+      enable_joint_limit_reduction_ = true;
       joint_limit_reduction_factors_ = new IDLFloatSequence(0, 20);
       joint_limit_reduction_hash_codes_ = new IDLIntSequence(0, 20);
-
    }
 
    public HumanoidKinematicsToolboxConfigurationMessage(HumanoidKinematicsToolboxConfigurationMessage from)
@@ -104,11 +110,11 @@ public class HumanoidKinematicsToolboxConfigurationMessage implements ROS2Messag
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // hold_current_center_of_mass_xy_position_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // enable_auto_support_polygon_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // enable_stability_objective_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // enable_joint_limit_reduction_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // hold_current_center_of_mass_xy_position_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // enable_auto_support_polygon_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // enable_stability_objective_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // enable_joint_limit_reduction_
       currentAlignment += joint_limit_reduction_factors_.calculateSizeBytes(currentAlignment);
       currentAlignment += joint_limit_reduction_hash_codes_.calculateSizeBytes(currentAlignment);
 
@@ -125,7 +131,6 @@ public class HumanoidKinematicsToolboxConfigurationMessage implements ROS2Messag
       buffer.writeBoolean(enable_joint_limit_reduction_);
       joint_limit_reduction_factors_.serialize(buffer);
       joint_limit_reduction_hash_codes_.serialize(buffer);
-
    }
 
    @Override
@@ -138,12 +143,16 @@ public class HumanoidKinematicsToolboxConfigurationMessage implements ROS2Messag
       enable_joint_limit_reduction_ = buffer.readBoolean();
       joint_limit_reduction_factors_.deserialize(buffer);
       joint_limit_reduction_hash_codes_.deserialize(buffer);
-
    }
 
    @Override
    public void set(HumanoidKinematicsToolboxConfigurationMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       hold_current_center_of_mass_xy_position_ = from.hold_current_center_of_mass_xy_position_;
       enable_auto_support_polygon_ = from.enable_auto_support_polygon_;
@@ -151,7 +160,6 @@ public class HumanoidKinematicsToolboxConfigurationMessage implements ROS2Messag
       enable_joint_limit_reduction_ = from.enable_joint_limit_reduction_;
       joint_limit_reduction_factors_.set(from.joint_limit_reduction_factors_);
       joint_limit_reduction_hash_codes_.set(from.joint_limit_reduction_hash_codes_);
-
    }
 
    public long getSequenceId()
@@ -214,7 +222,6 @@ public class HumanoidKinematicsToolboxConfigurationMessage implements ROS2Messag
       return joint_limit_reduction_hash_codes_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -235,7 +242,7 @@ public class HumanoidKinematicsToolboxConfigurationMessage implements ROS2Messag
       builder.append("joint_limit_reduction_hash_codes_=");
       builder.append(joint_limit_reduction_hash_codes_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

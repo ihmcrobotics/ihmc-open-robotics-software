@@ -76,6 +76,11 @@ public class WholeBodyStreamingMessage implements ROS2Message<WholeBodyStreaming
    public static final java.lang.String name = "controller_msgs::msg::dds_::WholeBodyStreamingMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/WholeBodyStreamingMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_69de9d756b52dad483dff21c86d4f87b9f5e4af6076f64d260ad85cd9627ea55";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -152,31 +157,19 @@ public class WholeBodyStreamingMessage implements ROS2Message<WholeBodyStreaming
 
    public WholeBodyStreamingMessage()
    {
-      stream_integration_duration_ = (float) 0;
-      has_left_hand_streaming_message_ = (boolean) false;
+      stream_integration_duration_ = (float) 0.0;
       left_hand_streaming_message_ = new ihmc_common_msgs.SE3StreamingMessage();
-      has_right_hand_streaming_message_ = (boolean) false;
       right_hand_streaming_message_ = new ihmc_common_msgs.SE3StreamingMessage();
-      has_left_arm_streaming_message_ = (boolean) false;
       left_arm_streaming_message_ = new controller_msgs.JointspaceStreamingMessage();
-      has_right_arm_streaming_message_ = (boolean) false;
       right_arm_streaming_message_ = new controller_msgs.JointspaceStreamingMessage();
-      has_spine_streaming_message_ = (boolean) false;
       spine_streaming_message_ = new controller_msgs.JointspaceStreamingMessage();
-      has_left_leg_streaming_message_ = (boolean) false;
       left_leg_streaming_message_ = new controller_msgs.JointspaceStreamingMessage();
-      has_right_leg_streaming_message_ = (boolean) false;
       right_leg_streaming_message_ = new controller_msgs.JointspaceStreamingMessage();
-      has_chest_streaming_message_ = (boolean) false;
       chest_streaming_message_ = new ihmc_common_msgs.SO3StreamingMessage();
-      has_pelvis_streaming_message_ = (boolean) false;
-      enable_user_pelvis_control_ = (boolean) false;
+      enable_user_pelvis_control_ = false;
       pelvis_streaming_message_ = new ihmc_common_msgs.SE3StreamingMessage();
-      has_center_of_mass_trajectory_message_ = (boolean) false;
       center_of_mass_trajectory_message_ = new ihmc_common_msgs.EuclideanStreamingMessage();
-      has_neck_streaming_message_ = (boolean) false;
       neck_streaming_message_ = new controller_msgs.JointspaceStreamingMessage();
-
    }
 
    public WholeBodyStreamingMessage(WholeBodyStreamingMessage from)
@@ -190,31 +183,31 @@ public class WholeBodyStreamingMessage implements ROS2Message<WholeBodyStreaming
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // stream_integration_duration_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // timestamp_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // has_left_hand_streaming_message_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // stream_integration_duration_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // timestamp_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // has_left_hand_streaming_message_
       currentAlignment += left_hand_streaming_message_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // has_right_hand_streaming_message_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // has_right_hand_streaming_message_
       currentAlignment += right_hand_streaming_message_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // has_left_arm_streaming_message_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // has_left_arm_streaming_message_
       currentAlignment += left_arm_streaming_message_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // has_right_arm_streaming_message_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // has_right_arm_streaming_message_
       currentAlignment += right_arm_streaming_message_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // has_spine_streaming_message_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // has_spine_streaming_message_
       currentAlignment += spine_streaming_message_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // has_left_leg_streaming_message_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // has_left_leg_streaming_message_
       currentAlignment += left_leg_streaming_message_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // has_right_leg_streaming_message_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // has_right_leg_streaming_message_
       currentAlignment += right_leg_streaming_message_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // has_chest_streaming_message_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // has_chest_streaming_message_
       currentAlignment += chest_streaming_message_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // has_pelvis_streaming_message_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // enable_user_pelvis_control_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // has_pelvis_streaming_message_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // enable_user_pelvis_control_
       currentAlignment += pelvis_streaming_message_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // has_center_of_mass_trajectory_message_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // has_center_of_mass_trajectory_message_
       currentAlignment += center_of_mass_trajectory_message_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // has_neck_streaming_message_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // has_neck_streaming_message_
       currentAlignment += neck_streaming_message_.calculateSizeBytes(currentAlignment);
 
       return currentAlignment - initialAlignment;
@@ -249,7 +242,6 @@ public class WholeBodyStreamingMessage implements ROS2Message<WholeBodyStreaming
       center_of_mass_trajectory_message_.serialize(buffer);
       buffer.writeBoolean(has_neck_streaming_message_);
       neck_streaming_message_.serialize(buffer);
-
    }
 
    @Override
@@ -281,12 +273,16 @@ public class WholeBodyStreamingMessage implements ROS2Message<WholeBodyStreaming
       center_of_mass_trajectory_message_.deserialize(buffer);
       has_neck_streaming_message_ = buffer.readBoolean();
       neck_streaming_message_.deserialize(buffer);
-
    }
 
    @Override
    public void set(WholeBodyStreamingMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       stream_integration_duration_ = from.stream_integration_duration_;
       timestamp_ = from.timestamp_;
@@ -313,7 +309,6 @@ public class WholeBodyStreamingMessage implements ROS2Message<WholeBodyStreaming
       center_of_mass_trajectory_message_.set(from.center_of_mass_trajectory_message_);
       has_neck_streaming_message_ = from.has_neck_streaming_message_;
       neck_streaming_message_.set(from.neck_streaming_message_);
-
    }
 
    public long getSequenceId()
@@ -521,7 +516,6 @@ public class WholeBodyStreamingMessage implements ROS2Message<WholeBodyStreaming
       return neck_streaming_message_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -580,7 +574,7 @@ public class WholeBodyStreamingMessage implements ROS2Message<WholeBodyStreaming
       builder.append("neck_streaming_message_=");
       builder.append(neck_streaming_message_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

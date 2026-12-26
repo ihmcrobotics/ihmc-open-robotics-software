@@ -18,14 +18,18 @@ public class StampedAlphabet implements ROS2Message<StampedAlphabet>
 {
    public static final java.lang.String name = "test_msgs::msg::dds_::StampedAlphabet_";
 
+   /**
+    * RIHS01 type description hash (REP-2011) of test_msgs/msg/StampedAlphabet, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_a9cb45f4c803573bad653730325d8c55657e4afb7f514119a07a76b53731c149";
+
    private final ihmc_common_msgs.InstantMessage last_modified_;
    private final StringBuilder alphabet_;
 
    public StampedAlphabet()
    {
       last_modified_ = new ihmc_common_msgs.InstantMessage();
-      alphabet_ = new StringBuilder();
-
+      alphabet_ = new StringBuilder(16);
    }
 
    public StampedAlphabet(StampedAlphabet from)
@@ -40,7 +44,7 @@ public class StampedAlphabet implements ROS2Message<StampedAlphabet>
       int initialAlignment = currentAlignment;
 
       currentAlignment += last_modified_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4) + (1 * alphabet_.length()) + 1; // alphabet_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4 + CDRBuffer.utf8Length(alphabet_) + 1; // alphabet_
 
       return currentAlignment - initialAlignment;
    }
@@ -50,7 +54,6 @@ public class StampedAlphabet implements ROS2Message<StampedAlphabet>
    {
       last_modified_.serialize(buffer);
       buffer.writeString(alphabet_);
-
    }
 
    @Override
@@ -58,16 +61,19 @@ public class StampedAlphabet implements ROS2Message<StampedAlphabet>
    {
       last_modified_.deserialize(buffer);
       buffer.readString(alphabet_);
-
    }
 
    @Override
    public void set(StampedAlphabet from)
    {
-      last_modified_.set(from.last_modified_);
-      alphabet_.delete(0, alphabet_.length());
-      alphabet_.insert(0, from.alphabet_);
+      if (from == this)
+      {
+         return;
+      }
 
+      last_modified_.set(from.last_modified_);
+      alphabet_.setLength(0);
+      alphabet_.append(from.alphabet_);
    }
 
    public ihmc_common_msgs.InstantMessage getLastModified()
@@ -80,15 +86,35 @@ public class StampedAlphabet implements ROS2Message<StampedAlphabet>
       return alphabet_;
    }
 
+   /**
+    * Returns a new {@link java.lang.String} with the content of alphabet (allocates). {@link #getAlphabet()} gives
+    * allocation-free access to the {@link java.lang.StringBuilder} itself.
+    */
    public java.lang.String getAlphabetAsString()
    {
       return alphabet_.toString();
    }
 
+   /**
+    * Replaces the content of alphabet with {@code s}. Allocation-free while {@code s} fits in the capacity of the field.
+    */
    public void setAlphabet(java.lang.String s)
    {
-      this.alphabet_.delete(0, this.alphabet_.length());
-      this.alphabet_.insert(0, s);
+      this.alphabet_.setLength(0);
+      this.alphabet_.append(s);
+   }
+
+   /**
+    * Replaces the content of alphabet with {@code s}, for example a reused {@link java.lang.StringBuilder}. Allocation-free while
+    * {@code s} fits in the capacity of the field.
+    */
+   public void setAlphabet(java.lang.CharSequence s)
+   {
+      if (s != this.alphabet_)
+      {
+         this.alphabet_.setLength(0);
+         this.alphabet_.append(s);
+      }
    }
 
    @Override
@@ -101,7 +127,7 @@ public class StampedAlphabet implements ROS2Message<StampedAlphabet>
       builder.append("alphabet_=");
       builder.append(alphabet_.toString());
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

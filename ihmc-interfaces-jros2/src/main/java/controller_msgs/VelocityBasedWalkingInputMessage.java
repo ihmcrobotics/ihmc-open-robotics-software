@@ -36,6 +36,11 @@ public class VelocityBasedWalkingInputMessage implements ROS2Message<VelocityBas
    public static final java.lang.String name = "controller_msgs::msg::dds_::VelocityBasedWalkingInputMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/VelocityBasedWalkingInputMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_75cd5a7b7b6bf37b55cd86445be0b580bf30d615779efdc216a8347bd8372046";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -57,9 +62,6 @@ public class VelocityBasedWalkingInputMessage implements ROS2Message<VelocityBas
 
    public VelocityBasedWalkingInputMessage()
    {
-      walk_ = (boolean) false;
-      are_velocities_normalized_ = (boolean) false;
-
    }
 
    public VelocityBasedWalkingInputMessage(VelocityBasedWalkingInputMessage from)
@@ -73,12 +75,12 @@ public class VelocityBasedWalkingInputMessage implements ROS2Message<VelocityBas
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // walk_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // forward_velocity_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // lateral_velocity_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // turn_velocity_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // are_velocities_normalized_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // walk_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // forward_velocity_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // lateral_velocity_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // turn_velocity_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // are_velocities_normalized_
 
       return currentAlignment - initialAlignment;
    }
@@ -92,7 +94,6 @@ public class VelocityBasedWalkingInputMessage implements ROS2Message<VelocityBas
       buffer.writeDouble(lateral_velocity_);
       buffer.writeDouble(turn_velocity_);
       buffer.writeBoolean(are_velocities_normalized_);
-
    }
 
    @Override
@@ -104,19 +105,22 @@ public class VelocityBasedWalkingInputMessage implements ROS2Message<VelocityBas
       lateral_velocity_ = buffer.readDouble();
       turn_velocity_ = buffer.readDouble();
       are_velocities_normalized_ = buffer.readBoolean();
-
    }
 
    @Override
    public void set(VelocityBasedWalkingInputMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       walk_ = from.walk_;
       forward_velocity_ = from.forward_velocity_;
       lateral_velocity_ = from.lateral_velocity_;
       turn_velocity_ = from.turn_velocity_;
       are_velocities_normalized_ = from.are_velocities_normalized_;
-
    }
 
    public long getSequenceId()
@@ -179,7 +183,6 @@ public class VelocityBasedWalkingInputMessage implements ROS2Message<VelocityBas
       this.are_velocities_normalized_ = are_velocities_normalized_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -198,7 +201,7 @@ public class VelocityBasedWalkingInputMessage implements ROS2Message<VelocityBas
       builder.append("are_velocities_normalized_=");
       builder.append(are_velocities_normalized_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

@@ -23,6 +23,11 @@ public class MeshSelectorBatchInput implements ROS2Message<MeshSelectorBatchInpu
    public static final java.lang.String name = "perception_msgs::msg::dds_::MeshSelectorBatchInput_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of perception_msgs/msg/MeshSelectorBatchInput, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_3b1d0f047c34b5f247680b9f2b3f7fb35dec0af88128a23b0cb220f956f77b3b";
+
+   /**
       Frame ID of the image
    */
    private long frame_id_;
@@ -34,7 +39,6 @@ public class MeshSelectorBatchInput implements ROS2Message<MeshSelectorBatchInpu
    public MeshSelectorBatchInput()
    {
       items_ = new IDLObjectSequence<perception_msgs.MeshSelectorBatchItem>(perception_msgs.MeshSelectorBatchItem.class);
-
    }
 
    public MeshSelectorBatchInput(MeshSelectorBatchInput from)
@@ -48,7 +52,7 @@ public class MeshSelectorBatchInput implements ROS2Message<MeshSelectorBatchInpu
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // frame_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // frame_id_
       currentAlignment += items_.calculateSizeBytes(currentAlignment);
 
       return currentAlignment - initialAlignment;
@@ -59,7 +63,6 @@ public class MeshSelectorBatchInput implements ROS2Message<MeshSelectorBatchInpu
    {
       buffer.writeLong(frame_id_);
       items_.serialize(buffer);
-
    }
 
    @Override
@@ -67,15 +70,18 @@ public class MeshSelectorBatchInput implements ROS2Message<MeshSelectorBatchInpu
    {
       frame_id_ = buffer.readLong();
       items_.deserialize(buffer);
-
    }
 
    @Override
    public void set(MeshSelectorBatchInput from)
    {
-      frame_id_ = from.frame_id_;
-      items_.set(from.items_);
+      if (from == this)
+      {
+         return;
+      }
 
+      frame_id_ = from.frame_id_;
+      items_.set(from.items_, perception_msgs.MeshSelectorBatchItem::set); // copies the elements, never shares them
    }
 
    public long getFrameId()
@@ -93,7 +99,6 @@ public class MeshSelectorBatchInput implements ROS2Message<MeshSelectorBatchInpu
       return items_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -104,7 +109,7 @@ public class MeshSelectorBatchInput implements ROS2Message<MeshSelectorBatchInpu
       builder.append("items_=");
       builder.append(items_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

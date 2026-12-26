@@ -47,18 +47,23 @@ public class HighLevelStateChangeStatusMessage implements ROS2Message<HighLevelS
 {
    public static final java.lang.String name = "controller_msgs::msg::dds_::HighLevelStateChangeStatusMessage_";
 
-   public static final byte DO_NOTHING_BEHAVIOR = 0;
-   public static final byte STAND_PREP_STATE = 1;
-   public static final byte STAND_READY = 2;
-   public static final byte FREEZE_STATE = 3;
-   public static final byte STAND_TRANSITION_STATE = 4;
-   public static final byte WALKING = 5;
-   public static final byte EXIT_WALKING = 6;
-   public static final byte DIAGNOSTICS = 7;
-   public static final byte CALIBRATION = 8;
-   public static final byte CUSTOM1 = 9;
-   public static final byte FALLING_STATE = 10;
-   public static final byte PUSH_RECOVERY = 11;
+   /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/HighLevelStateChangeStatusMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_c18d1e21f1e1cc8608ff52d53d0382d77c8e2c7d47e187c810a6b32aa1d3c7af";
+
+   public static final byte DO_NOTHING_BEHAVIOR = (byte) 0;
+   public static final byte STAND_PREP_STATE = (byte) 1;
+   public static final byte STAND_READY = (byte) 2;
+   public static final byte FREEZE_STATE = (byte) 3;
+   public static final byte STAND_TRANSITION_STATE = (byte) 4;
+   public static final byte WALKING = (byte) 5;
+   public static final byte EXIT_WALKING = (byte) 6;
+   public static final byte DIAGNOSTICS = (byte) 7;
+   public static final byte CALIBRATION = (byte) 8;
+   public static final byte CUSTOM1 = (byte) 9;
+   public static final byte FALLING_STATE = (byte) 10;
+   public static final byte PUSH_RECOVERY = (byte) 11;
    /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
@@ -75,6 +80,7 @@ public class HighLevelStateChangeStatusMessage implements ROS2Message<HighLevelS
       The states the controller accepts a request for from end_high_level_controller_name, so a UI can disable the others.
       Empty when the controller does not report them.
    */
+   // Bounded sequence: at most 64 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLByteSequence requestable_high_level_controller_names_;
 
    public HighLevelStateChangeStatusMessage()
@@ -82,7 +88,6 @@ public class HighLevelStateChangeStatusMessage implements ROS2Message<HighLevelS
       initial_high_level_controller_name_ = (byte) 255;
       end_high_level_controller_name_ = (byte) 255;
       requestable_high_level_controller_names_ = new IDLByteSequence(0, 64);
-
    }
 
    public HighLevelStateChangeStatusMessage(HighLevelStateChangeStatusMessage from)
@@ -96,9 +101,9 @@ public class HighLevelStateChangeStatusMessage implements ROS2Message<HighLevelS
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // initial_high_level_controller_name_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // end_high_level_controller_name_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // initial_high_level_controller_name_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // end_high_level_controller_name_
       currentAlignment += requestable_high_level_controller_names_.calculateSizeBytes(currentAlignment);
 
       return currentAlignment - initialAlignment;
@@ -111,7 +116,6 @@ public class HighLevelStateChangeStatusMessage implements ROS2Message<HighLevelS
       buffer.writeByte(initial_high_level_controller_name_);
       buffer.writeByte(end_high_level_controller_name_);
       requestable_high_level_controller_names_.serialize(buffer);
-
    }
 
    @Override
@@ -121,17 +125,20 @@ public class HighLevelStateChangeStatusMessage implements ROS2Message<HighLevelS
       initial_high_level_controller_name_ = buffer.readByte();
       end_high_level_controller_name_ = buffer.readByte();
       requestable_high_level_controller_names_.deserialize(buffer);
-
    }
 
    @Override
    public void set(HighLevelStateChangeStatusMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       initial_high_level_controller_name_ = from.initial_high_level_controller_name_;
       end_high_level_controller_name_ = from.end_high_level_controller_name_;
       requestable_high_level_controller_names_.set(from.requestable_high_level_controller_names_);
-
    }
 
    public long getSequenceId()
@@ -168,7 +175,6 @@ public class HighLevelStateChangeStatusMessage implements ROS2Message<HighLevelS
    {
       return requestable_high_level_controller_names_;
    }
-
 
    @Override
    public java.lang.String toString()
@@ -208,7 +214,7 @@ public class HighLevelStateChangeStatusMessage implements ROS2Message<HighLevelS
       builder.append("requestable_high_level_controller_names_=");
       builder.append(requestable_high_level_controller_names_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

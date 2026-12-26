@@ -26,6 +26,11 @@ public class Box3DMessage implements ROS2Message<Box3DMessage>
    public static final java.lang.String name = "ihmc_common_msgs::msg::dds_::Box3DMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of ihmc_common_msgs/msg/Box3DMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_3a21d2002fa18ba82490807e28db0c7452157a13ae9fb2346d1ce1c7bc00676f";
+
+   /**
       Size of the box, see Box3D.
    */
    private final us.ihmc.euclid.jros2.messages.EuclidVector3DMessage size_;
@@ -38,7 +43,6 @@ public class Box3DMessage implements ROS2Message<Box3DMessage>
    {
       size_ = new us.ihmc.euclid.jros2.messages.EuclidVector3DMessage();
       pose_ = new us.ihmc.euclid.jros2.messages.EuclidPose3DMessage();
-
    }
 
    public Box3DMessage(Box3DMessage from)
@@ -63,7 +67,6 @@ public class Box3DMessage implements ROS2Message<Box3DMessage>
    {
       size_.serialize(buffer);
       pose_.serialize(buffer);
-
    }
 
    @Override
@@ -71,15 +74,18 @@ public class Box3DMessage implements ROS2Message<Box3DMessage>
    {
       size_.deserialize(buffer);
       pose_.deserialize(buffer);
-
    }
 
    @Override
    public void set(Box3DMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       size_.set(from.size_);
       pose_.set(from.pose_);
-
    }
 
    public us.ihmc.euclid.jros2.messages.EuclidVector3DMessage getSize()
@@ -92,7 +98,6 @@ public class Box3DMessage implements ROS2Message<Box3DMessage>
       return pose_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -103,7 +108,7 @@ public class Box3DMessage implements ROS2Message<Box3DMessage>
       builder.append("pose_=");
       builder.append(pose_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

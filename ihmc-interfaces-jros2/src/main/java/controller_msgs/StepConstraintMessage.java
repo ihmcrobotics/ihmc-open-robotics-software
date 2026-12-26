@@ -24,12 +24,19 @@ public class StepConstraintMessage implements ROS2Message<StepConstraintMessage>
 {
    public static final java.lang.String name = "controller_msgs::msg::dds_::StepConstraintMessage_";
 
+   /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/StepConstraintMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_4521ca197325fcea1f218127741709d87036b178754cc2d6c432bb5b7332ec18";
+
    private final us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage region_origin_;
    private final us.ihmc.euclid.jros2.messages.EuclidQuaternionMessage region_orientation_;
    private final us.ihmc.euclid.jros2.messages.EuclidVector3DMessage region_normal_;
+   // Bounded sequence: at most 1000 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLObjectSequence<us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage> vertex_buffer_;
    private int concave_hull_size_;
    private int number_of_holes_in_region_;
+   // Bounded sequence: at most 20 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLIntSequence hole_polygons_size_;
 
    public StepConstraintMessage()
@@ -39,7 +46,6 @@ public class StepConstraintMessage implements ROS2Message<StepConstraintMessage>
       region_normal_ = new us.ihmc.euclid.jros2.messages.EuclidVector3DMessage();
       vertex_buffer_ = new IDLObjectSequence<us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage>(0, 1000, us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage.class);
       hole_polygons_size_ = new IDLIntSequence(0, 20);
-
    }
 
    public StepConstraintMessage(StepConstraintMessage from)
@@ -57,8 +63,8 @@ public class StepConstraintMessage implements ROS2Message<StepConstraintMessage>
       currentAlignment += region_orientation_.calculateSizeBytes(currentAlignment);
       currentAlignment += region_normal_.calculateSizeBytes(currentAlignment);
       currentAlignment += vertex_buffer_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // concave_hull_size_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // number_of_holes_in_region_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // concave_hull_size_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // number_of_holes_in_region_
       currentAlignment += hole_polygons_size_.calculateSizeBytes(currentAlignment);
 
       return currentAlignment - initialAlignment;
@@ -74,7 +80,6 @@ public class StepConstraintMessage implements ROS2Message<StepConstraintMessage>
       buffer.writeInt(concave_hull_size_);
       buffer.writeInt(number_of_holes_in_region_);
       hole_polygons_size_.serialize(buffer);
-
    }
 
    @Override
@@ -87,20 +92,23 @@ public class StepConstraintMessage implements ROS2Message<StepConstraintMessage>
       concave_hull_size_ = buffer.readInt();
       number_of_holes_in_region_ = buffer.readInt();
       hole_polygons_size_.deserialize(buffer);
-
    }
 
    @Override
    public void set(StepConstraintMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       region_origin_.set(from.region_origin_);
       region_orientation_.set(from.region_orientation_);
       region_normal_.set(from.region_normal_);
-      vertex_buffer_.set(from.vertex_buffer_);
+      vertex_buffer_.set(from.vertex_buffer_, us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage::set); // copies the elements, never shares them
       concave_hull_size_ = from.concave_hull_size_;
       number_of_holes_in_region_ = from.number_of_holes_in_region_;
       hole_polygons_size_.set(from.hole_polygons_size_);
-
    }
 
    public us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage getRegionOrigin()
@@ -148,7 +156,6 @@ public class StepConstraintMessage implements ROS2Message<StepConstraintMessage>
       return hole_polygons_size_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -169,7 +176,7 @@ public class StepConstraintMessage implements ROS2Message<StepConstraintMessage>
       builder.append("hole_polygons_size_=");
       builder.append(hole_polygons_size_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

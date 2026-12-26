@@ -21,18 +21,23 @@ public class BipedTimedStepListMessage implements ROS2Message<BipedTimedStepList
    public static final java.lang.String name = "controller_msgs::msg::dds_::BipedTimedStepListMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/BipedTimedStepListMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_f86fc2137c170dd897a36f9020e52f28924eb86b9df8be0a93af23237f8e1d5f";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private int sequence_id_;
    /**
       Defines the list of footstep to perform.
    */
+   // Bounded sequence: at most 50 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLObjectSequence<controller_msgs.BipedTimedStepMessage> timed_step_list_;
 
    public BipedTimedStepListMessage()
    {
       timed_step_list_ = new IDLObjectSequence<controller_msgs.BipedTimedStepMessage>(0, 50, controller_msgs.BipedTimedStepMessage.class);
-
    }
 
    public BipedTimedStepListMessage(BipedTimedStepListMessage from)
@@ -46,7 +51,7 @@ public class BipedTimedStepListMessage implements ROS2Message<BipedTimedStepList
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // sequence_id_
       currentAlignment += timed_step_list_.calculateSizeBytes(currentAlignment);
 
       return currentAlignment - initialAlignment;
@@ -57,7 +62,6 @@ public class BipedTimedStepListMessage implements ROS2Message<BipedTimedStepList
    {
       buffer.writeInt(sequence_id_);
       timed_step_list_.serialize(buffer);
-
    }
 
    @Override
@@ -65,15 +69,18 @@ public class BipedTimedStepListMessage implements ROS2Message<BipedTimedStepList
    {
       sequence_id_ = buffer.readInt();
       timed_step_list_.deserialize(buffer);
-
    }
 
    @Override
    public void set(BipedTimedStepListMessage from)
    {
-      sequence_id_ = from.sequence_id_;
-      timed_step_list_.set(from.timed_step_list_);
+      if (from == this)
+      {
+         return;
+      }
 
+      sequence_id_ = from.sequence_id_;
+      timed_step_list_.set(from.timed_step_list_, controller_msgs.BipedTimedStepMessage::set); // copies the elements, never shares them
    }
 
    public int getSequenceId()
@@ -91,7 +98,6 @@ public class BipedTimedStepListMessage implements ROS2Message<BipedTimedStepList
       return timed_step_list_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -102,7 +108,7 @@ public class BipedTimedStepListMessage implements ROS2Message<BipedTimedStepList
       builder.append("timed_step_list_=");
       builder.append(timed_step_list_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

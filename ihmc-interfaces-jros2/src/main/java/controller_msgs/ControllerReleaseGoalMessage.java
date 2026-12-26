@@ -22,12 +22,15 @@ public class ControllerReleaseGoalMessage implements ROS2Message<ControllerRelea
 {
    public static final java.lang.String name = "controller_msgs::msg::dds_::ControllerReleaseGoalMessage_";
 
+   /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/ControllerReleaseGoalMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_8eb2e8f156bead5bae3103057b5788e83f77e4abefa945cffc3135dab2ba9261";
+
    private boolean release_goal_;
 
    public ControllerReleaseGoalMessage()
    {
-      release_goal_ = (boolean) false;
-
    }
 
    public ControllerReleaseGoalMessage(ControllerReleaseGoalMessage from)
@@ -41,7 +44,7 @@ public class ControllerReleaseGoalMessage implements ROS2Message<ControllerRelea
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // release_goal_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // release_goal_
 
       return currentAlignment - initialAlignment;
    }
@@ -50,21 +53,23 @@ public class ControllerReleaseGoalMessage implements ROS2Message<ControllerRelea
    public void serialize(CDRBuffer buffer)
    {
       buffer.writeBoolean(release_goal_);
-
    }
 
    @Override
    public void deserialize(CDRBuffer buffer)
    {
       release_goal_ = buffer.readBoolean();
-
    }
 
    @Override
    public void set(ControllerReleaseGoalMessage from)
    {
-      release_goal_ = from.release_goal_;
+      if (from == this)
+      {
+         return;
+      }
 
+      release_goal_ = from.release_goal_;
    }
 
    public boolean getReleaseGoal()
@@ -77,7 +82,6 @@ public class ControllerReleaseGoalMessage implements ROS2Message<ControllerRelea
       this.release_goal_ = release_goal_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -86,7 +90,7 @@ public class ControllerReleaseGoalMessage implements ROS2Message<ControllerRelea
       builder.append("release_goal_=");
       builder.append(release_goal_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

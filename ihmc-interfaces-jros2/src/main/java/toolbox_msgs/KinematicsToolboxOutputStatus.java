@@ -83,26 +83,31 @@ public class KinematicsToolboxOutputStatus implements ROS2Message<KinematicsTool
    public static final java.lang.String name = "toolbox_msgs::msg::dds_::KinematicsToolboxOutputStatus_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of toolbox_msgs/msg/KinematicsToolboxOutputStatus, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_351fe952bcacc280eef64b79cfc0dd4ed4f9538e33513016c268f8a6780a25b0";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
    /**
       Nothing reported by the toolbox.
    */
-   public static final byte CURRENT_TOOLBOX_STATE_NO_STATUS = 0;
+   public static final byte CURRENT_TOOLBOX_STATE_NO_STATUS = (byte) 0;
    /**
       The toolbox just initialized successfully and is about to start running.
    */
-   public static final byte CURRENT_TOOLBOX_STATE_INITIALIZE_SUCCESSFUL = 1;
+   public static final byte CURRENT_TOOLBOX_STATE_INITIALIZE_SUCCESSFUL = (byte) 1;
    /**
       The toolbox failed its initialization and cannot run until it succeeds.
       This failure specifies that the toolbox has not received RobotConfigurationData from the IHMC walking controller.
    */
-   public static final byte CURRENT_TOOLBOX_STATE_INITIALIZE_FAILURE_MISSING_RCD = 2;
+   public static final byte CURRENT_TOOLBOX_STATE_INITIALIZE_FAILURE_MISSING_RCD = (byte) 2;
    /**
       The toolbox has been initialized properly and is running.
    */
-   public static final byte CURRENT_TOOLBOX_STATE_RUNNING = 3;
+   public static final byte CURRENT_TOOLBOX_STATE_RUNNING = (byte) 3;
    /**
       Provides insight about the current state of the toolbox, e.g. waiting for user input or waiting for controller input.
    */
@@ -135,6 +140,7 @@ public class KinematicsToolboxOutputStatus implements ROS2Message<KinematicsTool
    /**
       Support region used by the toolbox
    */
+   // Bounded sequence: at most 32 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLObjectSequence<us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage> support_region_;
    /**
       Desired joint velocities derived from finite difference from positions at publishing period.
@@ -182,13 +188,10 @@ public class KinematicsToolboxOutputStatus implements ROS2Message<KinematicsTool
       desired_root_angular_velocity_publishing_period_ = new us.ihmc.euclid.jros2.messages.EuclidVector3DMessage();
       desired_torso_position_ = new us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage();
       desired_torso_orientation_ = new us.ihmc.euclid.jros2.messages.EuclidQuaternionMessage();
-      left_foot_in_contact_ = (boolean) false;
-      right_foot_in_contact_ = (boolean) false;
-      solution_quality_ = (double) -1;
-      end_replay_ = (boolean) false;
-      left_hand_configuration_command_ = (int) 0;
-      right_hand_configuration_command_ = (int) 0;
-
+      solution_quality_ = -1.0;
+      end_replay_ = false;
+      left_hand_configuration_command_ = 0;
+      right_hand_configuration_command_ = 0;
    }
 
    public KinematicsToolboxOutputStatus(KinematicsToolboxOutputStatus from)
@@ -202,9 +205,9 @@ public class KinematicsToolboxOutputStatus implements ROS2Message<KinematicsTool
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // current_toolbox_state_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // joint_name_hash_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // current_toolbox_state_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // joint_name_hash_
       currentAlignment += desired_joint_angles_.calculateSizeBytes(currentAlignment);
       currentAlignment += desired_root_position_.calculateSizeBytes(currentAlignment);
       currentAlignment += desired_root_orientation_.calculateSizeBytes(currentAlignment);
@@ -217,13 +220,13 @@ public class KinematicsToolboxOutputStatus implements ROS2Message<KinematicsTool
       currentAlignment += desired_root_angular_velocity_publishing_period_.calculateSizeBytes(currentAlignment);
       currentAlignment += desired_torso_position_.calculateSizeBytes(currentAlignment);
       currentAlignment += desired_torso_orientation_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // com_offset_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // left_foot_in_contact_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // right_foot_in_contact_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // solution_quality_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // end_replay_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // left_hand_configuration_command_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // right_hand_configuration_command_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // com_offset_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // left_foot_in_contact_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // right_foot_in_contact_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // solution_quality_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // end_replay_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // left_hand_configuration_command_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // right_hand_configuration_command_
 
       return currentAlignment - initialAlignment;
    }
@@ -253,7 +256,6 @@ public class KinematicsToolboxOutputStatus implements ROS2Message<KinematicsTool
       buffer.writeBoolean(end_replay_);
       buffer.writeInt(left_hand_configuration_command_);
       buffer.writeInt(right_hand_configuration_command_);
-
    }
 
    @Override
@@ -281,12 +283,16 @@ public class KinematicsToolboxOutputStatus implements ROS2Message<KinematicsTool
       end_replay_ = buffer.readBoolean();
       left_hand_configuration_command_ = buffer.readInt();
       right_hand_configuration_command_ = buffer.readInt();
-
    }
 
    @Override
    public void set(KinematicsToolboxOutputStatus from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       current_toolbox_state_ = from.current_toolbox_state_;
       joint_name_hash_ = from.joint_name_hash_;
@@ -296,7 +302,7 @@ public class KinematicsToolboxOutputStatus implements ROS2Message<KinematicsTool
       desired_joint_velocities_.set(from.desired_joint_velocities_);
       desired_root_linear_velocity_.set(from.desired_root_linear_velocity_);
       desired_root_angular_velocity_.set(from.desired_root_angular_velocity_);
-      support_region_.set(from.support_region_);
+      support_region_.set(from.support_region_, us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage::set); // copies the elements, never shares them
       desired_joint_velocities_publishing_period_.set(from.desired_joint_velocities_publishing_period_);
       desired_root_linear_velocity_publishing_period_.set(from.desired_root_linear_velocity_publishing_period_);
       desired_root_angular_velocity_publishing_period_.set(from.desired_root_angular_velocity_publishing_period_);
@@ -309,7 +315,6 @@ public class KinematicsToolboxOutputStatus implements ROS2Message<KinematicsTool
       end_replay_ = from.end_replay_;
       left_hand_configuration_command_ = from.left_hand_configuration_command_;
       right_hand_configuration_command_ = from.right_hand_configuration_command_;
-
    }
 
    public long getSequenceId()
@@ -472,7 +477,6 @@ public class KinematicsToolboxOutputStatus implements ROS2Message<KinematicsTool
       this.right_hand_configuration_command_ = right_hand_configuration_command_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -531,7 +535,7 @@ public class KinematicsToolboxOutputStatus implements ROS2Message<KinematicsTool
       builder.append("right_hand_configuration_command_=");
       builder.append(right_hand_configuration_command_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

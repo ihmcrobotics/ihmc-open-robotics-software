@@ -34,6 +34,11 @@ public class SO3StreamingMessage implements ROS2Message<SO3StreamingMessage>
 {
    public static final java.lang.String name = "ihmc_common_msgs::msg::dds_::SO3StreamingMessage_";
 
+   /**
+    * RIHS01 type description hash (REP-2011) of ihmc_common_msgs/msg/SO3StreamingMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_47d692047dc5c131da09167ee446f68f0abfb2a4a706c24e775871ecef152653";
+
    private final ihmc_common_msgs.FrameInformation frame_information_;
    /**
       Flag that tells the controller whether the use of a custom control frame is requested.
@@ -60,12 +65,11 @@ public class SO3StreamingMessage implements ROS2Message<SO3StreamingMessage>
    public SO3StreamingMessage()
    {
       frame_information_ = new ihmc_common_msgs.FrameInformation();
-      use_custom_control_frame_ = (boolean) false;
+      use_custom_control_frame_ = false;
       control_frame_pose_ = new us.ihmc.euclid.jros2.messages.EuclidPose3DMessage();
       orientation_ = new us.ihmc.euclid.jros2.messages.EuclidQuaternionMessage();
       angular_velocity_ = new us.ihmc.euclid.jros2.messages.EuclidVector3DMessage();
       angular_acceleration_ = new us.ihmc.euclid.jros2.messages.EuclidVector3DMessage();
-
    }
 
    public SO3StreamingMessage(SO3StreamingMessage from)
@@ -80,7 +84,7 @@ public class SO3StreamingMessage implements ROS2Message<SO3StreamingMessage>
       int initialAlignment = currentAlignment;
 
       currentAlignment += frame_information_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // use_custom_control_frame_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // use_custom_control_frame_
       currentAlignment += control_frame_pose_.calculateSizeBytes(currentAlignment);
       currentAlignment += orientation_.calculateSizeBytes(currentAlignment);
       currentAlignment += angular_velocity_.calculateSizeBytes(currentAlignment);
@@ -98,7 +102,6 @@ public class SO3StreamingMessage implements ROS2Message<SO3StreamingMessage>
       orientation_.serialize(buffer);
       angular_velocity_.serialize(buffer);
       angular_acceleration_.serialize(buffer);
-
    }
 
    @Override
@@ -110,19 +113,22 @@ public class SO3StreamingMessage implements ROS2Message<SO3StreamingMessage>
       orientation_.deserialize(buffer);
       angular_velocity_.deserialize(buffer);
       angular_acceleration_.deserialize(buffer);
-
    }
 
    @Override
    public void set(SO3StreamingMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       frame_information_.set(from.frame_information_);
       use_custom_control_frame_ = from.use_custom_control_frame_;
       control_frame_pose_.set(from.control_frame_pose_);
       orientation_.set(from.orientation_);
       angular_velocity_.set(from.angular_velocity_);
       angular_acceleration_.set(from.angular_acceleration_);
-
    }
 
    public ihmc_common_msgs.FrameInformation getFrameInformation()
@@ -160,7 +166,6 @@ public class SO3StreamingMessage implements ROS2Message<SO3StreamingMessage>
       return angular_acceleration_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -179,7 +184,7 @@ public class SO3StreamingMessage implements ROS2Message<SO3StreamingMessage>
       builder.append("angular_acceleration_=");
       builder.append(angular_acceleration_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

@@ -28,6 +28,11 @@ public class StampedPosePacket implements ROS2Message<StampedPosePacket>
    public static final java.lang.String name = "ihmc_common_msgs::msg::dds_::StampedPosePacket_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of ihmc_common_msgs/msg/StampedPosePacket, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_3ffaf750ccf6a928e13d94cd15ab66f79d675b05e0d678030f695799fae054b9";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -41,8 +46,7 @@ public class StampedPosePacket implements ROS2Message<StampedPosePacket>
    {
       pose_ = new us.ihmc.euclid.jros2.messages.EuclidPose3DMessage();
       twist_ = new geometry_msgs.Twist();
-      frame_id_ = new StringBuilder();
-
+      frame_id_ = new StringBuilder(16);
    }
 
    public StampedPosePacket(StampedPosePacket from)
@@ -56,12 +60,12 @@ public class StampedPosePacket implements ROS2Message<StampedPosePacket>
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
       currentAlignment += pose_.calculateSizeBytes(currentAlignment);
       currentAlignment += twist_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // timestamp_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // confidence_factor_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4) + (1 * frame_id_.length()) + 1; // frame_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // timestamp_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // confidence_factor_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4 + CDRBuffer.utf8Length(frame_id_) + 1; // frame_id_
 
       return currentAlignment - initialAlignment;
    }
@@ -75,7 +79,6 @@ public class StampedPosePacket implements ROS2Message<StampedPosePacket>
       buffer.writeLong(timestamp_);
       buffer.writeDouble(confidence_factor_);
       buffer.writeString(frame_id_);
-
    }
 
    @Override
@@ -87,20 +90,23 @@ public class StampedPosePacket implements ROS2Message<StampedPosePacket>
       timestamp_ = buffer.readLong();
       confidence_factor_ = buffer.readDouble();
       buffer.readString(frame_id_);
-
    }
 
    @Override
    public void set(StampedPosePacket from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       pose_.set(from.pose_);
       twist_.set(from.twist_);
       timestamp_ = from.timestamp_;
       confidence_factor_ = from.confidence_factor_;
-      frame_id_.delete(0, frame_id_.length());
-      frame_id_.insert(0, from.frame_id_);
-
+      frame_id_.setLength(0);
+      frame_id_.append(from.frame_id_);
    }
 
    public long getSequenceId()
@@ -148,15 +154,35 @@ public class StampedPosePacket implements ROS2Message<StampedPosePacket>
       return frame_id_;
    }
 
+   /**
+    * Returns a new {@link java.lang.String} with the content of frame_id (allocates). {@link #getFrameId()} gives
+    * allocation-free access to the {@link java.lang.StringBuilder} itself.
+    */
    public java.lang.String getFrameIdAsString()
    {
       return frame_id_.toString();
    }
 
+   /**
+    * Replaces the content of frame_id with {@code s}. Allocation-free while {@code s} fits in the capacity of the field.
+    */
    public void setFrameId(java.lang.String s)
    {
-      this.frame_id_.delete(0, this.frame_id_.length());
-      this.frame_id_.insert(0, s);
+      this.frame_id_.setLength(0);
+      this.frame_id_.append(s);
+   }
+
+   /**
+    * Replaces the content of frame_id with {@code s}, for example a reused {@link java.lang.StringBuilder}. Allocation-free while
+    * {@code s} fits in the capacity of the field.
+    */
+   public void setFrameId(java.lang.CharSequence s)
+   {
+      if (s != this.frame_id_)
+      {
+         this.frame_id_.setLength(0);
+         this.frame_id_.append(s);
+      }
    }
 
    @Override
@@ -177,7 +203,7 @@ public class StampedPosePacket implements ROS2Message<StampedPosePacket>
       builder.append("frame_id_=");
       builder.append(frame_id_.toString());
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

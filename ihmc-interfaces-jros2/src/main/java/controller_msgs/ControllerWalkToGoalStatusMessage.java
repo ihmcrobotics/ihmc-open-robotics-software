@@ -32,6 +32,11 @@ public class ControllerWalkToGoalStatusMessage implements ROS2Message<Controller
    public static final java.lang.String name = "controller_msgs::msg::dds_::ControllerWalkToGoalStatusMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/ControllerWalkToGoalStatusMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_e01e7758c04c064981b6e7dbb6827e2a8ab8143952a2ba6ff8e1b6ecd134e826";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -47,8 +52,6 @@ public class ControllerWalkToGoalStatusMessage implements ROS2Message<Controller
    public ControllerWalkToGoalStatusMessage()
    {
       current_position_ = new us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage();
-      is_reached_ = (boolean) false;
-
    }
 
    public ControllerWalkToGoalStatusMessage(ControllerWalkToGoalStatusMessage from)
@@ -62,12 +65,12 @@ public class ControllerWalkToGoalStatusMessage implements ROS2Message<Controller
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // current_goal_x_position_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // current_goal_y_position_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // current_goal_yaw_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // current_goal_x_position_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // current_goal_y_position_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // current_goal_yaw_
       currentAlignment += current_position_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // is_reached_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // is_reached_
 
       return currentAlignment - initialAlignment;
    }
@@ -81,7 +84,6 @@ public class ControllerWalkToGoalStatusMessage implements ROS2Message<Controller
       buffer.writeDouble(current_goal_yaw_);
       current_position_.serialize(buffer);
       buffer.writeBoolean(is_reached_);
-
    }
 
    @Override
@@ -93,19 +95,22 @@ public class ControllerWalkToGoalStatusMessage implements ROS2Message<Controller
       current_goal_yaw_ = buffer.readDouble();
       current_position_.deserialize(buffer);
       is_reached_ = buffer.readBoolean();
-
    }
 
    @Override
    public void set(ControllerWalkToGoalStatusMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       current_goal_x_position_ = from.current_goal_x_position_;
       current_goal_y_position_ = from.current_goal_y_position_;
       current_goal_yaw_ = from.current_goal_yaw_;
       current_position_.set(from.current_position_);
       is_reached_ = from.is_reached_;
-
    }
 
    public long getSequenceId()
@@ -163,7 +168,6 @@ public class ControllerWalkToGoalStatusMessage implements ROS2Message<Controller
       this.is_reached_ = is_reached_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -182,7 +186,7 @@ public class ControllerWalkToGoalStatusMessage implements ROS2Message<Controller
       builder.append("is_reached_=");
       builder.append(is_reached_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

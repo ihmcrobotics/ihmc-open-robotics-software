@@ -22,13 +22,17 @@ public class Pose2D implements ROS2Message<Pose2D>
 {
    public static final java.lang.String name = "vision_msgs::msg::dds_::Pose2D_";
 
+   /**
+    * RIHS01 type description hash (REP-2011) of vision_msgs/msg/Pose2D, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_b0b5d1d7b4c20dd4fcde3ed1d4b289a919290572007d67a97043814db25d3648";
+
    private final vision_msgs.Point2D position_;
    private double theta_;
 
    public Pose2D()
    {
       position_ = new vision_msgs.Point2D();
-
    }
 
    public Pose2D(Pose2D from)
@@ -43,7 +47,7 @@ public class Pose2D implements ROS2Message<Pose2D>
       int initialAlignment = currentAlignment;
 
       currentAlignment += position_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // theta_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // theta_
 
       return currentAlignment - initialAlignment;
    }
@@ -53,7 +57,6 @@ public class Pose2D implements ROS2Message<Pose2D>
    {
       position_.serialize(buffer);
       buffer.writeDouble(theta_);
-
    }
 
    @Override
@@ -61,15 +64,18 @@ public class Pose2D implements ROS2Message<Pose2D>
    {
       position_.deserialize(buffer);
       theta_ = buffer.readDouble();
-
    }
 
    @Override
    public void set(Pose2D from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       position_.set(from.position_);
       theta_ = from.theta_;
-
    }
 
    public vision_msgs.Point2D getPosition()
@@ -87,7 +93,6 @@ public class Pose2D implements ROS2Message<Pose2D>
       this.theta_ = theta_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -98,7 +103,7 @@ public class Pose2D implements ROS2Message<Pose2D>
       builder.append("theta_=");
       builder.append(theta_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

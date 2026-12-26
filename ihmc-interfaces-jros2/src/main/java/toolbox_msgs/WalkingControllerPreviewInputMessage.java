@@ -29,6 +29,11 @@ public class WalkingControllerPreviewInputMessage implements ROS2Message<Walking
    public static final java.lang.String name = "toolbox_msgs::msg::dds_::WalkingControllerPreviewInputMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of toolbox_msgs/msg/WalkingControllerPreviewInputMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_4e826646c69876b913f5ba3e28845f8de600409d769479a85893a367c7507b6a";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -40,7 +45,6 @@ public class WalkingControllerPreviewInputMessage implements ROS2Message<Walking
    public WalkingControllerPreviewInputMessage()
    {
       footsteps_ = new controller_msgs.FootstepDataListMessage();
-
    }
 
    public WalkingControllerPreviewInputMessage(WalkingControllerPreviewInputMessage from)
@@ -54,7 +58,7 @@ public class WalkingControllerPreviewInputMessage implements ROS2Message<Walking
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
       currentAlignment += footsteps_.calculateSizeBytes(currentAlignment);
 
       return currentAlignment - initialAlignment;
@@ -65,7 +69,6 @@ public class WalkingControllerPreviewInputMessage implements ROS2Message<Walking
    {
       buffer.writeLong(sequence_id_);
       footsteps_.serialize(buffer);
-
    }
 
    @Override
@@ -73,15 +76,18 @@ public class WalkingControllerPreviewInputMessage implements ROS2Message<Walking
    {
       sequence_id_ = buffer.readLong();
       footsteps_.deserialize(buffer);
-
    }
 
    @Override
    public void set(WalkingControllerPreviewInputMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       footsteps_.set(from.footsteps_);
-
    }
 
    public long getSequenceId()
@@ -99,7 +105,6 @@ public class WalkingControllerPreviewInputMessage implements ROS2Message<Walking
       return footsteps_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -110,7 +115,7 @@ public class WalkingControllerPreviewInputMessage implements ROS2Message<Walking
       builder.append("footsteps_=");
       builder.append(footsteps_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

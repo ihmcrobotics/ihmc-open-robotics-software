@@ -69,8 +69,13 @@ public class FootstepDataListMessage implements ROS2Message<FootstepDataListMess
 {
    public static final java.lang.String name = "controller_msgs::msg::dds_::FootstepDataListMessage_";
 
-   public static final byte EXECUTION_TIMING_CONTROL_DURATIONS = 0;
-   public static final byte EXECUTION_TIMING_CONTROL_ABSOLUTE_TIMINGS = 1;
+   /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/FootstepDataListMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_89a5faa6dd3978ea13626301c1963c9094c172d7bc8c457c22365fe4b1cc9ec8";
+
+   public static final byte EXECUTION_TIMING_CONTROL_DURATIONS = (byte) 0;
+   public static final byte EXECUTION_TIMING_CONTROL_ABSOLUTE_TIMINGS = (byte) 1;
    /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
@@ -78,6 +83,7 @@ public class FootstepDataListMessage implements ROS2Message<FootstepDataListMess
    /**
       Defines the list of footstep to perform.
    */
+   // Bounded sequence: at most 50 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLObjectSequence<controller_msgs.FootstepDataMessage> footstep_data_list_;
    /**
       When CONTROL_DURATIONS is chosen:
@@ -142,17 +148,16 @@ public class FootstepDataListMessage implements ROS2Message<FootstepDataListMess
    {
       footstep_data_list_ = new IDLObjectSequence<controller_msgs.FootstepDataMessage>(0, 50, controller_msgs.FootstepDataMessage.class);
       execution_timing_ = (byte) 0;
-      default_swing_duration_ = (double) -1.0;
-      default_transfer_duration_ = (double) -1.0;
-      final_transfer_duration_ = (double) -1.0;
-      trust_height_of_footsteps_ = (boolean) true;
-      are_footsteps_adjustable_ = (boolean) false;
-      offset_footsteps_with_execution_error_ = (boolean) false;
-      offset_footsteps_height_with_execution_error_ = (boolean) false;
+      default_swing_duration_ = -1.0;
+      default_transfer_duration_ = -1.0;
+      final_transfer_duration_ = -1.0;
+      trust_height_of_footsteps_ = true;
+      are_footsteps_adjustable_ = false;
+      offset_footsteps_with_execution_error_ = false;
+      offset_footsteps_height_with_execution_error_ = false;
       queueing_properties_ = new ihmc_common_msgs.QueueableMessage();
       default_step_constraints_ = new controller_msgs.StepConstraintsListMessage();
-      should_check_for_reachability_ = (boolean) false;
-
+      should_check_for_reachability_ = false;
    }
 
    public FootstepDataListMessage(FootstepDataListMessage from)
@@ -166,19 +171,19 @@ public class FootstepDataListMessage implements ROS2Message<FootstepDataListMess
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
       currentAlignment += footstep_data_list_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // execution_timing_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // default_swing_duration_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // default_transfer_duration_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // final_transfer_duration_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // trust_height_of_footsteps_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // are_footsteps_adjustable_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // offset_footsteps_with_execution_error_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // offset_footsteps_height_with_execution_error_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // execution_timing_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // default_swing_duration_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // default_transfer_duration_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // final_transfer_duration_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // trust_height_of_footsteps_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // are_footsteps_adjustable_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // offset_footsteps_with_execution_error_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // offset_footsteps_height_with_execution_error_
       currentAlignment += queueing_properties_.calculateSizeBytes(currentAlignment);
       currentAlignment += default_step_constraints_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // should_check_for_reachability_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // should_check_for_reachability_
 
       return currentAlignment - initialAlignment;
    }
@@ -199,7 +204,6 @@ public class FootstepDataListMessage implements ROS2Message<FootstepDataListMess
       queueing_properties_.serialize(buffer);
       default_step_constraints_.serialize(buffer);
       buffer.writeBoolean(should_check_for_reachability_);
-
    }
 
    @Override
@@ -218,14 +222,18 @@ public class FootstepDataListMessage implements ROS2Message<FootstepDataListMess
       queueing_properties_.deserialize(buffer);
       default_step_constraints_.deserialize(buffer);
       should_check_for_reachability_ = buffer.readBoolean();
-
    }
 
    @Override
    public void set(FootstepDataListMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
-      footstep_data_list_.set(from.footstep_data_list_);
+      footstep_data_list_.set(from.footstep_data_list_, controller_msgs.FootstepDataMessage::set); // copies the elements, never shares them
       execution_timing_ = from.execution_timing_;
       default_swing_duration_ = from.default_swing_duration_;
       default_transfer_duration_ = from.default_transfer_duration_;
@@ -237,7 +245,6 @@ public class FootstepDataListMessage implements ROS2Message<FootstepDataListMess
       queueing_properties_.set(from.queueing_properties_);
       default_step_constraints_.set(from.default_step_constraints_);
       should_check_for_reachability_ = from.should_check_for_reachability_;
-
    }
 
    public long getSequenceId()
@@ -355,7 +362,6 @@ public class FootstepDataListMessage implements ROS2Message<FootstepDataListMess
       this.should_check_for_reachability_ = should_check_for_reachability_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -392,7 +398,7 @@ public class FootstepDataListMessage implements ROS2Message<FootstepDataListMess
       builder.append("should_check_for_reachability_=");
       builder.append(should_check_for_reachability_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

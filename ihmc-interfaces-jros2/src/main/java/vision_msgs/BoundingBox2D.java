@@ -36,6 +36,11 @@ public class BoundingBox2D implements ROS2Message<BoundingBox2D>
    public static final java.lang.String name = "vision_msgs::msg::dds_::BoundingBox2D_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of vision_msgs/msg/BoundingBox2D, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_008eacbb0cf8f26e83795547bed013eec3675485ef386ec056d80eaaf1c1ce2f";
+
+   /**
       The 2D position (in pixels) and orientation of the bounding box center.
    */
    private final vision_msgs.Pose2D center_;
@@ -49,7 +54,6 @@ public class BoundingBox2D implements ROS2Message<BoundingBox2D>
    public BoundingBox2D()
    {
       center_ = new vision_msgs.Pose2D();
-
    }
 
    public BoundingBox2D(BoundingBox2D from)
@@ -64,8 +68,8 @@ public class BoundingBox2D implements ROS2Message<BoundingBox2D>
       int initialAlignment = currentAlignment;
 
       currentAlignment += center_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // size_x_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // size_y_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // size_x_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // size_y_
 
       return currentAlignment - initialAlignment;
    }
@@ -76,7 +80,6 @@ public class BoundingBox2D implements ROS2Message<BoundingBox2D>
       center_.serialize(buffer);
       buffer.writeDouble(size_x_);
       buffer.writeDouble(size_y_);
-
    }
 
    @Override
@@ -85,16 +88,19 @@ public class BoundingBox2D implements ROS2Message<BoundingBox2D>
       center_.deserialize(buffer);
       size_x_ = buffer.readDouble();
       size_y_ = buffer.readDouble();
-
    }
 
    @Override
    public void set(BoundingBox2D from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       center_.set(from.center_);
       size_x_ = from.size_x_;
       size_y_ = from.size_y_;
-
    }
 
    public vision_msgs.Pose2D getCenter()
@@ -122,7 +128,6 @@ public class BoundingBox2D implements ROS2Message<BoundingBox2D>
       this.size_y_ = size_y_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -135,7 +140,7 @@ public class BoundingBox2D implements ROS2Message<BoundingBox2D>
       builder.append("size_y_=");
       builder.append(size_y_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

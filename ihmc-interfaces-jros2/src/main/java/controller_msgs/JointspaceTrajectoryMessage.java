@@ -35,6 +35,11 @@ public class JointspaceTrajectoryMessage implements ROS2Message<JointspaceTrajec
    public static final java.lang.String name = "controller_msgs::msg::dds_::JointspaceTrajectoryMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/JointspaceTrajectoryMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_83f8c157ffb2ac00428c8a9cf399799a5ffea64e252925bf23fe248101402572";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -51,7 +56,6 @@ public class JointspaceTrajectoryMessage implements ROS2Message<JointspaceTrajec
    {
       joint_trajectory_messages_ = new IDLObjectSequence<controller_msgs.OneDoFJointTrajectoryMessage>(controller_msgs.OneDoFJointTrajectoryMessage.class);
       queueing_properties_ = new ihmc_common_msgs.QueueableMessage();
-
    }
 
    public JointspaceTrajectoryMessage(JointspaceTrajectoryMessage from)
@@ -65,7 +69,7 @@ public class JointspaceTrajectoryMessage implements ROS2Message<JointspaceTrajec
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
       currentAlignment += joint_trajectory_messages_.calculateSizeBytes(currentAlignment);
       currentAlignment += queueing_properties_.calculateSizeBytes(currentAlignment);
 
@@ -78,7 +82,6 @@ public class JointspaceTrajectoryMessage implements ROS2Message<JointspaceTrajec
       buffer.writeLong(sequence_id_);
       joint_trajectory_messages_.serialize(buffer);
       queueing_properties_.serialize(buffer);
-
    }
 
    @Override
@@ -87,16 +90,19 @@ public class JointspaceTrajectoryMessage implements ROS2Message<JointspaceTrajec
       sequence_id_ = buffer.readLong();
       joint_trajectory_messages_.deserialize(buffer);
       queueing_properties_.deserialize(buffer);
-
    }
 
    @Override
    public void set(JointspaceTrajectoryMessage from)
    {
-      sequence_id_ = from.sequence_id_;
-      joint_trajectory_messages_.set(from.joint_trajectory_messages_);
-      queueing_properties_.set(from.queueing_properties_);
+      if (from == this)
+      {
+         return;
+      }
 
+      sequence_id_ = from.sequence_id_;
+      joint_trajectory_messages_.set(from.joint_trajectory_messages_, controller_msgs.OneDoFJointTrajectoryMessage::set); // copies the elements, never shares them
+      queueing_properties_.set(from.queueing_properties_);
    }
 
    public long getSequenceId()
@@ -119,7 +125,6 @@ public class JointspaceTrajectoryMessage implements ROS2Message<JointspaceTrajec
       return queueing_properties_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -132,7 +137,7 @@ public class JointspaceTrajectoryMessage implements ROS2Message<JointspaceTrajec
       builder.append("queueing_properties_=");
       builder.append(queueing_properties_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

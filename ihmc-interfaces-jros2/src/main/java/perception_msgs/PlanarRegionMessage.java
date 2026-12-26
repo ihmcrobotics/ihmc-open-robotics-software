@@ -41,6 +41,11 @@ public class PlanarRegionMessage implements ROS2Message<PlanarRegionMessage>
    public static final java.lang.String name = "perception_msgs::msg::dds_::PlanarRegionMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of perception_msgs/msg/PlanarRegionMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_a25730a786d8f4fc0eec67fa14a920e62145f879a718e7b7f49c1ede88ac869d";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -49,20 +54,21 @@ public class PlanarRegionMessage implements ROS2Message<PlanarRegionMessage>
    private final us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage region_origin_;
    private final us.ihmc.euclid.jros2.messages.EuclidQuaternionMessage region_orientation_;
    private final us.ihmc.euclid.jros2.messages.EuclidVector3DMessage region_normal_;
+   // Bounded sequence: at most 1000 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLObjectSequence<us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage> vertex_buffer_;
    private int concave_hull_size_;
    private int number_of_convex_polygons_;
+   // Bounded sequence: at most 20 elements. Adding more, or publishing more, throws IllegalArgumentException.
    private final IDLIntSequence convex_polygons_size_;
 
    public PlanarRegionMessage()
    {
-      region_id_ = (int) -1;
+      region_id_ = -1;
       region_origin_ = new us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage();
       region_orientation_ = new us.ihmc.euclid.jros2.messages.EuclidQuaternionMessage();
       region_normal_ = new us.ihmc.euclid.jros2.messages.EuclidVector3DMessage();
       vertex_buffer_ = new IDLObjectSequence<us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage>(0, 1000, us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage.class);
       convex_polygons_size_ = new IDLIntSequence(0, 20);
-
    }
 
    public PlanarRegionMessage(PlanarRegionMessage from)
@@ -76,14 +82,14 @@ public class PlanarRegionMessage implements ROS2Message<PlanarRegionMessage>
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // region_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // region_id_
       currentAlignment += region_origin_.calculateSizeBytes(currentAlignment);
       currentAlignment += region_orientation_.calculateSizeBytes(currentAlignment);
       currentAlignment += region_normal_.calculateSizeBytes(currentAlignment);
       currentAlignment += vertex_buffer_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // concave_hull_size_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // number_of_convex_polygons_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // concave_hull_size_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // number_of_convex_polygons_
       currentAlignment += convex_polygons_size_.calculateSizeBytes(currentAlignment);
 
       return currentAlignment - initialAlignment;
@@ -101,7 +107,6 @@ public class PlanarRegionMessage implements ROS2Message<PlanarRegionMessage>
       buffer.writeInt(concave_hull_size_);
       buffer.writeInt(number_of_convex_polygons_);
       convex_polygons_size_.serialize(buffer);
-
    }
 
    @Override
@@ -116,22 +121,25 @@ public class PlanarRegionMessage implements ROS2Message<PlanarRegionMessage>
       concave_hull_size_ = buffer.readInt();
       number_of_convex_polygons_ = buffer.readInt();
       convex_polygons_size_.deserialize(buffer);
-
    }
 
    @Override
    public void set(PlanarRegionMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       region_id_ = from.region_id_;
       region_origin_.set(from.region_origin_);
       region_orientation_.set(from.region_orientation_);
       region_normal_.set(from.region_normal_);
-      vertex_buffer_.set(from.vertex_buffer_);
+      vertex_buffer_.set(from.vertex_buffer_, us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage::set); // copies the elements, never shares them
       concave_hull_size_ = from.concave_hull_size_;
       number_of_convex_polygons_ = from.number_of_convex_polygons_;
       convex_polygons_size_.set(from.convex_polygons_size_);
-
    }
 
    public long getSequenceId()
@@ -199,7 +207,6 @@ public class PlanarRegionMessage implements ROS2Message<PlanarRegionMessage>
       return convex_polygons_size_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -226,7 +233,7 @@ public class PlanarRegionMessage implements ROS2Message<PlanarRegionMessage>
       builder.append("convex_polygons_size_=");
       builder.append(convex_polygons_size_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

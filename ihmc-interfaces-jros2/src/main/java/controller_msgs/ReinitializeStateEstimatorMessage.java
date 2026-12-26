@@ -26,6 +26,11 @@ public class ReinitializeStateEstimatorMessage implements ROS2Message<Reinitiali
 {
    public static final java.lang.String name = "controller_msgs::msg::dds_::ReinitializeStateEstimatorMessage_";
 
+   /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/ReinitializeStateEstimatorMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_1e9e067338c68eb35180ef89df558097cac65edbfe70a8ccfd130c3e94c5a2a4";
+
    private boolean request_reinitialize_;
    /**
       When true (with request_reinitialize), reinitialize so mid-feet is at world origin.
@@ -35,9 +40,6 @@ public class ReinitializeStateEstimatorMessage implements ROS2Message<Reinitiali
 
    public ReinitializeStateEstimatorMessage()
    {
-      request_reinitialize_ = (boolean) false;
-      reinitialize_to_world_origin_ = (boolean) false;
-
    }
 
    public ReinitializeStateEstimatorMessage(ReinitializeStateEstimatorMessage from)
@@ -51,8 +53,8 @@ public class ReinitializeStateEstimatorMessage implements ROS2Message<Reinitiali
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // request_reinitialize_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // reinitialize_to_world_origin_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // request_reinitialize_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // reinitialize_to_world_origin_
 
       return currentAlignment - initialAlignment;
    }
@@ -62,7 +64,6 @@ public class ReinitializeStateEstimatorMessage implements ROS2Message<Reinitiali
    {
       buffer.writeBoolean(request_reinitialize_);
       buffer.writeBoolean(reinitialize_to_world_origin_);
-
    }
 
    @Override
@@ -70,15 +71,18 @@ public class ReinitializeStateEstimatorMessage implements ROS2Message<Reinitiali
    {
       request_reinitialize_ = buffer.readBoolean();
       reinitialize_to_world_origin_ = buffer.readBoolean();
-
    }
 
    @Override
    public void set(ReinitializeStateEstimatorMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       request_reinitialize_ = from.request_reinitialize_;
       reinitialize_to_world_origin_ = from.reinitialize_to_world_origin_;
-
    }
 
    public boolean getRequestReinitialize()
@@ -101,7 +105,6 @@ public class ReinitializeStateEstimatorMessage implements ROS2Message<Reinitiali
       this.reinitialize_to_world_origin_ = reinitialize_to_world_origin_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -112,7 +115,7 @@ public class ReinitializeStateEstimatorMessage implements ROS2Message<Reinitiali
       builder.append("reinitialize_to_world_origin_=");
       builder.append(reinitialize_to_world_origin_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

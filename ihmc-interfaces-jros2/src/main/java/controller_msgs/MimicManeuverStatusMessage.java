@@ -36,16 +36,21 @@ public class MimicManeuverStatusMessage implements ROS2Message<MimicManeuverStat
 {
    public static final java.lang.String name = "controller_msgs::msg::dds_::MimicManeuverStatusMessage_";
 
-   public static final byte PHASE_IDLE = 0;
-   public static final byte PHASE_EXECUTING_GROUND_PREP = 1;
-   public static final byte PHASE_REINITIALIZING_ESTIMATOR = 2;
-   public static final byte PHASE_SETTLING_OFFSET = 3;
-   public static final byte PHASE_SELECTING_MODEL = 4;
-   public static final byte PHASE_ENTERING_RL = 5;
-   public static final byte PHASE_REPLAYING = 6;
-   public static final byte PHASE_WAITING_POSTCONDITION = 7;
-   public static final byte COVER_STAGE_DOWN = 0;
-   public static final byte COVER_STAGE_UP = 1;
+   /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/MimicManeuverStatusMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_8e020c90e635fbd98d2d149745666ecf2f356b8dd154c6e989f9eba73aa1c26f";
+
+   public static final byte PHASE_IDLE = (byte) 0;
+   public static final byte PHASE_EXECUTING_GROUND_PREP = (byte) 1;
+   public static final byte PHASE_REINITIALIZING_ESTIMATOR = (byte) 2;
+   public static final byte PHASE_SETTLING_OFFSET = (byte) 3;
+   public static final byte PHASE_SELECTING_MODEL = (byte) 4;
+   public static final byte PHASE_ENTERING_RL = (byte) 5;
+   public static final byte PHASE_REPLAYING = (byte) 6;
+   public static final byte PHASE_WAITING_POSTCONDITION = (byte) 7;
+   public static final byte COVER_STAGE_DOWN = (byte) 0;
+   public static final byte COVER_STAGE_UP = (byte) 1;
    private byte phase_;
    private byte cover_stage_;
    private boolean busy_;
@@ -53,9 +58,7 @@ public class MimicManeuverStatusMessage implements ROS2Message<MimicManeuverStat
 
    public MimicManeuverStatusMessage()
    {
-      busy_ = (boolean) false;
-      status_message_ = new StringBuilder();
-
+      status_message_ = new StringBuilder(16);
    }
 
    public MimicManeuverStatusMessage(MimicManeuverStatusMessage from)
@@ -69,10 +72,10 @@ public class MimicManeuverStatusMessage implements ROS2Message<MimicManeuverStat
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // phase_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // cover_stage_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // busy_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4) + (1 * status_message_.length()) + 1; // status_message_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // phase_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // cover_stage_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // busy_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4 + CDRBuffer.utf8Length(status_message_) + 1; // status_message_
 
       return currentAlignment - initialAlignment;
    }
@@ -84,7 +87,6 @@ public class MimicManeuverStatusMessage implements ROS2Message<MimicManeuverStat
       buffer.writeByte(cover_stage_);
       buffer.writeBoolean(busy_);
       buffer.writeString(status_message_);
-
    }
 
    @Override
@@ -94,18 +96,21 @@ public class MimicManeuverStatusMessage implements ROS2Message<MimicManeuverStat
       cover_stage_ = buffer.readByte();
       busy_ = buffer.readBoolean();
       buffer.readString(status_message_);
-
    }
 
    @Override
    public void set(MimicManeuverStatusMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       phase_ = from.phase_;
       cover_stage_ = from.cover_stage_;
       busy_ = from.busy_;
-      status_message_.delete(0, status_message_.length());
-      status_message_.insert(0, from.status_message_);
-
+      status_message_.setLength(0);
+      status_message_.append(from.status_message_);
    }
 
    public byte getPhase()
@@ -143,15 +148,35 @@ public class MimicManeuverStatusMessage implements ROS2Message<MimicManeuverStat
       return status_message_;
    }
 
+   /**
+    * Returns a new {@link java.lang.String} with the content of status_message (allocates). {@link #getStatusMessage()} gives
+    * allocation-free access to the {@link java.lang.StringBuilder} itself.
+    */
    public java.lang.String getStatusMessageAsString()
    {
       return status_message_.toString();
    }
 
+   /**
+    * Replaces the content of status_message with {@code s}. Allocation-free while {@code s} fits in the capacity of the field.
+    */
    public void setStatusMessage(java.lang.String s)
    {
-      this.status_message_.delete(0, this.status_message_.length());
-      this.status_message_.insert(0, s);
+      this.status_message_.setLength(0);
+      this.status_message_.append(s);
+   }
+
+   /**
+    * Replaces the content of status_message with {@code s}, for example a reused {@link java.lang.StringBuilder}. Allocation-free while
+    * {@code s} fits in the capacity of the field.
+    */
+   public void setStatusMessage(java.lang.CharSequence s)
+   {
+      if (s != this.status_message_)
+      {
+         this.status_message_.setLength(0);
+         this.status_message_.append(s);
+      }
    }
 
    @Override
@@ -188,7 +213,7 @@ public class MimicManeuverStatusMessage implements ROS2Message<MimicManeuverStat
       builder.append("status_message_=");
       builder.append(status_message_.toString());
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

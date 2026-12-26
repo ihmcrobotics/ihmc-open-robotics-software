@@ -35,6 +35,11 @@ public class KinematicsToolboxOneDoFJointMessage implements ROS2Message<Kinemati
    public static final java.lang.String name = "toolbox_msgs::msg::dds_::KinematicsToolboxOneDoFJointMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of toolbox_msgs/msg/KinematicsToolboxOneDoFJointMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_b2c463d3fe8dd9d422cc9d58d3cda90b9a2bb8e055d719fd53d929ef37104b2c";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -68,10 +73,10 @@ public class KinematicsToolboxOneDoFJointMessage implements ROS2Message<Kinemati
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // joint_hash_code_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // desired_position_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // weight_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // joint_hash_code_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // desired_position_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // weight_
 
       return currentAlignment - initialAlignment;
    }
@@ -83,7 +88,6 @@ public class KinematicsToolboxOneDoFJointMessage implements ROS2Message<Kinemati
       buffer.writeInt(joint_hash_code_);
       buffer.writeDouble(desired_position_);
       buffer.writeDouble(weight_);
-
    }
 
    @Override
@@ -93,17 +97,20 @@ public class KinematicsToolboxOneDoFJointMessage implements ROS2Message<Kinemati
       joint_hash_code_ = buffer.readInt();
       desired_position_ = buffer.readDouble();
       weight_ = buffer.readDouble();
-
    }
 
    @Override
    public void set(KinematicsToolboxOneDoFJointMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       joint_hash_code_ = from.joint_hash_code_;
       desired_position_ = from.desired_position_;
       weight_ = from.weight_;
-
    }
 
    public long getSequenceId()
@@ -146,7 +153,6 @@ public class KinematicsToolboxOneDoFJointMessage implements ROS2Message<Kinemati
       this.weight_ = weight_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -161,7 +167,7 @@ public class KinematicsToolboxOneDoFJointMessage implements ROS2Message<Kinemati
       builder.append("weight_=");
       builder.append(weight_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

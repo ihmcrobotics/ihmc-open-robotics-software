@@ -39,6 +39,11 @@ public class TrajectoryPoint1DMessage implements ROS2Message<TrajectoryPoint1DMe
    public static final java.lang.String name = "ihmc_common_msgs::msg::dds_::TrajectoryPoint1DMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of ihmc_common_msgs/msg/TrajectoryPoint1DMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_16fa723a3473ae4948bf60a82fa763f737ecceb6b38fc876204a2c68f6c9b169";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -70,10 +75,10 @@ public class TrajectoryPoint1DMessage implements ROS2Message<TrajectoryPoint1DMe
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // time_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // position_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // velocity_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // time_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // position_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // velocity_
 
       return currentAlignment - initialAlignment;
    }
@@ -85,7 +90,6 @@ public class TrajectoryPoint1DMessage implements ROS2Message<TrajectoryPoint1DMe
       buffer.writeDouble(time_);
       buffer.writeDouble(position_);
       buffer.writeDouble(velocity_);
-
    }
 
    @Override
@@ -95,17 +99,20 @@ public class TrajectoryPoint1DMessage implements ROS2Message<TrajectoryPoint1DMe
       time_ = buffer.readDouble();
       position_ = buffer.readDouble();
       velocity_ = buffer.readDouble();
-
    }
 
    @Override
    public void set(TrajectoryPoint1DMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       time_ = from.time_;
       position_ = from.position_;
       velocity_ = from.velocity_;
-
    }
 
    public long getSequenceId()
@@ -148,7 +155,6 @@ public class TrajectoryPoint1DMessage implements ROS2Message<TrajectoryPoint1DMe
       this.velocity_ = velocity_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -163,7 +169,7 @@ public class TrajectoryPoint1DMessage implements ROS2Message<TrajectoryPoint1DMe
       builder.append("velocity_=");
       builder.append(velocity_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

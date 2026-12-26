@@ -38,6 +38,11 @@ public class LatestModificationMessage implements ROS2Message<LatestModification
    public static final java.lang.String name = "ihmc_common_msgs::msg::dds_::LatestModificationMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of ihmc_common_msgs/msg/LatestModificationMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_20d2c00b005681619887258f3aea75323976d28b6dcb9b52044c08219b9ceea9";
+
+   /**
       The guid of the peer that made the most recent modification
    */
    private final ihmc_common_msgs.GuidMessage latest_modifier_id_;
@@ -63,9 +68,7 @@ public class LatestModificationMessage implements ROS2Message<LatestModification
    {
       latest_modifier_id_ = new ihmc_common_msgs.GuidMessage();
       latest_modification_time_in_modifier_frame_ = new ihmc_common_msgs.InstantMessage();
-      latest_modifier_name_ = new StringBuilder();
-      full_data_needed_ = (boolean) false;
-
+      latest_modifier_name_ = new StringBuilder(16);
    }
 
    public LatestModificationMessage(LatestModificationMessage from)
@@ -81,9 +84,9 @@ public class LatestModificationMessage implements ROS2Message<LatestModification
 
       currentAlignment += latest_modifier_id_.calculateSizeBytes(currentAlignment);
       currentAlignment += latest_modification_time_in_modifier_frame_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // latest_modification_number_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4) + (1 * latest_modifier_name_.length()) + 1; // latest_modifier_name_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // full_data_needed_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // latest_modification_number_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4 + CDRBuffer.utf8Length(latest_modifier_name_) + 1; // latest_modifier_name_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // full_data_needed_
 
       return currentAlignment - initialAlignment;
    }
@@ -96,7 +99,6 @@ public class LatestModificationMessage implements ROS2Message<LatestModification
       buffer.writeLong(latest_modification_number_);
       buffer.writeString(latest_modifier_name_);
       buffer.writeBoolean(full_data_needed_);
-
    }
 
    @Override
@@ -107,19 +109,22 @@ public class LatestModificationMessage implements ROS2Message<LatestModification
       latest_modification_number_ = buffer.readLong();
       buffer.readString(latest_modifier_name_);
       full_data_needed_ = buffer.readBoolean();
-
    }
 
    @Override
    public void set(LatestModificationMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       latest_modifier_id_.set(from.latest_modifier_id_);
       latest_modification_time_in_modifier_frame_.set(from.latest_modification_time_in_modifier_frame_);
       latest_modification_number_ = from.latest_modification_number_;
-      latest_modifier_name_.delete(0, latest_modifier_name_.length());
-      latest_modifier_name_.insert(0, from.latest_modifier_name_);
+      latest_modifier_name_.setLength(0);
+      latest_modifier_name_.append(from.latest_modifier_name_);
       full_data_needed_ = from.full_data_needed_;
-
    }
 
    public ihmc_common_msgs.GuidMessage getLatestModifierId()
@@ -147,15 +152,35 @@ public class LatestModificationMessage implements ROS2Message<LatestModification
       return latest_modifier_name_;
    }
 
+   /**
+    * Returns a new {@link java.lang.String} with the content of latest_modifier_name (allocates). {@link #getLatestModifierName()} gives
+    * allocation-free access to the {@link java.lang.StringBuilder} itself.
+    */
    public java.lang.String getLatestModifierNameAsString()
    {
       return latest_modifier_name_.toString();
    }
 
+   /**
+    * Replaces the content of latest_modifier_name with {@code s}. Allocation-free while {@code s} fits in the capacity of the field.
+    */
    public void setLatestModifierName(java.lang.String s)
    {
-      this.latest_modifier_name_.delete(0, this.latest_modifier_name_.length());
-      this.latest_modifier_name_.insert(0, s);
+      this.latest_modifier_name_.setLength(0);
+      this.latest_modifier_name_.append(s);
+   }
+
+   /**
+    * Replaces the content of latest_modifier_name with {@code s}, for example a reused {@link java.lang.StringBuilder}. Allocation-free while
+    * {@code s} fits in the capacity of the field.
+    */
+   public void setLatestModifierName(java.lang.CharSequence s)
+   {
+      if (s != this.latest_modifier_name_)
+      {
+         this.latest_modifier_name_.setLength(0);
+         this.latest_modifier_name_.append(s);
+      }
    }
    public boolean getFullDataNeeded()
    {
@@ -166,7 +191,6 @@ public class LatestModificationMessage implements ROS2Message<LatestModification
    {
       this.full_data_needed_ = full_data_needed_;
    }
-
 
    @Override
    public java.lang.String toString()
@@ -184,7 +208,7 @@ public class LatestModificationMessage implements ROS2Message<LatestModification
       builder.append("full_data_needed_=");
       builder.append(full_data_needed_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

@@ -51,18 +51,23 @@ public class FrameInformation implements ROS2Message<FrameInformation>
    public static final java.lang.String name = "ihmc_common_msgs::msg::dds_::FrameInformation_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of ihmc_common_msgs/msg/FrameInformation, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_2b699b9e878383304aec15ee2b54869913b871923c6fe9c4ee184986f9637558";
+
+   /**
       This is part of the IHMC Common message package.
       This message carries the frame related information needed for some messages such as taskspace trajectories.
       Valid codes and their associated frames include:"
    */
-   public static final long WORLD_FRAME = 83766130;
-   public static final long MIDFEET_ZUP_FRAME = -100;
-   public static final long PELVIS_ZUP_FRAME = -101;
-   public static final long PELVIS_FRAME = -102;
-   public static final long CHEST_FRAME = -103;
-   public static final long CENTER_OF_MASS_FRAME = -104;
-   public static final long LEFT_SOLE_FRAME = -105;
-   public static final long RIGHT_SOLE_FRAME = -106;
+   public static final long WORLD_FRAME = 83766130L;
+   public static final long MIDFEET_ZUP_FRAME = -100L;
+   public static final long PELVIS_ZUP_FRAME = -101L;
+   public static final long PELVIS_FRAME = -102L;
+   public static final long CHEST_FRAME = -103L;
+   public static final long CENTER_OF_MASS_FRAME = -104L;
+   public static final long LEFT_SOLE_FRAME = -105L;
+   public static final long RIGHT_SOLE_FRAME = -106L;
    /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
@@ -93,9 +98,8 @@ public class FrameInformation implements ROS2Message<FrameInformation>
 
    public FrameInformation()
    {
-      trajectory_reference_frame_id_ = (long) 83766130;
-      data_reference_frame_id_ = (long) 1;
-
+      trajectory_reference_frame_id_ = 83766130L;
+      data_reference_frame_id_ = 1L;
    }
 
    public FrameInformation(FrameInformation from)
@@ -109,9 +113,9 @@ public class FrameInformation implements ROS2Message<FrameInformation>
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // trajectory_reference_frame_id_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // data_reference_frame_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // trajectory_reference_frame_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // data_reference_frame_id_
 
       return currentAlignment - initialAlignment;
    }
@@ -122,7 +126,6 @@ public class FrameInformation implements ROS2Message<FrameInformation>
       buffer.writeLong(sequence_id_);
       buffer.writeLong(trajectory_reference_frame_id_);
       buffer.writeLong(data_reference_frame_id_);
-
    }
 
    @Override
@@ -131,16 +134,19 @@ public class FrameInformation implements ROS2Message<FrameInformation>
       sequence_id_ = buffer.readLong();
       trajectory_reference_frame_id_ = buffer.readLong();
       data_reference_frame_id_ = buffer.readLong();
-
    }
 
    @Override
    public void set(FrameInformation from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       trajectory_reference_frame_id_ = from.trajectory_reference_frame_id_;
       data_reference_frame_id_ = from.data_reference_frame_id_;
-
    }
 
    public long getSequenceId()
@@ -173,7 +179,6 @@ public class FrameInformation implements ROS2Message<FrameInformation>
       this.data_reference_frame_id_ = data_reference_frame_id_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -202,7 +207,7 @@ public class FrameInformation implements ROS2Message<FrameInformation>
       builder.append("data_reference_frame_id_=");
       builder.append(data_reference_frame_id_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

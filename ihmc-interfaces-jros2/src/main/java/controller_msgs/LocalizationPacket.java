@@ -25,6 +25,11 @@ public class LocalizationPacket implements ROS2Message<LocalizationPacket>
    public static final java.lang.String name = "controller_msgs::msg::dds_::LocalizationPacket_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of controller_msgs/msg/LocalizationPacket, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_87882d842505aad248e8ae359e02a9283cf859cd7de2138f760ca1b7a905e0f2";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -33,9 +38,6 @@ public class LocalizationPacket implements ROS2Message<LocalizationPacket>
 
    public LocalizationPacket()
    {
-      reset_ = (boolean) false;
-      toggle_ = (boolean) false;
-
    }
 
    public LocalizationPacket(LocalizationPacket from)
@@ -49,9 +51,9 @@ public class LocalizationPacket implements ROS2Message<LocalizationPacket>
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // reset_
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // toggle_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // reset_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // toggle_
 
       return currentAlignment - initialAlignment;
    }
@@ -62,7 +64,6 @@ public class LocalizationPacket implements ROS2Message<LocalizationPacket>
       buffer.writeLong(sequence_id_);
       buffer.writeBoolean(reset_);
       buffer.writeBoolean(toggle_);
-
    }
 
    @Override
@@ -71,16 +72,19 @@ public class LocalizationPacket implements ROS2Message<LocalizationPacket>
       sequence_id_ = buffer.readLong();
       reset_ = buffer.readBoolean();
       toggle_ = buffer.readBoolean();
-
    }
 
    @Override
    public void set(LocalizationPacket from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       reset_ = from.reset_;
       toggle_ = from.toggle_;
-
    }
 
    public long getSequenceId()
@@ -113,7 +117,6 @@ public class LocalizationPacket implements ROS2Message<LocalizationPacket>
       this.toggle_ = toggle_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -126,7 +129,7 @@ public class LocalizationPacket implements ROS2Message<LocalizationPacket>
       builder.append("toggle_=");
       builder.append(toggle_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

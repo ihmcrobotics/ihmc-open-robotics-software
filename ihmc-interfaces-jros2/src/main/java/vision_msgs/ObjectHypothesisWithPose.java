@@ -37,6 +37,11 @@ public class ObjectHypothesisWithPose implements ROS2Message<ObjectHypothesisWit
    public static final java.lang.String name = "vision_msgs::msg::dds_::ObjectHypothesisWithPose_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of vision_msgs/msg/ObjectHypothesisWithPose, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_41c12344c0396c48b81df12467c192d99b2a0eb1463c5c37194e4223251c80bc";
+
+   /**
       The object hypothesis (ID and score).
    */
    private final vision_msgs.ObjectHypothesis hypothesis_;
@@ -56,7 +61,6 @@ public class ObjectHypothesisWithPose implements ROS2Message<ObjectHypothesisWit
    {
       hypothesis_ = new vision_msgs.ObjectHypothesis();
       pose_ = new geometry_msgs.PoseWithCovariance();
-
    }
 
    public ObjectHypothesisWithPose(ObjectHypothesisWithPose from)
@@ -81,7 +85,6 @@ public class ObjectHypothesisWithPose implements ROS2Message<ObjectHypothesisWit
    {
       hypothesis_.serialize(buffer);
       pose_.serialize(buffer);
-
    }
 
    @Override
@@ -89,15 +92,18 @@ public class ObjectHypothesisWithPose implements ROS2Message<ObjectHypothesisWit
    {
       hypothesis_.deserialize(buffer);
       pose_.deserialize(buffer);
-
    }
 
    @Override
    public void set(ObjectHypothesisWithPose from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       hypothesis_.set(from.hypothesis_);
       pose_.set(from.pose_);
-
    }
 
    public vision_msgs.ObjectHypothesis getHypothesis()
@@ -110,7 +116,6 @@ public class ObjectHypothesisWithPose implements ROS2Message<ObjectHypothesisWit
       return pose_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -121,7 +126,7 @@ public class ObjectHypothesisWithPose implements ROS2Message<ObjectHypothesisWit
       builder.append("pose_=");
       builder.append(pose_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }

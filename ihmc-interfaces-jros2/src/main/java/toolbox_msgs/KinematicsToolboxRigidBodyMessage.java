@@ -88,6 +88,11 @@ public class KinematicsToolboxRigidBodyMessage implements ROS2Message<Kinematics
    public static final java.lang.String name = "toolbox_msgs::msg::dds_::KinematicsToolboxRigidBodyMessage_";
 
    /**
+    * RIHS01 type description hash (REP-2011) of toolbox_msgs/msg/KinematicsToolboxRigidBodyMessage, computed from the definition above.
+    */
+   public static final java.lang.String typeHash = "RIHS01_b9912ccd80e22fc24620f9d6a9b258af110788ad668d76ab37b22e2fd3f0d28a";
+
+   /**
       Unique ID used to identify this message, should preferably be consecutively increasing.
    */
    private long sequence_id_;
@@ -183,9 +188,7 @@ public class KinematicsToolboxRigidBodyMessage implements ROS2Message<Kinematics
    {
       desired_position_in_world_ = new us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage();
       desired_orientation_in_world_ = new us.ihmc.euclid.jros2.messages.EuclidQuaternionMessage();
-      has_desired_linear_velocity_ = (boolean) false;
       desired_linear_velocity_in_world_ = new us.ihmc.euclid.jros2.messages.EuclidVector3DMessage();
-      has_desired_angular_velocity_ = (boolean) false;
       desired_angular_velocity_in_world_ = new us.ihmc.euclid.jros2.messages.EuclidVector3DMessage();
       control_frame_position_in_end_effector_ = new us.ihmc.euclid.jros2.messages.EuclidPoint3DMessage();
       control_frame_orientation_in_end_effector_ = new us.ihmc.euclid.jros2.messages.EuclidQuaternionMessage();
@@ -193,9 +196,8 @@ public class KinematicsToolboxRigidBodyMessage implements ROS2Message<Kinematics
       linear_selection_matrix_ = new ihmc_common_msgs.SelectionMatrix3DMessage();
       angular_weight_matrix_ = new ihmc_common_msgs.WeightMatrix3DMessage();
       linear_weight_matrix_ = new ihmc_common_msgs.WeightMatrix3DMessage();
-      linear_rate_limitation_ = (double) -1.0;
-      angular_rate_limitation_ = (double) -1.0;
-
+      linear_rate_limitation_ = -1.0;
+      angular_rate_limitation_ = -1.0;
    }
 
    public KinematicsToolboxRigidBodyMessage(KinematicsToolboxRigidBodyMessage from)
@@ -209,13 +211,13 @@ public class KinematicsToolboxRigidBodyMessage implements ROS2Message<Kinematics
    {
       int initialAlignment = currentAlignment;
 
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // sequence_id_
-      currentAlignment += 4 + CDRBuffer.alignment(currentAlignment, 4); // end_effector_hash_code_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // sequence_id_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 4) + 4; // end_effector_hash_code_
       currentAlignment += desired_position_in_world_.calculateSizeBytes(currentAlignment);
       currentAlignment += desired_orientation_in_world_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // has_desired_linear_velocity_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // has_desired_linear_velocity_
       currentAlignment += desired_linear_velocity_in_world_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 1 + CDRBuffer.alignment(currentAlignment, 1); // has_desired_angular_velocity_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 1) + 1; // has_desired_angular_velocity_
       currentAlignment += desired_angular_velocity_in_world_.calculateSizeBytes(currentAlignment);
       currentAlignment += control_frame_position_in_end_effector_.calculateSizeBytes(currentAlignment);
       currentAlignment += control_frame_orientation_in_end_effector_.calculateSizeBytes(currentAlignment);
@@ -223,8 +225,8 @@ public class KinematicsToolboxRigidBodyMessage implements ROS2Message<Kinematics
       currentAlignment += linear_selection_matrix_.calculateSizeBytes(currentAlignment);
       currentAlignment += angular_weight_matrix_.calculateSizeBytes(currentAlignment);
       currentAlignment += linear_weight_matrix_.calculateSizeBytes(currentAlignment);
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // linear_rate_limitation_
-      currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // angular_rate_limitation_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // linear_rate_limitation_
+      currentAlignment += CDRBuffer.alignment(currentAlignment, 8) + 8; // angular_rate_limitation_
 
       return currentAlignment - initialAlignment;
    }
@@ -248,7 +250,6 @@ public class KinematicsToolboxRigidBodyMessage implements ROS2Message<Kinematics
       linear_weight_matrix_.serialize(buffer);
       buffer.writeDouble(linear_rate_limitation_);
       buffer.writeDouble(angular_rate_limitation_);
-
    }
 
    @Override
@@ -270,12 +271,16 @@ public class KinematicsToolboxRigidBodyMessage implements ROS2Message<Kinematics
       linear_weight_matrix_.deserialize(buffer);
       linear_rate_limitation_ = buffer.readDouble();
       angular_rate_limitation_ = buffer.readDouble();
-
    }
 
    @Override
    public void set(KinematicsToolboxRigidBodyMessage from)
    {
+      if (from == this)
+      {
+         return;
+      }
+
       sequence_id_ = from.sequence_id_;
       end_effector_hash_code_ = from.end_effector_hash_code_;
       desired_position_in_world_.set(from.desired_position_in_world_);
@@ -292,7 +297,6 @@ public class KinematicsToolboxRigidBodyMessage implements ROS2Message<Kinematics
       linear_weight_matrix_.set(from.linear_weight_matrix_);
       linear_rate_limitation_ = from.linear_rate_limitation_;
       angular_rate_limitation_ = from.angular_rate_limitation_;
-
    }
 
    public long getSequenceId()
@@ -405,7 +409,6 @@ public class KinematicsToolboxRigidBodyMessage implements ROS2Message<Kinematics
       this.angular_rate_limitation_ = angular_rate_limitation_;
    }
 
-
    @Override
    public java.lang.String toString()
    {
@@ -444,7 +447,7 @@ public class KinematicsToolboxRigidBodyMessage implements ROS2Message<Kinematics
       builder.append("angular_rate_limitation_=");
       builder.append(angular_rate_limitation_);
 
-      builder.append("}");
+      builder.append('}');
       return builder.toString();
    }
 }
