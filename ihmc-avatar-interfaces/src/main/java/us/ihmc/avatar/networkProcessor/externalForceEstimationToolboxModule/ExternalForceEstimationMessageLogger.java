@@ -8,6 +8,8 @@ import toolbox_msgs.ToolboxStateMessage;
 import us.ihmc.commons.Conversions;
 import us.ihmc.communication.HumanoidControllerAPI;
 import us.ihmc.communication.HumanoidROS2Topic;
+import us.ihmc.communication.StateEstimatorAPI;
+import us.ihmc.communication.controllerAPI.ControllerAPI;
 import us.ihmc.communication.serialization.ROS2MessageCdrFileTools;
 import us.ihmc.jros2.AsyncROS2Node;
 import us.ihmc.jros2.ROS2Message;
@@ -61,14 +63,13 @@ public class ExternalForceEstimationMessageLogger
       this.robotName = robotName;
       ros2Node = new AsyncROS2Node("ihmc_" + CaseFormat.UPPER_CAMEL.to(CaseFormat.LOWER_UNDERSCORE, "ExternalForceEstimationMessageLogger"));
 
-      HumanoidROS2Topic<?> controllerOutputTopic = HumanoidControllerAPI.getOutputTopic(robotName);
-      ros2Node.createSubscription(controllerOutputTopic.withTypeName(RobotConfigurationData.class), reader ->
+      ros2Node.createSubscription(StateEstimatorAPI.getRobotConfigurationDataTopic(robotName), reader ->
       {
          RobotConfigurationData message = reader.read();
          if (message != null)
             robotConfigurationData.set(message);
       });
-      ros2Node.createSubscription(controllerOutputTopic.withTypeName(RobotDesiredConfigurationData.class), reader ->
+      ros2Node.createSubscription(HumanoidControllerAPI.getTopic(RobotDesiredConfigurationData.class, robotName), reader ->
       {
          RobotDesiredConfigurationData message = reader.read();
          if (message != null)
@@ -76,13 +77,13 @@ public class ExternalForceEstimationMessageLogger
       });
 
       HumanoidROS2Topic<?> toolboxInputTopic = ExternalForceEstimationToolboxModule.getInputTopic(robotName);
-      ros2Node.createSubscription(toolboxInputTopic.withTypeName(ToolboxStateMessage.class), reader ->
+      ros2Node.createSubscription(ControllerAPI.getTopic(toolboxInputTopic, ToolboxStateMessage.class), reader ->
       {
          ToolboxStateMessage message = reader.read();
          if (message != null)
             processToolboxStateMessage(message);
       });
-      ros2Node.createSubscription(toolboxInputTopic.withTypeName(ExternalForceEstimationConfigurationMessage.class), reader ->
+      ros2Node.createSubscription(ControllerAPI.getTopic(toolboxInputTopic, ExternalForceEstimationConfigurationMessage.class), reader ->
       {
          ExternalForceEstimationConfigurationMessage message = reader.read();
          if (message != null)

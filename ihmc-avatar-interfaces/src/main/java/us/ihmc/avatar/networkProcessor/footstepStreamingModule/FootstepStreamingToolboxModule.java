@@ -9,6 +9,7 @@ import us.ihmc.avatar.networkProcessor.modules.ToolboxController;
 import us.ihmc.avatar.networkProcessor.modules.ToolboxModule;
 import us.ihmc.communication.HumanoidROS2Topic;
 import us.ihmc.communication.ToolboxAPIs;
+import us.ihmc.communication.controllerAPI.ControllerAPI;
 import us.ihmc.communication.controllerAPI.command.Command;
 import us.ihmc.humanoidRobotics.communication.footstepStreamingToolboxAPI.FootstepStreamingToolboxInputCommand;
 import us.ihmc.jros2.ROS2Message;
@@ -129,16 +130,16 @@ public class FootstepStreamingToolboxModule extends ToolboxModule
 
    public static ROS2Topic<ToolboxStateMessage> getInputStateTopic(String robotName)
    {
-      return getInputTopic(robotName).withTypeName(ToolboxStateMessage.class);
+      return ControllerAPI.getTopic(getInputTopic(robotName), ToolboxStateMessage.class);
    }
 
    public static ROS2Topic<FootstepStreamingToolboxInputMessage> getInputCommandTopic(String robotName)
    {
-      return getInputTopic(robotName).withTypeName(FootstepStreamingToolboxInputMessage.class);
+      return ControllerAPI.getTopic(getInputTopic(robotName), FootstepStreamingToolboxInputMessage.class);
    }
 
    public static ROS2Topic<FootstepStreamingToolboxOutputStatus> getOutputStatusTopic(String robotName)
    {
-      return getOutputTopic(robotName).withTypeName(FootstepStreamingToolboxOutputStatus.class);
+      return ControllerAPI.getTopic(getOutputTopic(robotName), FootstepStreamingToolboxOutputStatus.class);
    }
 }

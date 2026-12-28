@@ -11,7 +11,7 @@ import toolbox_msgs.ToolboxStateMessage;
 import us.ihmc.commons.Conversions;
 import us.ihmc.commons.thread.ThreadTools;
 import us.ihmc.communication.HumanoidControllerAPI;
-import us.ihmc.communication.HumanoidROS2Topic;
+import us.ihmc.communication.StateEstimatorAPI;
 import us.ihmc.communication.packets.ToolboxState;
 import us.ihmc.communication.serialization.ROS2MessageCdrFileTools;
 import us.ihmc.jros2.AsyncROS2Node;
@@ -54,14 +54,12 @@ public class KinematicsStreamingToolboxMessageReplay
 
       ros2Node = new AsyncROS2Node("ihmc_" + name);
 
-      HumanoidROS2Topic<?> controllerOutputTopic = HumanoidControllerAPI.getOutputTopic(robotName);
-      robotConfigurationDataPublisher = ros2Node.createPublisher(controllerOutputTopic.withTypeName(RobotConfigurationData.class));
-      capturabilityBasedStatusPublisher = ros2Node.createPublisher(controllerOutputTopic.withTypeName(CapturabilityBasedStatus.class));
+      robotConfigurationDataPublisher = ros2Node.createPublisher(StateEstimatorAPI.getRobotConfigurationDataTopic(robotName));
+      capturabilityBasedStatusPublisher = ros2Node.createPublisher(HumanoidControllerAPI.getTopic(CapturabilityBasedStatus.class, robotName));
 
-      HumanoidROS2Topic<?> toolboxInputTopic = KinematicsStreamingToolboxModule.getInputTopic(robotName);
-      kinematicsToolboxConfigurationPublisher = ros2Node.createPublisher(toolboxInputTopic.withTypeName(KinematicsToolboxConfigurationMessage.class));
-      kinematicsStreamingToolboxInputPublisher = ros2Node.createPublisher(toolboxInputTopic.withTypeName(KinematicsStreamingToolboxInputMessage.class));
-      toolboxStatePublisher = ros2Node.createPublisher(toolboxInputTopic.withTypeName(ToolboxStateMessage.class));
+      kinematicsToolboxConfigurationPublisher = ros2Node.createPublisher(KinematicsStreamingToolboxModule.getInputToolboxConfigurationTopic(robotName));
+      kinematicsStreamingToolboxInputPublisher = ros2Node.createPublisher(KinematicsStreamingToolboxModule.getInputCommandTopic(robotName));
+      toolboxStatePublisher = ros2Node.createPublisher(KinematicsStreamingToolboxModule.getInputStateTopic(robotName));
    }
 
    public void replayAllMessages()

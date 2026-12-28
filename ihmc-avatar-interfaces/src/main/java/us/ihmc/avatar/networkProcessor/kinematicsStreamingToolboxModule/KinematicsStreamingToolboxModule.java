@@ -221,12 +221,12 @@ public class KinematicsStreamingToolboxModule extends ToolboxModule
 
    public static ROS2Topic<ToolboxStateMessage> getInputStateTopic(String robotName)
    {
-      return getInputTopic(robotName).withTypeName(ToolboxStateMessage.class);
+      return ControllerAPI.getTopic(getInputTopic(robotName), ToolboxStateMessage.class);
    }
 
    public static ROS2Topic<KinematicsStreamingToolboxInputMessage> getInputCommandTopic(String robotName)
    {
-      return getInputTopic(robotName).withTypeName(KinematicsStreamingToolboxInputMessage.class);
+      return ControllerAPI.getTopic(getInputTopic(robotName), KinematicsStreamingToolboxInputMessage.class);
    }
 
    public static ROS2Topic<KinematicsStreamingToolboxConfigurationMessage> getInputStreamingConfigurationTopic(String robotName)

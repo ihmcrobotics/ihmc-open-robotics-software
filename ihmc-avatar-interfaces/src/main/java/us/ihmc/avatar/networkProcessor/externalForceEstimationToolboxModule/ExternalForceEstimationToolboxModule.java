@@ -8,6 +8,7 @@ import us.ihmc.avatar.networkProcessor.modules.ToolboxController;
 import us.ihmc.avatar.networkProcessor.modules.ToolboxModule;
 import us.ihmc.communication.HumanoidControllerAPI;
 import us.ihmc.communication.HumanoidROS2Topic;
+import us.ihmc.communication.StateEstimatorAPI;
 import us.ihmc.communication.ToolboxAPIs;
 import us.ihmc.communication.controllerAPI.command.Command;
 import us.ihmc.humanoidRobotics.communication.externalForceEstimationToolboxAPI.ExternalForceEstimationToolboxConfigurationCommand;
@@ -44,15 +45,13 @@ public class ExternalForceEstimationToolboxModule extends ToolboxModule
    @Override
    public void registerExtraPuSubs(ROS2Node ros2Node)
    {
-      HumanoidROS2Topic<?> controllerOutputTopic = HumanoidControllerAPI.getOutputTopic(robotName);
-
-      ros2Node.createSubscriptionSampler(controllerOutputTopic.withTypeName(RobotConfigurationData.class), sample ->
+      ros2Node.createSubscriptionSampler(StateEstimatorAPI.getRobotConfigurationDataTopic(robotName), sample ->
       {
          if (forceEstimationToolboxController != null)
             forceEstimationToolboxController.updateRobotConfigurationData(sample);
       });
 
-      ros2Node.createSubscriptionSampler(controllerOutputTopic.withTypeName(RobotDesiredConfigurationData.class), sample ->
+      ros2Node.createSubscriptionSampler(HumanoidControllerAPI.getTopic(RobotDesiredConfigurationData.class, robotName), sample ->
       {
          if (forceEstimationToolboxController != null)
             forceEstimationToolboxController.updateRobotDesiredConfigurationData(sample);

@@ -13,6 +13,7 @@ import us.ihmc.commonWalkingControlModules.highLevelHumanoidControl.factories.Hi
 import us.ihmc.commonWalkingControlModules.momentumBasedController.HighLevelHumanoidControllerToolbox;
 import us.ihmc.communication.HumanoidControllerAPI;
 import us.ihmc.communication.HumanoidROS2Topic;
+import us.ihmc.communication.controllerAPI.ControllerAPI;
 import us.ihmc.communication.controllerAPI.command.Command;
 import us.ihmc.communication.net.ObjectConsumer;
 import us.ihmc.euclid.geometry.interfaces.BoundingBox3DReadOnly;
@@ -568,7 +569,7 @@ public class SCS2AvatarTestingSimulation implements YoVariableHolder
 
    public <T extends ROS2Message<T>> ROS2Publisher<T> createPublisherForController(Class<T> messageType)
    {
-      return createPublisher(messageType, HumanoidControllerAPI.getInputTopic(getRobotModel().getSimpleRobotName()));
+      return createPublisher(messageType, ControllerAPI.getTopic(HumanoidControllerAPI.getInputTopic(getRobotModel().getSimpleRobotName()), messageType));
    }
 
    @SuppressWarnings({"unchecked", "rawtypes"})
@@ -630,7 +631,7 @@ public class SCS2AvatarTestingSimulation implements YoVariableHolder
 
    public <T extends ROS2Message<T>> void createSubscriberFromController(Class<T> messageType, ObjectConsumer<T> consumer)
    {
-      createSubscriber(messageType, HumanoidControllerAPI.getOutputTopic(getRobotModel().getSimpleRobotName()), consumer);
+      createSubscriber(messageType, ControllerAPI.getTopic(HumanoidControllerAPI.getOutputTopic(getRobotModel().getSimpleRobotName()), messageType), consumer);
    }
 
    @SuppressWarnings({"unchecked", "rawtypes"})

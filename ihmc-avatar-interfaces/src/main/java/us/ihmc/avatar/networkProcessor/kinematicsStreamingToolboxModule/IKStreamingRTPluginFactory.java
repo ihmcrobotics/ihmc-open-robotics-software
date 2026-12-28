@@ -19,6 +19,7 @@ import us.ihmc.commonWalkingControlModules.controllerCore.command.lowLevel.LowLe
 import us.ihmc.commons.Conversions;
 import us.ihmc.communication.HumanoidROS2Topic;
 import us.ihmc.communication.controllerAPI.CommandInputManager;
+import us.ihmc.communication.controllerAPI.ControllerAPI;
 import us.ihmc.communication.controllerAPI.MessageUnpackingTools;
 import us.ihmc.communication.controllerAPI.MessageUnpackingTools.MessageUnpacker;
 import us.ihmc.communication.controllerAPI.StatusMessageOutputManager;
@@ -280,12 +281,12 @@ public class IKStreamingRTPluginFactory
          contextDataFactory.setSensorDataContext(new SensorDataContext(desiredFullRobotModel));
          humanoidRobotContextData = contextDataFactory.createHumanoidRobotContextData();
 
-         ros2Node.createSubscription(inputTopic.withTypeName(KinematicsStreamingToolboxInputMessage.class), s ->
+         ros2Node.createSubscription(ControllerAPI.getTopic(inputTopic, KinematicsStreamingToolboxInputMessage.class), s ->
          {
             if (robotMotionStatusHolder.getCurrentRobotMotionStatus() != RobotMotionStatus.STANDING)
                newToolboxStateRequestedRef.set(ToolboxState.WAKE_UP);
          });
-         ros2Node.createSubscriptionSampler(inputTopic.withTypeName(ToolboxStateMessage.class), sample ->
+         ros2Node.createSubscriptionSampler(ControllerAPI.getTopic(inputTopic, ToolboxStateMessage.class), sample ->
          {
             if (robotMotionStatusHolder.getCurrentRobotMotionStatus() != RobotMotionStatus.STANDING)
                newToolboxStateRequestedRef.set(ToolboxState.fromByte(sample.getRequestedToolboxState()));

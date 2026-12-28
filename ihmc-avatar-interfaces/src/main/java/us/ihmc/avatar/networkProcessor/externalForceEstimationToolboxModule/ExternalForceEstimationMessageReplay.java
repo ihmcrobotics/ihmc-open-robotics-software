@@ -9,6 +9,8 @@ import toolbox_msgs.ToolboxStateMessage;
 import us.ihmc.commons.thread.ThreadTools;
 import us.ihmc.communication.HumanoidControllerAPI;
 import us.ihmc.communication.HumanoidROS2Topic;
+import us.ihmc.communication.StateEstimatorAPI;
+import us.ihmc.communication.controllerAPI.ControllerAPI;
 import us.ihmc.communication.packets.ToolboxState;
 import us.ihmc.communication.serialization.ROS2MessageCdrFileTools;
 import us.ihmc.jros2.AsyncROS2Node;
@@ -45,13 +47,12 @@ public class ExternalForceEstimationMessageReplay
       String name = getClass().getSimpleName();
       ros2Node = new AsyncROS2Node("ihmc_" + name);
 
-      HumanoidROS2Topic<?> controllerOutputTopic = HumanoidControllerAPI.getOutputTopic(robotName);
-      robotConfigurationDataPublisher = ros2Node.createPublisher(controllerOutputTopic.withTypeName(RobotConfigurationData.class));
-      robotDesiredConfigurationDataPublisher = ros2Node.createPublisher(controllerOutputTopic.withTypeName(RobotDesiredConfigurationData.class));
+      robotConfigurationDataPublisher = ros2Node.createPublisher(StateEstimatorAPI.getRobotConfigurationDataTopic(robotName));
+      robotDesiredConfigurationDataPublisher = ros2Node.createPublisher(HumanoidControllerAPI.getTopic(RobotDesiredConfigurationData.class, robotName));
 
       HumanoidROS2Topic<?> toolboxInputTopic = ExternalForceEstimationToolboxModule.getInputTopic(robotName);
-      configMessagePublisher = ros2Node.createPublisher(toolboxInputTopic.withTypeName(ExternalForceEstimationConfigurationMessage.class));
-      toolboxStatePublisher = ros2Node.createPublisher(toolboxInputTopic.withTypeName(ToolboxStateMessage.class));
+      configMessagePublisher = ros2Node.createPublisher(ControllerAPI.getTopic(toolboxInputTopic, ExternalForceEstimationConfigurationMessage.class));
+      toolboxStatePublisher = ros2Node.createPublisher(ControllerAPI.getTopic(toolboxInputTopic, ToolboxStateMessage.class));
    }
 
    public void replayAllMessages()

@@ -96,8 +96,9 @@ public class ZuluAllocationTest
       allocationProfiler.excludeAllocationsInsideMethod(CholeskyDecompositionCommon_DDRM.class.getName() + ".decompose");
       allocationProfiler.excludeAllocationsInsideMethod(BidiagonalDecompositionRow_DDRM.class.getName() + ".init");
       allocationProfiler.excludeAllocationsInsideMethod("org.ejml.sparse.csc.decomposition.lu.LuUpLooking_DSCC.initialize");
-      // AsyncROS2Publisher queue slots grow IDL sequences once on first use of each slot.
+      // AsyncROS2Publisher queue slots grow IDL sequences and pool elements once on first use of each slot.
       allocationProfiler.excludeAllocationsInsideMethod("us.ihmc.fastddsjava.cdr.idl.IDLObjectSequence.ensureMinCapacity");
+      allocationProfiler.excludeAllocationsInsideMethod("us.ihmc.fastddsjava.cdr.idl.IDLObjectSequence.newInstance");
       allocationProfiler.excludeAllocationsInsideMethod("us.ihmc.fastddsjava.cdr.idl.IDLFloatSequence.ensureMinCapacity");
       allocationProfiler.excludeAllocationsInsideMethod("us.ihmc.fastddsjava.cdr.idl.IDLDoubleSequence.ensureMinCapacity");
       allocationProfiler.excludeAllocationsInsideMethod("us.ihmc.fastddsjava.cdr.idl.IDLLongSequence.ensureMinCapacity");

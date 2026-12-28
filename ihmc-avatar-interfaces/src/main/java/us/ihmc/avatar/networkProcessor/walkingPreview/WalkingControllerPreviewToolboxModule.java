@@ -4,8 +4,8 @@ import controller_msgs.RobotConfigurationData;
 import toolbox_msgs.WalkingControllerPreviewOutputMessage;
 import us.ihmc.avatar.drcRobot.DRCRobotModel;
 import us.ihmc.avatar.networkProcessor.modules.ToolboxModule;
-import us.ihmc.communication.HumanoidControllerAPI;
 import us.ihmc.communication.HumanoidROS2Topic;
+import us.ihmc.communication.StateEstimatorAPI;
 import us.ihmc.communication.ToolboxAPIs;
 import us.ihmc.communication.controllerAPI.command.Command;
 import us.ihmc.graphicsDescription.yoGraphics.YoGraphicsListRegistry;
@@ -43,9 +43,7 @@ public class WalkingControllerPreviewToolboxModule extends ToolboxModule
    @Override
    public void registerExtraPuSubs(ROS2Node ros2Node)
    {
-      HumanoidROS2Topic<?> controllerOutputTopic = HumanoidControllerAPI.getOutputTopic(robotName);
-
-      ros2Node.createSubscriptionSampler(controllerOutputTopic.withTypeName(RobotConfigurationData.class), sample ->
+      ros2Node.createSubscriptionSampler(StateEstimatorAPI.getRobotConfigurationDataTopic(robotName), sample ->
       {
          if (controller != null)
             controller.updateRobotConfigurationData(sample);

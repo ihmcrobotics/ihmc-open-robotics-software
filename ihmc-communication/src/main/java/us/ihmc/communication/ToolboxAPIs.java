@@ -37,12 +37,12 @@ public final class ToolboxAPIs
 
    public static ROS2Topic<WalkingControllerPreviewInputMessage> getControllerPreviewInputTopic(String robotName)
    {
-      return WALKING_PREVIEW_TOOLBOX.withRobot(robotName).withInput().withTypeName(WalkingControllerPreviewInputMessage.class);
+      return ControllerAPI.getTopic(WALKING_PREVIEW_TOOLBOX.withRobot(robotName).withInput(), WalkingControllerPreviewInputMessage.class);
    }
 
    public static ROS2Topic<WalkingControllerPreviewOutputMessage> getControllerPreviewOutputTopic(String robotName)
    {
-      return WALKING_PREVIEW_TOOLBOX.withRobot(robotName).withOutput().withTypeName(WalkingControllerPreviewOutputMessage.class);
+      return ControllerAPI.getTopic(WALKING_PREVIEW_TOOLBOX.withRobot(robotName).withOutput(), WalkingControllerPreviewOutputMessage.class);
    }
 
    public static <T extends ROS2Message<T>> ROS2Topic<T> getIKToolboxTopic(Class<T> messageClass, String robotName)
