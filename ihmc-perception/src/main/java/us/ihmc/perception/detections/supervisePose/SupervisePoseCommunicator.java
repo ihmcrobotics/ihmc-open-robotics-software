@@ -93,6 +93,7 @@ public class SupervisePoseCommunicator implements AutoCloseable
 
    private State state;
    private State previousState;
+   private volatile SupervisePoseEvaluationListener evaluationListener;
 
    private static final boolean EXPORT_SUPERVISEPOSE_INPUTS = true;
    private static final String EXPORT_ROOT = System.getProperty("user.home") + "/supervisepose_topic_dump";
@@ -302,6 +303,16 @@ public class SupervisePoseCommunicator implements AutoCloseable
       statePublisher.publish(stateMessage);
 
       LogTools.info(String.format("SupervisePose state changed for %s/%s: %s -> %s", target.category(), target.instance(), previousState, state));
+
+      SupervisePoseEvaluationListener listener = evaluationListener;
+      if (listener != null)
+         listener.onStateChange(target, previousState, state);
+   }
+
+   /** Evaluation only. Pass null to remove. */
+   public void setEvaluationListener(SupervisePoseEvaluationListener evaluationListener)
+   {
+      this.evaluationListener = evaluationListener;
    }
 
    public void updatePoseEstimation(List<InstantDetection> detections)
@@ -464,7 +475,10 @@ public class SupervisePoseCommunicator implements AutoCloseable
       if (state != State.TRACKING)
          return false;
 
-      if (!parameters.getAutoResetEnabled().getValue())
+      boolean autoResetEnabled = parameters.getAutoResetEnabled().getValue();
+      SupervisePoseEvaluationListener listener = evaluationListener;
+
+      if (!autoResetEnabled && listener == null)
          return false;
 
       if (latestResult == null)
@@ -474,7 +488,11 @@ public class SupervisePoseCommunicator implements AutoCloseable
 
       double distanceSquared = yoloDetection.getPose().getPosition().distanceSquared(latestResult.getPose().getPosition());
 
-      if (distanceSquared <= resetDistance * resetDistance)
+      boolean resetTriggered = autoResetEnabled && distanceSquared > resetDistance * resetDistance;
+      if (listener != null)
+         listener.onResetCheck(target, Math.sqrt(distanceSquared), resetDistance, autoResetEnabled, resetTriggered);
+
+      if (!resetTriggered)
          return false;
 
       LogTools.info(String.format("Auto reset triggered for %s/%s: " + "YOLO detection differs from the tracked pose. " + "distance=%.4f, resetDistance=%.4f",
