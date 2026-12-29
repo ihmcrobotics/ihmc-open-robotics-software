@@ -1,0 +1,12 @@
+{"event":"state","svo_frame":758,"target":"bottle/bottle_2","from":"DISABLED","to":"ESTIMATING_POSE","counting":false}
+{"event":"state","svo_frame":810,"target":"bottle/bottle_2","from":"ESTIMATING_POSE","to":"TRACKING","counting":false}
+{"event":"failure","svo_frame":829,"target":"bottle/bottle_2","distance":0.2637,"reset_distance":0.1356,"auto_reset":false,"reset_triggered":false}
+{"event":"check","svo_frame":956,"target":"bottle/bottle_2","distance":0.1756,"reset_distance":0.1356,"auto_reset":false,"reset_triggered":false}
+{"event":"check","svo_frame":1068,"target":"bottle/bottle_2","distance":0.1738,"reset_distance":0.1356,"auto_reset":false,"reset_triggered":false}
+{"event":"check","svo_frame":1084,"target":"bottle/bottle_2","distance":0.1799,"reset_distance":0.1356,"auto_reset":false,"reset_triggered":false}
+{"event":"check","svo_frame":1212,"target":"bottle/bottle_2","distance":0.2614,"reset_distance":0.1356,"auto_reset":false,"reset_triggered":false}
+{"event":"check","svo_frame":1340,"target":"bottle/bottle_2","distance":0.4129,"reset_distance":0.1356,"auto_reset":false,"reset_triggered":false}
+{"event":"check","svo_frame":1452,"target":"bottle/bottle_2","distance":0.3768,"reset_distance":0.1356,"auto_reset":false,"reset_triggered":false}
+{"event":"check","svo_frame":1724,"target":"bottle/bottle_2","distance":0.2044,"reset_distance":0.1356,"auto_reset":false,"reset_triggered":false}
+{"event":"check","svo_frame":1852,"target":"bottle/bottle_2","distance":0.2449,"reset_distance":0.1356,"auto_reset":false,"reset_triggered":false}
+{"event":"check","svo_frame":1964,"target":"bottle/bottle_2","distance":0.1809,"reset_distance":0.1356,"auto_reset":false,"reset_triggered":false}

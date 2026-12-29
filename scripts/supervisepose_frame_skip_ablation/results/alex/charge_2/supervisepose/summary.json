@@ -1,0 +1,22 @@
+{
+  "sequence": "charge_2",
+  "mode": "SUPERVISEPOSE",
+  "auto_reset": true,
+  "svo_start_frame": 6200,
+  "svo_end_frame": 7656,
+  "stride": 15,
+  "stop_reason": "end_frame",
+  "tracked_target": "charge/charge_2",
+  "tracking_started": true,
+  "warmup_rewinds": 0,
+  "processed_frames": 92,
+  "reset_checks": 39,
+  "failures": 4,
+  "recoveries": 4,
+  "unrecovered_at_end": false,
+  "resets_triggered": 5,
+  "re_registrations": 5,
+  "checks_in_failure": 5,
+  "mean_svo_frames_to_recover": 111.5,
+  "max_distance_m": 0.3233
+}

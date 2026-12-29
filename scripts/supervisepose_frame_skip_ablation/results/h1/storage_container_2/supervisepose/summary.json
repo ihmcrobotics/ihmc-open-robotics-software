@@ -1,0 +1,22 @@
+{
+  "sequence": "storage_container_2",
+  "mode": "SUPERVISEPOSE",
+  "auto_reset": true,
+  "svo_start_frame": 225,
+  "svo_end_frame": 2159,
+  "stride": 15,
+  "stop_reason": "end_frame",
+  "tracked_target": "storage_container/storage_container_2",
+  "tracking_started": true,
+  "warmup_rewinds": 0,
+  "processed_frames": 128,
+  "reset_checks": 65,
+  "failures": 0,
+  "recoveries": 0,
+  "unrecovered_at_end": false,
+  "resets_triggered": 0,
+  "re_registrations": 0,
+  "checks_in_failure": 0,
+  "mean_svo_frames_to_recover": null,
+  "max_distance_m": 0.1756
+}

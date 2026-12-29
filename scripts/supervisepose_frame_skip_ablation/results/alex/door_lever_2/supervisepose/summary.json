@@ -1,0 +1,22 @@
+{
+  "sequence": "door_lever_2",
+  "mode": "SUPERVISEPOSE",
+  "auto_reset": true,
+  "svo_start_frame": 1401,
+  "svo_end_frame": 2311,
+  "stride": 15,
+  "stop_reason": "end_frame",
+  "tracked_target": "door_lever/door_lever_2",
+  "tracking_started": true,
+  "warmup_rewinds": 1,
+  "processed_frames": 57,
+  "reset_checks": 33,
+  "failures": 1,
+  "recoveries": 1,
+  "unrecovered_at_end": false,
+  "resets_triggered": 1,
+  "re_registrations": 1,
+  "checks_in_failure": 1,
+  "mean_svo_frames_to_recover": 95.0,
+  "max_distance_m": 0.0916
+}

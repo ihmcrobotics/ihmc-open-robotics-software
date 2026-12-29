@@ -1,0 +1,22 @@
+{
+  "sequence": "bottle_2",
+  "mode": "SUPERVISEPOSE",
+  "auto_reset": true,
+  "svo_start_frame": 829,
+  "svo_end_frame": 1964,
+  "stride": 15,
+  "stop_reason": "end_frame",
+  "tracked_target": "bottle/bottle_2",
+  "tracking_started": true,
+  "warmup_rewinds": 0,
+  "processed_frames": 72,
+  "reset_checks": 7,
+  "failures": 1,
+  "recoveries": 1,
+  "unrecovered_at_end": false,
+  "resets_triggered": 1,
+  "re_registrations": 1,
+  "checks_in_failure": 1,
+  "mean_svo_frames_to_recover": 382.0,
+  "max_distance_m": 0.4230
+}

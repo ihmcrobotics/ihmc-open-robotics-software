@@ -1,0 +1,13 @@
+allprojects {
+    afterEvaluate {
+        def ss = project.extensions.findByName("sourceSets")
+        if (ss != null && ss.findByName("main") != null) {
+            tasks.register("printRuntimeClasspath") {
+                dependsOn(ss.main.runtimeClasspath)
+                doLast {
+                    new File(System.getProperty("cpOut") + "/" + project.name + ".cp").text = ss.main.runtimeClasspath.files.join(":")
+                }
+            }
+        }
+    }
+}

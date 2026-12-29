@@ -1,0 +1,22 @@
+{
+  "sequence": "storage_container_1",
+  "mode": "FOUNDATIONPOSE",
+  "auto_reset": false,
+  "svo_start_frame": 249,
+  "svo_end_frame": 1776,
+  "stride": 15,
+  "stop_reason": "end_frame",
+  "tracked_target": "storage_container/storage_container_1",
+  "tracking_started": true,
+  "warmup_rewinds": 2,
+  "processed_frames": 96,
+  "reset_checks": 47,
+  "failures": 1,
+  "recoveries": 1,
+  "unrecovered_at_end": false,
+  "resets_triggered": 0,
+  "re_registrations": 0,
+  "checks_in_failure": 3,
+  "mean_svo_frames_to_recover": 144.0,
+  "max_distance_m": 0.4584
+}

@@ -1,0 +1,22 @@
+{
+  "sequence": "charge_1",
+  "mode": "FOUNDATIONPOSE",
+  "auto_reset": false,
+  "svo_start_frame": 403,
+  "svo_end_frame": 1879,
+  "stride": 15,
+  "stop_reason": "end_frame",
+  "tracked_target": "charge/charge_1",
+  "tracking_started": true,
+  "warmup_rewinds": 1,
+  "processed_frames": 93,
+  "reset_checks": 28,
+  "failures": 1,
+  "recoveries": 0,
+  "unrecovered_at_end": true,
+  "resets_triggered": 0,
+  "re_registrations": 0,
+  "checks_in_failure": 27,
+  "mean_svo_frames_to_recover": null,
+  "max_distance_m": 0.6127
+}

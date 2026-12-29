@@ -1,0 +1,22 @@
+{
+  "sequence": "trash_can_3",
+  "mode": "SUPERVISEPOSE",
+  "auto_reset": true,
+  "svo_start_frame": 682,
+  "svo_end_frame": 2356,
+  "stride": 15,
+  "stop_reason": "end_frame",
+  "tracked_target": "trash_can/trash_can_3",
+  "tracking_started": true,
+  "warmup_rewinds": 0,
+  "processed_frames": 110,
+  "reset_checks": 45,
+  "failures": 2,
+  "recoveries": 2,
+  "unrecovered_at_end": false,
+  "resets_triggered": 2,
+  "re_registrations": 2,
+  "checks_in_failure": 2,
+  "mean_svo_frames_to_recover": 68.5,
+  "max_distance_m": 0.6238
+}

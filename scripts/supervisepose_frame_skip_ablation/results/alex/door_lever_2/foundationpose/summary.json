@@ -1,0 +1,22 @@
+{
+  "sequence": "door_lever_2",
+  "mode": "FOUNDATIONPOSE",
+  "auto_reset": false,
+  "svo_start_frame": 1401,
+  "svo_end_frame": 2311,
+  "stride": 15,
+  "stop_reason": "end_frame",
+  "tracked_target": "door_lever/door_lever_2",
+  "tracking_started": true,
+  "warmup_rewinds": 1,
+  "processed_frames": 57,
+  "reset_checks": 35,
+  "failures": 1,
+  "recoveries": 1,
+  "unrecovered_at_end": false,
+  "resets_triggered": 0,
+  "re_registrations": 0,
+  "checks_in_failure": 2,
+  "mean_svo_frames_to_recover": 48.0,
+  "max_distance_m": 0.0912
+}
